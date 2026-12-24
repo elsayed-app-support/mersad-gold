@@ -117,7 +117,19 @@ object InvoiceAnalyzer {
     /** حدود المعقولية — منقولة من المسار القديم قبل إزالته، وبتتحقق هنا بدل ما تضيع. */
     val MIN_PLAUSIBLE_GRAM_PRICE: BigDecimal = BigDecimal("100")
     val MAX_PLAUSIBLE_GRAM_PRICE: BigDecimal = BigDecimal("100000")
+
+    /** نطاق سعر جرام الفضة (٩٩٩ حاليًا حوالي ٧٧ ج.م/جم) — منفصل عن الذهب. */
+    val MIN_PLAUSIBLE_SILVER_PRICE: BigDecimal = BigDecimal("5")
+    val MAX_PLAUSIBLE_SILVER_PRICE: BigDecimal = BigDecimal("5000")
     val MAX_PLAUSIBLE_PIECE_WEIGHT: BigDecimal = BigDecimal("500")
+
+    /** حد أقصى مطلق لأي سطر فاتورة — فوقه الرقم مستحيل مش «سبيكة كبيرة». */
+    val MAX_ABSOLUTE_WEIGHT: BigDecimal = BigDecimal("100000")
+
+    /** دقة الحسابات الوسيطة: ٨ خانات، والتقريب النهائي للمبلغ بس. */
+    const val INTERMEDIATE_SCALE: Int = 8
+
+    private fun scale8(v: BigDecimal): BigDecimal = v.setScale(INTERMEDIATE_SCALE, RoundingMode.HALF_UP)
 
     fun analyzeItem(context: Context?, item: ItemInput, mode: Mode = Mode.BUY): ItemResult {
         val issues = ArrayList<Issue>()
@@ -132,9 +144,23 @@ object InvoiceAnalyzer {
             issues.add(Issue(Severity.ERROR, "الوزن الإجمالي ناقص — مش ممكن نحسب من غير وزن."))
         }
 
+        // عدد القطع: صفر أو سالب مستحيل في فاتورة.
+        if (item.pieces <= 0) {
+            issues.add(Issue(Severity.ERROR, "عدد القطع لازم يكون ١ على الأقل — المكتوب " + item.pieces + "."))
+        }
+
         // معقولية الأرقام: رقم غلط من القراءة أو كتابة مش هيعدي بصمت.
         // المشغول فوق ٥٠٠ جم في قطعة واحدة تحذير (السبائك الكبيرة طبيعية)، وسعر جرام خارج المدى خطأ مانع.
         val gross = item.grossGrams
+        if (gross != null && gross > MAX_ABSOLUTE_WEIGHT) {
+            issues.add(
+                Issue(
+                    Severity.ERROR,
+                    "الوزن " + gross.stripTrailingZeros().toPlainString() +
+                        " جم مستحيل على سطر فاتورة واحد — راجع الرقم."
+                )
+            )
+        }
         if (gross != null && item.kind == Kind.WORKED && gross > MAX_PLAUSIBLE_PIECE_WEIGHT) {
             issues.add(
                 Issue(
@@ -144,14 +170,17 @@ object InvoiceAnalyzer {
                 )
             )
         }
+        // نطاق معقولية سعر الجرام مختلف بين الذهب والفضة — سعر جرام الفضة أقل بكتير.
+        val minPrice = if (item.kind == Kind.SILVER) MIN_PLAUSIBLE_SILVER_PRICE else MIN_PLAUSIBLE_GRAM_PRICE
+        val maxPrice = if (item.kind == Kind.SILVER) MAX_PLAUSIBLE_SILVER_PRICE else MAX_PLAUSIBLE_GRAM_PRICE
         item.gramPrice?.let { price ->
-            if (price < MIN_PLAUSIBLE_GRAM_PRICE || price > MAX_PLAUSIBLE_GRAM_PRICE) {
+            if (price < minPrice || price > maxPrice) {
                 issues.add(
                     Issue(
                         Severity.ERROR,
                         "سعر الجرام " + price.stripTrailingZeros().toPlainString() +
-                            " خارج المدى المعقول (" + MIN_PLAUSIBLE_GRAM_PRICE.toPlainString() +
-                            "–" + MAX_PLAUSIBLE_GRAM_PRICE.toPlainString() + " ج.م) — راجع الرقم."
+                            " خارج المدى المعقول (" + minPrice.stripTrailingZeros().toPlainString() +
+                            "–" + maxPrice.stripTrailingZeros().toPlainString() + " ج.م) — راجع الرقم."
                     )
                 )
             }
@@ -278,7 +307,7 @@ object InvoiceAnalyzer {
                 val perGramCharged = when {
                     item.workmanshipPerGram != null -> item.workmanshipPerGram
                     workmanship != null && netGrams != null && netGrams.signum() != 0 ->
-                        workmanship.divide(netGrams, 2, RoundingMode.HALF_UP)
+                        scale8(workmanship.divide(netGrams, INTERMEDIATE_SCALE, RoundingMode.HALF_UP))
                     else -> null
                 }
                 if (perGramCharged != null) {
