@@ -1,164 +1,263 @@
 package com.mersad.gold.ui
 
-import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
-import android.text.InputType
-import android.widget.ArrayAdapter
+import android.view.Gravity
+import android.view.View
+import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.Spinner
-import android.widget.Toast
+import android.widget.TextView
 import com.mersad.gold.R
+import com.mersad.gold.analyzer.InvoiceAnalyzer
 import com.mersad.gold.data.AppDatabase
-import com.mersad.gold.data.PassportRepository
-import com.mersad.gold.data.ReferencePriceRepository
-import com.mersad.gold.domain.Adjustment
-import com.mersad.gold.domain.AdjustmentType
-import com.mersad.gold.domain.GoldCalculator
-import com.mersad.gold.domain.InvoiceDraft
-import com.mersad.gold.domain.InvoiceItem
-import com.mersad.gold.domain.Karat
-import com.mersad.gold.domain.M
-import com.mersad.gold.domain.money
-import com.mersad.gold.domain.MarketComparisonEngine
-import com.mersad.gold.domain.ReferencePriceResolver
+import com.mersad.gold.data.InvoiceAnalysisRepository
+import com.mersad.gold.domain.DealPassportBuilder
+import com.mersad.gold.domain.PassportMeta
+import com.mersad.gold.ocr.ArabicNumbers
+import org.json.JSONObject
 import java.math.BigDecimal
-import java.time.LocalDate
 import java.time.LocalDateTime
 
+/**
+ * «قبل الشراء»: تقييم عرض التاجر **قبل** الدفع.
+ *
+ * مبني على نفس محرّك المحلل الجديد (`InvoiceAnalyzer`) — نفس القواعد، نفس التحقق، ونفس جواز الصفقة.
+ * مش نسخة من الشاشة القديمة: القديمة كانت بتمر على `GoldCalculator` + `MarketComparisonEngine`
+ * + `ResultsActivity`، ودي مسار مختلف تمامًا.
+ *
+ * H1: سعر الجرام هنا **خام، من غير مصنعية** — لأن المصنعية المستخدم بيدخلها بنفسه في خانتها.
+ */
 class BeforeBuyingActivity : BaseActivity() {
 
-    private val db by lazy { AppDatabase.get(this) }
-    private val refRepo by lazy { ReferencePriceRepository(db) }
-    private val passports by lazy { PassportRepository(db) }
-    private lateinit var container: LinearLayout
-    private lateinit var karatSpinner: Spinner
+    private lateinit var body: LinearLayout
+    private lateinit var results: LinearLayout
+
+    private var karat = 21
+    private var karatButtons: List<Button> = emptyList()
+    private lateinit var netField: EditText
+    private lateinit var offeredField: EditText
+    private lateinit var workmanshipField: EditText
+    private lateinit var hallmarkField: EditText
+    private lateinit var vatField: EditText
+    private lateinit var discountField: EditText
+    private lateinit var statedTotalField: EditText
+    private lateinit var merchantField: EditText
+
+    private var lastSnapshot: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_container)
-        container = findViewById(R.id.llContainer)
+        body = scrollRoot()
+        addTitle(body, "قبل الشراء")
+        addParagraph(body, "قيّم عرض التاجر قبل ما تدفع: التطبيق يحسب بنفسه ويقارن بالإجمالي المطلوب منك، ويقولك الفرق.", col(R.color.text_secondary))
 
-        addTitle(container, getString(R.string.before_title))
-        addParagraph(container, getString(R.string.before_note), col(R.color.warn))
-
-        addSection(container, "بيانات عرض التاجر")
-        karatSpinner = Spinner(this)
-        karatSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, Karat.values().map { it.arabic })
-        addParagraph(container, "العيار")
-        container.addView(karatSpinner)
-
-        val etNet = field("الوزن الصافي (جم)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-        val etOffered = field(getString(R.string.before_hint_gram_price), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-        val etWm = field("المصنعية المعلنة إجمالًا (اختياري)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-        val etStamp = field(getString(R.string.hint_stamp), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-        val etTax = field(getString(R.string.hint_tax), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-        val etFees = field(getString(R.string.hint_fees), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-        val etDiscount = field(getString(R.string.hint_discount), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-        val etTotal = field(getString(R.string.before_hint_total), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-        val etWorkType = field(getString(R.string.hint_work_type), InputType.TYPE_CLASS_TEXT)
-        val etRegion = field(getString(R.string.hint_region), InputType.TYPE_CLASS_TEXT)
-        val etComplexity = field(getString(R.string.hint_complexity), InputType.TYPE_CLASS_TEXT)
-
-        addButton(container, getString(R.string.before_evaluate)) {
-            evaluate(
-                karat = Karat.values()[karatSpinner.selectedItemPosition].value,
-                net = bd(etNet.text.toString()),
-                offered = bd(etOffered.text.toString()),
-                wm = bd(etWm.text.toString()),
-                stamp = bd(etStamp.text.toString()),
-                tax = bd(etTax.text.toString()),
-                fees = bd(etFees.text.toString()),
-                discount = bd(etDiscount.text.toString()),
-                total = bd(etTotal.text.toString()),
-                workType = etWorkType.text.toString().trim(),
-                region = etRegion.text.toString().trim(),
-                complexity = etComplexity.text.toString().trim()
-            )
+        val c = addCard(body, "العرض")
+        addRow(c, "العيار", "")
+        val karatRow = LinearLayout(this)
+        karatRow.orientation = LinearLayout.HORIZONTAL
+        karatButtons = listOf(24, 21, 18).map { k ->
+            Button(this).apply {
+                text = k.toString()
+                isAllCaps = false
+                textSize = 16f
+                setOnClickListener {
+                    karat = k
+                    paintKarat()
+                    evaluate()
+                }
+                karatRow.addView(this, LinearLayout.LayoutParams(0, dp(44), 1f))
+            }
         }
-        addButton(container, getString(R.string.btn_back)) { finish() }
+        c.addView(karatRow)
+        paintKarat()
+
+        // H1: السعر المعروض خام — مكتوب صريح عشان محدش يحسبه بالغلط شامل المصنعية.
+        netField = field(c, "الوزن الصافي بالجرام (الوزن اللي هتدفعه فعلًا)")
+        offeredField = field(c, "سعر الجرام المعروض (خام — من غير مصنعية)")
+        addParagraph(c, "سعر الجرام هنا خام: المصنعية بتتكتب في خانتها لوحدها تحت، ومش داخلة في الرقم ده.", col(R.color.warn_text))
+        workmanshipField = field(c, "المصنعية المطلوبة في القطعة (ج.م — اختياري)")
+        hallmarkField = field(c, "الدمغة لو التاجر فصلها (ج.م — اختياري)")
+        vatField = field(c, "الضريبة لو التاجر فصلها (ج.م — اختياري)")
+        discountField = field(c, "خصم (ج.م — اختياري)")
+        statedTotalField = field(c, "الإجمالي اللي التاجر بيطلبه منك (اختياري — للمقارنة)")
+        merchantField = field(c, "اسم المحل (اختياري — بيتسجل في الجواز)")
+
+        addButton(body, "قيّم العرض") { evaluate() }
+
+        results = LinearLayout(this)
+        results.orientation = LinearLayout.VERTICAL
+        body.addView(results)
+
+        addButton(body, getString(R.string.btn_back)) { finish() }
     }
 
-    private fun field(hint: String, type: Int): EditText {
+    private fun paintKarat() {
+        karatButtons.forEach {
+            val active = it.text.toString().toIntOrNull() == karat
+            it.alpha = if (active) 1f else 0.5f
+            it.setTypeface(null, if (active) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+        }
+    }
+
+    private fun field(parent: LinearLayout, hint: String): EditText {
+        val t = TextView(this)
+        t.text = hint
+        t.textSize = fsSmall
+        t.setTextColor(col(R.color.text_secondary))
+        parent.addView(t)
         val et = EditText(this)
-        et.hint = hint
-        et.inputType = type
-        container.addView(et)
+        et.inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+        et.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) { lastSnapshot = null }
+        })
+        parent.addView(et)
         return et
     }
 
-    private fun bd(v: String?): BigDecimal? {
-        val t = v?.trim()
-        if (t.isNullOrEmpty()) return null
-        return runCatching { t.replace(",", "").toBigDecimal() }.getOrNull()
-    }
+    private fun num(e: EditText): BigDecimal? = ArabicNumbers.value(e.text.toString())
 
-    private fun evaluate(
-        karat: Int, net: BigDecimal?, offered: BigDecimal?, wm: BigDecimal?,
-        stamp: BigDecimal?, tax: BigDecimal?, fees: BigDecimal?, discount: BigDecimal?,
-        total: BigDecimal?, workType: String, region: String, complexity: String
-    ) {
-        if (net == null || net <= M.ZERO) {
-            toast("أدخل الوزن الصافي")
+    private fun item(): InvoiceAnalyzer.ItemInput = InvoiceAnalyzer.ItemInput(
+        name = merchantField.text.toString().trim(),
+        kind = InvoiceAnalyzer.Kind.WORKED,
+        karat = karat,
+        grossGrams = num(netField),
+        // المستخدم بيدخل الوزن الصافي المعروض؛ مفيش فصوص في عرض الشراء ده.
+        stonesKnown = true,
+        stonesGrams = BigDecimal.ZERO,
+        gramPrice = num(offeredField),
+        workmanshipTotal = num(workmanshipField),
+        hallmarkStated = num(hallmarkField),
+        vatStated = num(vatField),
+        discount = num(discountField)
+    )
+
+    private fun evaluate() {
+        results.removeAllViews()
+        lastSnapshot = null
+        val net = num(netField)
+        val offered = num(offeredField)
+        if (net == null || net.signum() <= 0) {
+            addParagraph(results, "اكتب الوزن الصافي الأول.", col(R.color.danger))
             return
         }
-        if (total == null || total <= M.ZERO) {
-            toast(getString(R.string.msg_need_total))
+        if (offered == null || offered.signum() <= 0) {
+            addParagraph(results, "اكتب سعر الجرام المعروض (خام، من غير مصنعية).", col(R.color.danger))
             return
         }
-        val now = LocalDateTime.now()
-        val res = ReferencePriceResolver.resolve(refRepo.listAll(), karat, now, maxAgeHours = 48)
 
-        val adjustments = mutableListOf<Adjustment>()
-        stamp?.let { if (it > M.ZERO) adjustments += Adjustment(AdjustmentType.STAMP, amount = it) }
-        tax?.let { if (it > M.ZERO) adjustments += Adjustment(AdjustmentType.TAX, amount = it) }
-        fees?.let { if (it > M.ZERO) adjustments += Adjustment(AdjustmentType.FEES, amount = it) }
-        discount?.let { if (it > M.ZERO) adjustments += Adjustment(AdjustmentType.DISCOUNT, amount = it) }
+        val stated = num(statedTotalField)
+        val result = InvoiceAnalyzer.analyze(this, listOf(item()), stated, InvoiceAnalyzer.Mode.BUY)
+        val it0 = result.items.firstOrNull()
 
-        val draft = InvoiceDraft(
-            workType = workType,
-            region = region,
-            designComplexity = complexity,
-            issuedAt = now,
-            items = listOf(InvoiceItem(karat = karat, netGoldWeight = net)),
-            adjustments = adjustments,
-            declaredWorkmanshipTotal = wm,
-            totalDue = total,
-            reference = res.snapshot,
-            referenceConvertedFromKarat = res.convertedFromKarat,
-            offeredGramPrice = offered
-        )
-        val result = GoldCalculator.calculate(draft)
-        val comparison = MarketComparisonEngine.compare(
-            invoiceWorkmanshipPerGram = result.workmanshipPerGram,
-            karat = karat,
-            netWeight = net,
-            workType = workType,
-            designComplexity = complexity,
-            region = region,
-            at = LocalDate.now(),
-            samples = passports.loadSamples()
-        )
+        val card = addCard(results, "نتيجة التقييم — " + result.status.label)
+        addRow(card, "سعر الجرام المعروض (خام)", money(offered))
+        addRow(card, "قيمة الذهب", it0?.metalValue?.let { money(it) } ?: "—")
+        addRow(card, "المصنعية", it0?.workmanship?.let { money(it) } ?: "—")
+        addRow(card, "الدمغة", it0?.hallmark?.let { money(it) } ?: "—")
+        addRow(card, "الضريبة", it0?.vat?.let { money(it) } ?: "—")
+        if ((it0?.discount ?: BigDecimal.ZERO).signum() > 0) {
+            addRow(card, "الخصم", money(it0?.discount))
+        }
+        addRow(card, "الإجمالي المحسوب", it0?.total?.let { money(it) } ?: "غير متاح — بيانات ناقصة")
 
-        var note = res.reason ?: ""
-        if (offered != null && res.snapshot != null) {
-            val refPrice = GoldCalculator.priceForKarat(res.snapshot, karat)
-            val diff = (offered - refPrice).money()
-            note = (note + " سعر الجرام المعروض " + offered.toPlainString() + " مقابل المرجعي " +
-                refPrice.toPlainString() + "، بفرق " + diff.toPlainString() + " ج.م.").trim()
+        if (stated != null && it0?.total != null) {
+            val diff = stated.subtract(it0.total)
+            val label = when {
+                diff.signum() == 0 -> "مطابق"
+                diff.signum() > 0 -> "التاجر بيطلب أكتر من المحسوب"
+                else -> "التاجر بيطلب أقل من المحسوب"
+            }
+            addRow(card, "الفرق عن المطلوب", money(diff.abs()) + " — " + label,
+                if (diff.signum() == 0) col(R.color.success) else col(R.color.warn_text))
         }
 
-        Session.reset()
-        Session.draft = draft
-        Session.result = result
-        Session.comparison = comparison
-        Session.beforeBuying = true
-        Session.referenceNote = note
-        startActivity(Intent(this, ResultsActivity::class.java))
+        it0?.let { item0 ->
+            if (item0.rangeMin != null && item0.rangeMax != null) {
+                addDivider(card)
+                addRow(card, "نطاق السوق المنشور للمصنعية", show(item0.rangeMin) + "–" + show(item0.rangeMax) + " ج/جم")
+                item0.rangeVerdict?.let { v ->
+                    addRow(card, "المصنعية مقارنة بالنطاق", v.label,
+                        if (v == InvoiceAnalyzer.RangeVerdict.IN_RANGE) col(R.color.success) else col(R.color.warn_text))
+                }
+            } else if (item0.referencePerGram != null) {
+                addDivider(card)
+                addRow(card, "المرجعية للجرام", show(item0.referencePerGram) + " ج.م")
+                item0.referenceDiff?.let { addRow(card, "الفرق عن المرجعية", money(it)) }
+            }
+        }
+
+        val issues = (it0?.issues ?: emptyList())
+        if (issues.isNotEmpty()) {
+            addDivider(card)
+            issues.forEach { issue ->
+                addParagraph(card, "• " + issue.message,
+                    if (issue.severity == InvoiceAnalyzer.Severity.ERROR) col(R.color.danger) else col(R.color.warn_text))
+            }
+        }
+
+        lastSnapshot = snapshotOf(result)
+        addButton(results, "اعتماد وحفظ جواز الصفقة") { save(lastSnapshot) }
     }
 
-    private fun toast(msg: String) {
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+    private fun snapshotOf(result: InvoiceAnalyzer.InvoiceResult): String {
+        val issuedAt = LocalDateTime.now().toString().replace('T', ' ').take(16)
+        val passport = DealPassportBuilder.build(
+            InvoiceAnalyzer.Mode.BUY, result,
+            PassportMeta(merchantName = merchantField.text.toString().trim(), appVersion = versionName()), issuedAt
+        )
+        return JSONObject().apply {
+            put("schema", "mersad-analysis-snapshot/v2")
+            put("passport", passport.serialize())
+            put("mode", "BUY")
+            put("screen", "before-buying")
+            put("inputs", JSONObject().apply {
+                put("karat", karat)
+                put("netGrams", num(netField)?.toPlainString() ?: JSONObject.NULL)
+                put("offeredGramPrice", num(offeredField)?.toPlainString() ?: JSONObject.NULL)
+                put("workmanship", num(workmanshipField)?.toPlainString() ?: JSONObject.NULL)
+                put("hallmark", num(hallmarkField)?.toPlainString() ?: JSONObject.NULL)
+                put("vat", num(vatField)?.toPlainString() ?: JSONObject.NULL)
+                put("discount", num(discountField)?.toPlainString() ?: JSONObject.NULL)
+                put("statedTotal", num(statedTotalField)?.toPlainString() ?: JSONObject.NULL)
+            })
+            // نفس شكل لقطات المحلل: save() بيقرا الإجمالي من هنا.
+            put("result", JSONObject().apply {
+                put("payable", result.payable.toPlainString())
+                put("status", result.status.name)
+            })
+            put("priceSnapshotNote", "القيم المسجلة لقطة ثابتة وقت التقييم؛ لا يعاد حسابها عند تحديث الأسعار.")
+        }.toString()
     }
+
+    private fun save(snapshot: String?) {
+        if (snapshot.isNullOrBlank()) {
+            toastMsg("قيّم العرض الأول قبل الحفظ.")
+            return
+        }
+        try {
+            val repo = InvoiceAnalysisRepository(AppDatabase.get(this))
+            repo.findBySnapshot(snapshot)?.let { existing ->
+                addButton(results, "عرض جواز الصفقة") { openPassport(existing) }
+                toastMsg("اللقطة دي محفوظة بالفعل في جواز رقم " + existing)
+                return
+            }
+            val result = JSONObject(snapshot).getJSONObject("result")
+            val total = if (result.isNull("payable")) null else result.optString("payable").takeIf { it.isNotBlank() }
+            val id = repo.save("BUY", "COMPLETE", total, snapshot)
+            toastMsg("اتحفظ في جواز الصفقة")
+            addButton(results, "عرض جواز الصفقة") { openPassport(id) }
+        } catch (e: Exception) {
+            addParagraph(results, "ماحصلش الحفظ: " + (e.message ?: "خطأ غير معروف"), col(R.color.danger))
+        }
+    }
+
+    private fun openPassport(recordId: Long) {
+        startActivity(android.content.Intent(this, DealPassportActivity::class.java).putExtra("recordId", recordId))
+    }
+
+    private fun versionName(): String = runCatching {
+        packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+    }.getOrDefault("")
 }
