@@ -196,4 +196,14 @@ class ChoiceAndDiffTextTest {
         shadowOf(Looper.getMainLooper()).idle()
         assertSelected(none, "الرجوع لـ«مش محدد»")
     }
+
+    @Test
+    fun money_drops_the_zeros_when_the_amount_has_no_fraction() {
+        val shown = analyzeWith("119520").map { it.replace('\u00A0', ' ') }
+        assertTrue("مبلغ صحيح لازم يطلع «103,785 ج.م» — الظاهر: $shown",
+            shown.any { it.contains("103,785 ج.م") })
+        assertFalse("ممنوع «103,785.00» على الشاشة", shown.any { it.contains("103,785.00") })
+        assertTrue("الكسر الحقيقي لازم يفضل «104,838.75 ج.م»",
+            shown.any { it.contains("104,838.75 ج.م") })
+    }
 }

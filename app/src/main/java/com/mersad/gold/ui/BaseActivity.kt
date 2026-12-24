@@ -75,9 +75,16 @@ open class BaseActivity : AppCompatActivity() {
     }
 
     private val num: DecimalFormat by lazy { DecimalFormat("#,##0.00", DecimalFormatSymbols(Locale.US)) }
+    private val numWhole: DecimalFormat by lazy { DecimalFormat("#,##0", DecimalFormatSymbols(Locale.US)) }
 
     // المسافة بين الرقم و«ج.م» غير قابلة للكسر — الوحدة عمرها ما بتنزل لوحدها في سطر.
-    protected fun money(v: BigDecimal?): String = if (v == null) "غير متاح" else num.format(v) + "\u00A0ج.م"
+    // والكسر الصفر مش بيتطبع: «5,610 ج.م» مش «5,610.00 ج.م».
+    protected fun money(v: BigDecimal?): String = if (v == null) "غير متاح" else fmtMoney(v) + "\u00A0ج.م"
+
+    private fun fmtMoney(v: BigDecimal): String {
+        val d = v.setScale(2, java.math.RoundingMode.HALF_UP)
+        return if (d.remainder(BigDecimal.ONE).signum() == 0) numWhole.format(d) else num.format(d)
+    }
     protected fun grams(v: BigDecimal?): String =
         if (v == null) "غير محدد" else v.stripTrailingZeros().toPlainString() + " جم"
     protected fun pctText(v: BigDecimal?): String = if (v == null) "غير متاح" else num.format(v) + "%"
@@ -98,7 +105,7 @@ open class BaseActivity : AppCompatActivity() {
     protected val fsSmall = 13f
 
     /** رقم منشور من المصدر: اللي المصدر مش بينشره يظهر «—» من غير أي حساب. */
-    protected fun show(v: BigDecimal?): String = if (v == null) "—" else num.format(v)
+    protected fun show(v: BigDecimal?): String = if (v == null) "—" else fmtMoney(v)
 
     /** E1: عمر السعر المحفوظ بيتعرض جنب أي رقم محسوب من سعر قديم — القديم بيتوسم أحمر. */
     protected fun priceFreshness(parent: LinearLayout, fetchedAt: Long?) {

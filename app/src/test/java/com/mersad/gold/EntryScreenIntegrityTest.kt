@@ -100,7 +100,7 @@ class EntryScreenIntegrityTest {
         shadowOf(Looper.getMainLooper()).idle()
         clickAnalyze(a)
         val totalWeight = rowValue(a, "إجمالي الوزن")
-        assertEquals("١٢ جم × ٣ قطع لازم تفضل ١٢ جم", "12.00 جم", totalWeight)
+        assertEquals("١٢ جم × ٣ قطع لازم تفضل ١٢ جم", "12 جم", totalWeight)
         val metal = rowValue(a, "الإجمالي المحسوب")
         assertNotNull(metal)
         // ١٢ × ٥٦١٠ = ٦٧٣٢٠ (+ دمغة + ضريبة) — مش ٣٦ × ٥٦١٠
@@ -124,7 +124,7 @@ class EntryScreenIntegrityTest {
         val hallmark = rowValue(a, "إجمالي الدمغة")
         assertNotNull(hallmark)
         // ٢٠٠ جم سبيكة × ٠٫٠٢ = ٤ ج.م، مش ٢٠٠ × ١٫٥ = ٣٠٠
-        assertEquals("4.00 ج.م", hallmark)
+        assertEquals("4 ج.م", hallmark)
     }
 
     // ---------- ٣: العلامة العشرية العربية ----------
