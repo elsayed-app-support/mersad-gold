@@ -1036,11 +1036,11 @@ class InvoiceEntryActivity : BaseActivity() {
         }
         val snapshot = lastSnapshot
         if (snapshot.isNullOrBlank()) {
-            android.widget.Toast.makeText(this, "حلّل البيانات أولًا قبل الحفظ.", android.widget.Toast.LENGTH_SHORT).show()
+            toastMsg("حلّل البيانات أولًا قبل الحفظ.")
             return
         }
         if (lastSavedSnapshot == snapshot) {
-            android.widget.Toast.makeText(this, "التحليل ده محفوظ بالفعل في السجل.", android.widget.Toast.LENGTH_SHORT).show()
+            toastMsg("التحليل ده محفوظ بالفعل في السجل.")
             return
         }
         try {
@@ -1049,8 +1049,7 @@ class InvoiceEntryActivity : BaseActivity() {
             repo.findBySnapshot(snapshot)?.let { existing ->
                 lastSavedSnapshot = snapshot
                 lastSavedRecordId = existing
-                android.widget.Toast.makeText(this, "اللقطة دي محفوظة بالفعل في جواز رقم $existing",
-                    android.widget.Toast.LENGTH_LONG).show()
+                toastMsg("اللقطة دي محفوظة بالفعل في جواز رقم $existing", long = true)
                 addButton(resultsHost, "عرض جواز الصفقة") { openPassport(existing) }
                 return
             }
@@ -1065,10 +1064,10 @@ class InvoiceEntryActivity : BaseActivity() {
             )
             lastSavedSnapshot = snapshot
             lastSavedRecordId = id
-            android.widget.Toast.makeText(this, "اتحفظ جواز الصفقة رقم $id", android.widget.Toast.LENGTH_LONG).show()
+            toastMsg("اتحفظ جواز الصفقة رقم $id", long = true)
             addButton(resultsHost, "عرض جواز الصفقة") { openPassport(id) }
         } catch (e: Exception) {
-            android.widget.Toast.makeText(this, "تعذر حفظ التحليل: ${e.message ?: "خطأ"}", android.widget.Toast.LENGTH_LONG).show()
+            toastMsg("تعذر حفظ التحليل: ${e.message ?: "خطأ"}", long = true)
         }
     }
 }

@@ -10,7 +10,6 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import com.mersad.gold.R
 import com.mersad.gold.data.AppDatabase
@@ -180,6 +179,6 @@ class ReferencePricesActivity : BaseActivity() {
     }
 
     private fun toast(msg: String) {
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+        toastMsg(msg)
     }
 }

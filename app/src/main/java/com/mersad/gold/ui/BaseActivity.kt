@@ -118,8 +118,13 @@ open class BaseActivity : AppCompatActivity() {
         }
     }
 
-    protected fun toastMsg(msg: String) {
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+    /**
+     * كل رسائل الـToast بتعدّي من هنا — مكان واحد للتنسيق.
+     * ملاحظة: من أندرويد ١١ التطبيقات اللي بتستهدف R+ مش مسموح لها Toast بتخطيط مخصص
+     * (النظام بيرسم النص بنفسه)، فالمتاح هو النص والمدة.
+     */
+    protected fun toastMsg(msg: String, long: Boolean = false) {
+        Toast.makeText(this, msg, if (long) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
     }
 
     protected fun openUrl(url: String) {
