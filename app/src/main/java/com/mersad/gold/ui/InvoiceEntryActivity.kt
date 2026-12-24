@@ -2,7 +2,7 @@ package com.mersad.gold.ui
 
 import com.mersad.gold.R
 
-import android.app.AlertDialog
+import androidx.appcompat.app.AlertDialog
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import com.mersad.gold.ocr.InvoiceLineParser
@@ -276,13 +276,16 @@ class InvoiceEntryActivity : BaseActivity() {
         card.addView(r.name)
 
         // العيار: ٣ أزرار بدل القايمة
-        val karatRow = LinearLayout(this)
-        karatRow.orientation = LinearLayout.HORIZONTAL
+        val karatBox = LinearLayout(this)
+        karatBox.orientation = LinearLayout.VERTICAL
         val label = TextView(this)
         label.text = "العيار"
         label.textSize = fsSmall
         label.setTextColor(col(R.color.text_secondary))
-        karatRow.addView(label)
+        label.setPadding(0, 0, 0, dp(8))
+        karatBox.addView(label)
+        val karatRow = LinearLayout(this)
+        karatRow.orientation = LinearLayout.HORIZONTAL
         val buttons = ArrayList<Button>()
         listOf(24, 21, 18).forEach { k ->
             val b = Button(this)
@@ -299,16 +302,20 @@ class InvoiceEntryActivity : BaseActivity() {
         }
         paintKarat(buttons, r.karat)
         r.karatButtons = buttons
-        card.addView(karatRow)
+        karatBox.addView(karatRow)
+        card.addView(karatBox)
 
         // النوع: كان كل صنف بيتبعت «مشغول» حتى السبائك، فدمغة السبيكة كانت بتتحسب ١٫٥ ج/جم.
-        val kindRow = LinearLayout(this)
-        kindRow.orientation = LinearLayout.HORIZONTAL
+        val kindBox = LinearLayout(this)
+        kindBox.orientation = LinearLayout.VERTICAL
         val kindLabel = TextView(this)
         kindLabel.text = "النوع"
         kindLabel.textSize = fsSmall
         kindLabel.setTextColor(col(R.color.text_secondary))
-        kindRow.addView(kindLabel)
+        kindLabel.setPadding(0, dp(8), 0, dp(8))
+        kindBox.addView(kindLabel)
+        val kindRow = LinearLayout(this)
+        kindRow.orientation = LinearLayout.HORIZONTAL
         val kindButtons = ArrayList<Button>()
         listOf(Kind.WORKED to "مشغول", Kind.BAR to "سبيكة", Kind.COIN to "عملة").forEach { pair ->
             val k = pair.first
@@ -328,7 +335,8 @@ class InvoiceEntryActivity : BaseActivity() {
         }
         paintKind(kindButtons, r.kind)
         r.kindButtons = kindButtons
-        card.addView(kindRow)
+        kindBox.addView(kindRow)
+        card.addView(kindBox)
 
         // جرام + مليجم في عمودين زي الفاتورة
         val wRow = LinearLayout(this)
@@ -384,7 +392,7 @@ class InvoiceEntryActivity : BaseActivity() {
         card.addView(labeled(if (mode == Mode.BUY) "خصم على الصنف (ج.م)" else "استقطاع من عرض الشراء (ج.م)", r.discount))
 
         r.cashbackLabel = TextView(this).apply {
-            text = "حالة العلبة — لتحديد شرط الكاش باك"
+            text = "حالة العلبة (اختياري) — لتحديد شرط الكاش باك"
             textSize = fsSmall
         }
         card.addView(r.cashbackLabel)
@@ -878,12 +886,13 @@ class InvoiceEntryActivity : BaseActivity() {
                 addParagraph(ic, "وضع البيع: المصنعية المدفوعة والدمغة والضريبة لا تُضاف لقيمة الاسترداد. الحساب مبني على سعر الجرام الذي أدخله المستخدم.", col(R.color.text_secondary))
             }
             item.issues.forEach { issue ->
-                val color = when (issue.severity) {
-                    Severity.ERROR -> col(R.color.danger)
-                    Severity.WARNING -> col(R.color.warn_text)
-                    Severity.INFO -> col(R.color.text_secondary)
+                // الفرق بين البولتس ليه معنى: كل واحد مكتوب نوعه، واللون بيتبع النوع.
+                val mark = when (issue.severity) {
+                    Severity.ERROR -> "خطأ: " to col(R.color.danger)
+                    Severity.WARNING -> "تنبيه: " to col(R.color.warn_text)
+                    Severity.INFO -> "ملاحظة: " to col(R.color.text_primary)
                 }
-                addParagraph(ic, "• " + issue.message, color)
+                addParagraph(ic, "• " + mark.first + issue.message, mark.second)
             }
         }
 
@@ -903,7 +912,7 @@ class InvoiceEntryActivity : BaseActivity() {
             addRow(tot, "المكتوب في الفاتورة", show(stated) + " ج.م")
             // الفرق بالكلام مش بإشارة: «14,681.25-» كانت بتتقري غلط في RTL.
             addParagraph(tot,
-                "الفرق: " + diffSentence("المكتوب في الفاتورة", "المحسوب", stated - result.payable, BigDecimal("1")),
+                "الفرق: " + diffSentence("المكتوب", "المحسوب", stated - result.payable, BigDecimal("1")),
                 if ((stated - result.payable).abs() <= BigDecimal("1")) col(R.color.success) else col(R.color.warn_text))
         }
         if (mode == Mode.BUY) {

@@ -374,7 +374,7 @@ object InvoiceAnalyzer {
             } else {
                 cashbackCondition = if (cashbackCandidates.size > 1)
                     "الصنف له أكثر من مطابقة محتملة — الكاش باك غير محدد"
-                else "لا توجد مطابقة منشورة محددة للكاش باك لهذا الصنف"
+                else "مفيش مرجعية منشورة للكاش باك على الصنف ده"
             }
         } else if (mode == Mode.BUY && issues.any { it.severity == Severity.ERROR }) {
             cashbackCondition = "غير محسوب — راجع البيانات الناقصة أو غير الصحيحة"

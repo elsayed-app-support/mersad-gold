@@ -1,7 +1,7 @@
 package com.mersad.gold.ui
 
 import android.content.Intent
-import android.app.AlertDialog
+import androidx.appcompat.app.AlertDialog
 import org.json.JSONObject
 import android.graphics.Color
 import android.os.Bundle

@@ -86,10 +86,10 @@ class BeforeBuyingScreenTest {
         val a = open()
         fill(a, "10", "5610", "900")
         evaluate(a)
-        assertEquals("56,100.00 ج.م", rowValue(a, "قيمة الذهب"))
-        assertEquals("900.00 ج.م", rowValue(a, "المصنعية"))
+        assertEquals("56,100.00 ج.م", rowValue(a, "قيمة الذهب")?.replace('\u00A0', ' '))
+        assertEquals("900.00 ج.م", rowValue(a, "المصنعية")?.replace('\u00A0', ' '))
         val total = rowValue(a, "الإجمالي المحسوب")
-        assertTrue("الإجمالي لازم يبقى أكبر من قيمة الذهب لوحده: " + total, total != null && total != "56,100.00 ج.م")
+        assertTrue("الإجمالي لازم يبقى أكبر من قيمة الذهب لوحده: " + total, total != null && total != "56,100.00 ج.م" && total != "56,100.00\u00A0ج.م")
     }
 
     @Test

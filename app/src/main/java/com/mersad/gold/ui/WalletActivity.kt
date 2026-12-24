@@ -2,7 +2,7 @@ package com.mersad.gold.ui
 
 import com.mersad.gold.R
 
-import android.app.AlertDialog
+import androidx.appcompat.app.AlertDialog
 import android.os.Bundle
 import android.text.InputType
 import android.widget.ArrayAdapter

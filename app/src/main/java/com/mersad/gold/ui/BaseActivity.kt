@@ -76,7 +76,8 @@ open class BaseActivity : AppCompatActivity() {
 
     private val num: DecimalFormat by lazy { DecimalFormat("#,##0.00", DecimalFormatSymbols(Locale.US)) }
 
-    protected fun money(v: BigDecimal?): String = if (v == null) "غير متاح" else num.format(v) + " ج.م"
+    // المسافة بين الرقم و«ج.م» غير قابلة للكسر — الوحدة عمرها ما بتنزل لوحدها في سطر.
+    protected fun money(v: BigDecimal?): String = if (v == null) "غير متاح" else num.format(v) + "\u00A0ج.م"
     protected fun grams(v: BigDecimal?): String =
         if (v == null) "غير محدد" else v.stripTrailingZeros().toPlainString() + " جم"
     protected fun pctText(v: BigDecimal?): String = if (v == null) "غير متاح" else num.format(v) + "%"
