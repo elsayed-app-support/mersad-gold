@@ -52,6 +52,19 @@ class LegacyPassportMigrationTest {
         return AppDatabase.get(ctx)
     }
 
+
+    @org.junit.After
+    fun cleanUpDatabaseFile() {
+        // مانسيبش ملف قاعدة ورانا — اختبارات الترحيل بتفتح نفس الملف وبتفترض إنه مش موجود.
+        runCatching {
+            val f = AppDatabase::class.java.getDeclaredField("instance")
+            f.isAccessible = true
+            (f.get(null) as? AppDatabase)?.close()
+            f.set(null, null)
+        }
+        runCatching { ctx.getDatabasePath(Schema.DB_NAME).delete() }
+    }
+
     private fun count(db: AppDatabase, sql: String): Int =
         db.readableDatabase.rawQuery(sql, null).use { it.moveToFirst(); it.getInt(0) }
 

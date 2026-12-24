@@ -1,32 +1,12 @@
 package com.mersad.gold.ui
 
-import com.mersad.gold.domain.CalcResult
-import com.mersad.gold.domain.ExtractedField
-import com.mersad.gold.domain.InvoiceDraft
-import com.mersad.gold.domain.MarketComparison
-
-/** حالة مؤقتة بين شاشة الإدخال وشاشة النتائج. لا تُحفظ إلا باعتماد المستخدم. */
+/**
+ * بقايا المسار القديم: `HomeActivity` (ملك المسار التاني) لسه بينادي `Session.reset()`.
+ * الحالة نفسها اتشالت مع الشاشات القديمة، فباقي هنا **دالة تفريغ بس** — من غير أي بيانات.
+ * لما المسار التاني يشيل النداءين، الملف ده يتشال معاهم في كوميت منفصل.
+ */
 object Session {
-    var draft: InvoiceDraft? = null
-    var result: CalcResult? = null
-    var comparison: MarketComparison? = null
-    var fields: List<ExtractedField> = emptyList()
-    var imagePath: String? = null
-    var rawText: String = ""
-    var beforeBuying: Boolean = false
-    var savedInvoiceId: Long? = null
-    var savedPassportId: Long? = null
-    var referenceNote: String? = null
-
     fun reset() {
-        draft = null
-        result = null
-        comparison = null
-        fields = emptyList()
-        imagePath = null
-        rawText = ""
-        beforeBuying = false
-        savedInvoiceId = null
-        savedPassportId = null
+        // مفيش حالة محفوظة هنا خلاص؛ النداء باقي عشان HomeActivity مايتلمسش.
     }
 }

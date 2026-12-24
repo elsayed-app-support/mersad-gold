@@ -17,6 +17,20 @@ object LegacyPassportMigration {
 
     data class Result(val found: Int, val inserted: Int, val skipped: Int)
 
+    @Volatile
+    private var doneThisProcess = false
+
+    /**
+     * بيضمن إن الترحيل حصل مرة واحدة في عمر العملية. بيتنادى من الشاشات اللي بتقرا السجل
+     * (الجواز والسجل) — مش من Application.onCreate، عشان مايفتحش القاعدة مع كل إقلاع.
+     */
+    fun ensureMigrated(db: AppDatabase): Result {
+        if (doneThisProcess) return Result(0, 0, 0)
+        val r = migrate(db)
+        doneThisProcess = true
+        return r
+    }
+
     fun migrate(db: AppDatabase): Result {
         val readable = db.readableDatabase
         val writable = db.writableDatabase

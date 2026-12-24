@@ -18,6 +18,13 @@ object UserDataWipe {
     /** الجداول اللي بتتمسح في [PassportRepository.deleteAllUserData] مش شاملة سجل التحليلات، فبينضاف هنا. */
     private const val ANALYSIS_TABLE = "analysis_records"
 
+    /** جداول المسار القديم — بتتمسح مع بيانات المستخدم زي أي حاجة تانية على الجهاز. */
+    private val LEGACY_TABLES = listOf(
+        "deal_passports", "local_market_comparisons", "workmanship_calculations",
+        "transactions", "invoice_adjustments", "extracted_invoice_fields",
+        "invoice_items", "invoices", "gold_reference_prices", "merchants", "audit_logs"
+    )
+
     fun wipe(
         db: AppDatabase,
         prefs: SharedPreferences,
@@ -26,8 +33,16 @@ object UserDataWipe {
         /** تفضيلات تانية بتتحفظ بره ملف الأسعار — زي اختيار الوضع (فاتح/داكن). */
         extraPrefs: List<SharedPreferences> = emptyList()
     ) {
-        PassportRepository(db).deleteAllUserData()
-        db.writableDatabase.delete(ANALYSIS_TABLE, null, null)
+        // المسار القديم اتشال، فالمسح بقى مباشر على نفس الجداول بأسمائها.
+        val w = db.writableDatabase
+        w.beginTransaction()
+        try {
+            LEGACY_TABLES.forEach { w.delete(it, null, null) }
+            w.delete(ANALYSIS_TABLE, null, null)
+            w.setTransactionSuccessful()
+        } finally {
+            w.endTransaction()
+        }
         prefs.edit().clear().commit()
         extraPrefs.forEach { it.edit().clear().commit() }
         File(filesDir, "invoices").deleteRecursively()

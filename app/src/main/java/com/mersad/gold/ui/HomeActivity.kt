@@ -9,7 +9,6 @@ import android.widget.TextView
 import com.mersad.gold.R
 import com.mersad.gold.data.AppDatabase
 import com.mersad.gold.data.AuditLogRepository
-import com.mersad.gold.data.PassportRepository
 import com.mersad.gold.data.UserDataWipe
 import com.mersad.gold.prices.PriceStore
 import com.mersad.gold.prices.PricesRepository

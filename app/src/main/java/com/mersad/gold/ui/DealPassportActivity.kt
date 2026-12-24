@@ -19,6 +19,8 @@ class DealPassportActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // جوازات الإصدار القديم بتتنقل للسجل الجديد أول ما حد يفتح جواز.
+        runCatching { com.mersad.gold.data.LegacyPassportMigration.ensureMigrated(com.mersad.gold.data.AppDatabase.get(this)) }
         val body = scrollRoot()
 
         val recordId = intent.getLongExtra("recordId", -1L)

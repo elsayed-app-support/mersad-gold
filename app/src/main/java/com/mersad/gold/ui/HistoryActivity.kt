@@ -17,6 +17,8 @@ class HistoryActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // الترحيل قبل قراءة السجل، عشان الجوازات القديمة تبان من أول مرة.
+        runCatching { com.mersad.gold.data.LegacyPassportMigration.ensureMigrated(com.mersad.gold.data.AppDatabase.get(this)) }
         setContentView(R.layout.activity_container)
         val container = findViewById<LinearLayout>(R.id.llContainer)
         addTitle(container, getString(R.string.history_title))

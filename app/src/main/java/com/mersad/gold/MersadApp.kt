@@ -10,10 +10,6 @@ class MersadApp : Application() {
         super.onCreate()
         // وضع العرض بيتحدد قبل أي شاشة تفتح.
         com.mersad.gold.util.ThemePref.apply(this)
-        // ترحيل جوازات الصفقة القديمة — في الخلفية، مرة واحدة، ومن غير ما يمسح أي سجل.
-        Thread {
-            runCatching { com.mersad.gold.data.LegacyPassportMigration.migrate(com.mersad.gold.data.AppDatabase.get(this)) }
-        }.start()
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             try {
