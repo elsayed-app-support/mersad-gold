@@ -71,7 +71,7 @@ class ReferencePricesActivity : BaseActivity() {
         addSection(container, "إضافة لقطة سعر تاريخية")
 
         val karatSpinner = Spinner(this)
-        karatSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, Karat.values().map { it.arabic })
+        karatSpinner.adapter = ArrayAdapter(this, com.mersad.gold.R.layout.item_dropdown, Karat.values().map { it.arabic })
         container.addView(karatSpinner)
 
         val etPrice = editText("سعر الجرام", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
@@ -83,7 +83,7 @@ class ReferencePricesActivity : BaseActivity() {
 
         addParagraph(container, getString(R.string.ref_reliability))
         val reliabilitySpinner = Spinner(this)
-        reliabilitySpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, Reliability.values().map { it.arabic })
+        reliabilitySpinner.adapter = ArrayAdapter(this, com.mersad.gold.R.layout.item_dropdown, Reliability.values().map { it.arabic })
         container.addView(reliabilitySpinner)
 
         addButton(container, getString(R.string.btn_save)) {

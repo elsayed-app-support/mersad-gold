@@ -29,7 +29,7 @@ class CalculatorActivity : BaseActivity() {
         val c = addCard(body, "وزن × عيار + مصنعية ورسوم")
         val weight = field(c, "الوزن بالجرام")
         val spinner = Spinner(this)
-        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, karats.map { it.first })
+        spinner.adapter = ArrayAdapter(this, com.mersad.gold.R.layout.item_dropdown, karats.map { it.first })
         c.addView(spinner)
         val wm = field(c, "المصنعية للجرام (جنيه)")
         val fees = field(c, "رسوم أو ضرائب إضافية (جنيه)")

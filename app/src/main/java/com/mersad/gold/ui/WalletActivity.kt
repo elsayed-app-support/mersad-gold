@@ -116,7 +116,7 @@ class WalletActivity : BaseActivity() {
         box.orientation = LinearLayout.VERTICAL
         box.setPadding(dp(16), dp(8), dp(16), dp(8))
         val spinner = Spinner(this)
-        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, karats.map { it.first })
+        spinner.adapter = ArrayAdapter(this, com.mersad.gold.R.layout.item_dropdown, karats.map { it.first })
         box.addView(spinner)
         val grams = EditText(this)
         grams.hint = "الكمية (جرام)"

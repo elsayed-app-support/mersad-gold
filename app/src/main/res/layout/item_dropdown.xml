@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  صف القائمة المنسدلة للـSpinner.
+  النظام بيرسم قائمته فاتحة، وده بيطلع أبيض على أبيض جوه ثيم غامق.
+  الشكل هنا من نفس tokens الحزمة: خلفية سطح غامقة ونص text_primary.
+-->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tvDropdownItem"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="48dp"
+    android:gravity="center_vertical|start"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp"
+    android:textSize="15sp"
+    android:textColor="@color/text_primary"
+    android:background="@color/surface_row_top" />
