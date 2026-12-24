@@ -850,8 +850,16 @@ class InvoiceEntryActivity : BaseActivity() {
                 }
             } else if (mode == Mode.BUY && item.referencePerGram != null && item.referenceTotal != null) {
                 addDivider(ic)
-                addRow(ic, "المرجعية للجرام", show(item.referencePerGram) + " ج.م")
-                addRow(ic, "الفرق عن المرجعية", (item.referenceDiff?.let { show(it) } ?: "—") + " ج.م")
+                // مرجعية **مصنعية** من جدول BTC — مش سعر جرام الذهب.
+                addRow(ic, "مرجعية المصنعية للجرام (BTC)", show(item.referencePerGram) + " ج/جم")
+                val refTotal = item.referenceTotal
+                if (refTotal != null && item.workmanship != null) {
+                    val diff = item.referenceDiff ?: java.math.BigDecimal.ZERO
+                    addParagraph(ic,
+                        "المصنعية " + money(item.workmanship) + " مقابل مرجعية " + money(refTotal) +
+                            " = " + (if (diff.signum() >= 0) "+" else "−") + money(diff.abs()),
+                        if (diff.abs() <= java.math.BigDecimal("50")) col(R.color.success) else col(R.color.warn_text))
+                }
                 item.referencePeriod?.let { addRow(ic, "فترة المرجعية", it) }
             } else if (mode == Mode.BUY && item.netGrams == null) {
                 addParagraph(ic, "المقارنة متوقفة — وزن الذهب الصافي غير متاح أو غير مؤكد.", col(R.color.danger))

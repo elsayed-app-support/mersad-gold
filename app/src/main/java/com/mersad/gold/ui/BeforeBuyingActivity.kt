@@ -184,8 +184,18 @@ class BeforeBuyingActivity : BaseActivity() {
                 }
             } else if (item0.referencePerGram != null) {
                 addDivider(card)
-                addRow(card, "المرجعية للجرام", show(item0.referencePerGram) + " ج.م")
-                item0.referenceDiff?.let { addRow(card, "الفرق عن المرجعية", money(it)) }
+                // الرقم ده مرجعية **مصنعية** من جدول BTC، مش سعر جرام الذهب — والاسم القديم كان بيوهم.
+                addRow(card, "مرجعية المصنعية للجرام (BTC)", show(item0.referencePerGram) + " ج/جم")
+                val refTotal = item0.referenceTotal
+                if (refTotal != null && item0.workmanship != null) {
+                    val diff = item0.referenceDiff ?: BigDecimal.ZERO
+                    addParagraph(card,
+                        "المصنعية المطلوبة " + money(item0.workmanship) + " مقابل مرجعية " + money(refTotal) +
+                            " (" + show(item0.referencePerGram) + " × " +
+                            (item0.netGrams?.stripTrailingZeros()?.toPlainString() ?: "—") + " جم) = " +
+                            (if (diff.signum() >= 0) "+" else "−") + money(diff.abs()),
+                        if (diff.abs() <= BigDecimal("50")) col(R.color.success) else col(R.color.warn_text))
+                }
             }
         }
 
