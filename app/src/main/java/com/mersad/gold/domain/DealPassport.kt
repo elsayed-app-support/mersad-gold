@@ -10,8 +10,13 @@ enum class Emphasis { NORMAL, GOOD, WARN, BAD }
 data class PassportField(
     val label: String,
     val value: String,
-    val emphasis: Emphasis = Emphasis.NORMAL
+    val emphasis: Emphasis = Emphasis.NORMAL,
+    /** لو الحقل فرق بين مبلغين: المبلغ لوحده والاتجاه — الرندر هو اللي يلوّن، الـdomain مبيعرفش ألوان. */
+    val diff: PassportDiff? = null
 )
+
+/** direction: +1 يعني المحسوب أعلى · −1 يعني المكتوب أعلى · 0 مطابق. */
+data class PassportDiff(val amount: String, val direction: Int)
 
 data class PassportSection(
     val title: String,
@@ -83,7 +88,15 @@ data class DealPassport(
         meta.forEach { sb.appendLine(listOf("M", esc(it.label), esc(it.value), it.emphasis.name).joinToString("|")) }
         sections.forEach { s ->
             sb.appendLine(listOf("S", esc(s.title)).joinToString("|"))
-            s.rows.forEach { sb.appendLine(listOf("R", esc(it.label), esc(it.value), it.emphasis.name).joinToString("|")) }
+            s.rows.forEach {
+                // الحقلين الأخيرين للفرق (المبلغ والاتجاه) — الجوازات القديمة مفيهاش، وبتتقرا عادي.
+                sb.appendLine(
+                    listOf(
+                        "R", esc(it.label), esc(it.value), it.emphasis.name,
+                        esc(it.diff?.amount ?: ""), it.diff?.direction?.toString() ?: ""
+                    ).joinToString("|")
+                )
+            }
             s.notes.forEach { sb.appendLine(listOf("N", esc(it)).joinToString("|")) }
         }
         notes.forEach { sb.appendLine(listOf("E", esc(it)).joinToString("|")) }
@@ -144,13 +157,19 @@ data class DealPassport(
                         closeSection()
                         currentTitle = unesc(parts.getOrElse(1) { "" })
                     }
-                    "R" -> currentRows.add(
-                        PassportField(
-                            unesc(parts.getOrElse(1) { "" }),
-                            unesc(parts.getOrElse(2) { "" }),
-                            emphasis(parts.getOrNull(3))
+                    "R" -> {
+                        val diffAmount = unesc(parts.getOrElse(4) { "" })
+                        val diffDirection = parts.getOrNull(5)?.toIntOrNull()
+                        currentRows.add(
+                            PassportField(
+                                unesc(parts.getOrElse(1) { "" }),
+                                unesc(parts.getOrElse(2) { "" }),
+                                emphasis(parts.getOrNull(3)),
+                                if (diffAmount.isNotBlank() && diffDirection != null)
+                                    PassportDiff(diffAmount, diffDirection) else null
+                            )
                         )
-                    )
+                    }
                     "N" -> currentNotes.add(unesc(parts.getOrElse(1) { "" }))
                     "E" -> notes.add(unesc(parts.getOrElse(1) { "" }))
                 }
@@ -321,9 +340,11 @@ object DealPassportBuilder {
         }
         result.statedInvoiceTotal?.let {
             totals.add(PassportField("المكتوب في الفاتورة", money(it)))
+            val statedDiff = result.differenceFromStated
             totals.add(PassportField("الفرق بين المحسوب والمكتوب",
-                differenceSentence(result.differenceFromStated),
-                if (result.differenceFromStated == null) Emphasis.WARN else Emphasis.NORMAL))
+                differenceSentence(statedDiff),
+                if (statedDiff == null) Emphasis.WARN else Emphasis.NORMAL,
+                statedDiff?.let { PassportDiff(money(it.abs()), it.signum()) }))
         }
         totals.add(PassportField("حالة التحليل", result.status.label,
             if (result.status == InvoiceAnalyzer.Status.COMPLETE) Emphasis.GOOD else Emphasis.WARN))

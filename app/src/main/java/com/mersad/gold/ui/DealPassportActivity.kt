@@ -51,7 +51,23 @@ class DealPassportActivity : BaseActivity() {
 
         passport.sections.forEach { section ->
             val card = addCard(body, section.title)
-            section.rows.forEach { addRow(card, it.label, it.value, color(it.emphasis)) }
+            section.rows.forEach { f ->
+                val d = f.diff
+                if (d == null) {
+                    addRow(card, f.label, f.value, color(f.emphasis))
+                } else {
+                    // الجملة ثانوية والمبلغ بس ملوّن — نفس قاعدة بقية الشاشات.
+                    addDiffLine(
+                        card,
+                        f.label + ": " + f.value,
+                        d.amount,
+                        when {
+                            d.direction > 0 -> col(R.color.state_ok)
+                            d.direction < 0 -> col(R.color.state_danger)
+                            else -> col(R.color.text_primary)
+                        })
+                }
+            }
             section.notes.forEach { addParagraph(card, "• " + it, col(R.color.warn_text)) }
         }
 
