@@ -241,6 +241,35 @@ class ScreenshotTest {
         shot(a, "15b-entry-row")
     }
 
+    /** نتيجة التحليل: نفس الشاشة الحقيقية بعد الضغط على «حلّل الفاتورة». */
+    @Test
+    fun invoiceResult() {
+        seedPrices()
+        val a = Robolectric.buildActivity(com.mersad.gold.ui.InvoiceEntryActivity::class.java).setup().get()
+        val decor = a.window.decorView
+        shadowOf(Looper.getMainLooper()).idle()
+        val edits = collect(decor, EditText::class.java)
+        edits.getOrNull(0)?.setText("مجوهرات النور")
+        edits.getOrNull(1)?.setText("12345")
+        edits.getOrNull(2)?.setText("18/12/2026")
+        edits.getOrNull(4)?.setText("119520")
+        edits.getOrNull(5)?.setText("خاتم")
+        edits.getOrNull(6)?.setText("18")
+        edits.getOrNull(7)?.setText("500")
+        edits.getOrNull(10)?.setText("1")
+        edits.getOrNull(11)?.setText("5610")
+        edits.getOrNull(12)?.setText("900")
+        shadowOf(Looper.getMainLooper()).idle()
+        collect(decor, Button::class.java)
+            .firstOrNull { it.text.toString().contains("حلّل") }?.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        findScroll(a.window.decorView)?.let {
+            it.scrollTo(0, it.getChildAt(0).height)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        shot(a, "27-analyzer-result")
+    }
+
     /** جواز الصفقة: بيتحفظ من نتيجة تحليل حقيقية، وبيتعرض زي ما اتحفظ. */
     private fun passportActivity(): android.app.Activity {
         seedPrices()
