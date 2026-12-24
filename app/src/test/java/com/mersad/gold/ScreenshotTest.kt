@@ -334,6 +334,29 @@ class ScreenshotTest {
         shot(a, "24-buttons-check")
     }
 
+    /** «قبل الشراء»: عرض تاجر حقيقي — سعر جرام خام + مصنعية، والفرق عن المطلوب. */
+    @Test
+    fun beforeBuying() {
+        seedPrices()
+        val a = Robolectric.buildActivity(com.mersad.gold.ui.BeforeBuyingActivity::class.java).setup().get()
+        val decor = a.window.decorView
+        val edits = collect(decor, EditText::class.java)
+        edits.getOrNull(0)?.setText("10")
+        edits.getOrNull(1)?.setText("5610")
+        edits.getOrNull(2)?.setText("900")
+        edits.getOrNull(6)?.setText("60000")
+        edits.getOrNull(7)?.setText("مجوهرات النور")
+        shadowOf(Looper.getMainLooper()).idle()
+        collect(decor, Button::class.java).firstOrNull { it.text.toString().contains("قيّم") }?.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        shot(a, "25-before-buying")
+        findScroll(a.window.decorView)?.let {
+            it.scrollTo(0, it.getChildAt(0).height / 2)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        shot(a, "26-before-buying-result")
+    }
+
     @Test
     fun settingsLight() {
         val a = Robolectric.buildActivity(com.mersad.gold.ui.SettingsActivity::class.java).setup().get()

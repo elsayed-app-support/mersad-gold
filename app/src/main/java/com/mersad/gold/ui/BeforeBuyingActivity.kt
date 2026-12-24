@@ -169,7 +169,8 @@ class BeforeBuyingActivity : BaseActivity() {
                 diff.signum() > 0 -> "التاجر بيطلب أكتر من المحسوب"
                 else -> "التاجر بيطلب أقل من المحسوب"
             }
-            addRow(card, "الفرق عن المطلوب", money(diff.abs()) + " — " + label,
+            // سطر كامل بدل صف بعمودين: النص طويل، وكان بيكسر العنوان حرف حرف.
+            addParagraph(card, "الفرق عن المطلوب: " + money(diff.abs()) + " — " + label,
                 if (diff.signum() == 0) col(R.color.success) else col(R.color.warn_text))
         }
 
