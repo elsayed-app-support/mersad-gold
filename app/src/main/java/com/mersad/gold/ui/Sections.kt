@@ -167,10 +167,8 @@ class MoreActivity : BaseActivity() {
         val items = listOf(
             "حاسبة الزكاة" to ZakatActivity::class.java,
             "التحليلات" to AnalyticsActivity::class.java,
-            "المساعد" to AssistantActivity::class.java,
             "قبل الشراء" to BeforeBuyingActivity::class.java,
             "أسعار مرجعية تاريخية" to ReferencePricesActivity::class.java,
-            "سجل الصفقات" to HistoryActivity::class.java,
             "نسخة احتياطية" to BackupActivity::class.java,
             "فحص الأزرار" to ButtonsCheckActivity::class.java,
             "الإعدادات" to SettingsActivity::class.java,

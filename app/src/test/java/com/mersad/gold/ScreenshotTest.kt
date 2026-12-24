@@ -166,6 +166,11 @@ class ScreenshotTest {
         val a = Robolectric.buildActivity(com.mersad.gold.ui.WalletActivity::class.java).setup().get()
         shadowOf(Looper.getMainLooper()).idle()
         shot(a, "05-wallet")
+        findScroll(a.window.decorView)?.let {
+            it.scrollTo(0, it.getChildAt(0).height)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        shot(a, "05b-wallet-bottom")
     }
 
     @Test
@@ -311,6 +316,22 @@ class ScreenshotTest {
         val a = passportActivity()
         shadowOf(Looper.getMainLooper()).idle()
         shot(a, "19-deal-passport-dark")
+    }
+
+    /** فحص الأزرار: كل بند لازم يقول «شغال» — ده اللي المستخدم بيتطمن بيه. */
+    @Test
+    fun buttonsCheck() {
+        val a = Robolectric.buildActivity(com.mersad.gold.ui.ButtonsCheckActivity::class.java).setup().get()
+        val deadline = System.currentTimeMillis() + 6000
+        while (System.currentTimeMillis() < deadline) {
+            shadowOf(Looper.getMainLooper()).idle()
+            val pending = collect(a.window.decorView, android.widget.TextView::class.java)
+                .count { it.text.toString().contains("بنفحص") }
+            if (pending == 0) break
+            Thread.sleep(100)
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+        shot(a, "24-buttons-check")
     }
 
     @Test

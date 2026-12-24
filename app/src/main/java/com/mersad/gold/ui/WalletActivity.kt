@@ -100,6 +100,10 @@ class WalletActivity : BaseActivity() {
             )
         }
         addButton(body, "أضف أصل") { addDialog(assets) }
+        // «سجل الصفقات» اتشال من «المزيد»، والوصول للجوازات المحفوظة بقى من هنا.
+        addButton(body, "جوازاتي وسجلي") {
+            startActivity(android.content.Intent(this, HistoryActivity::class.java))
+        }
     }
 
     private fun priceFor(a: WalletAsset): BigDecimal? = when {

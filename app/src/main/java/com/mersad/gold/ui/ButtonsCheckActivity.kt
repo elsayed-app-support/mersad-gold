@@ -70,16 +70,16 @@ class ButtonsCheckActivity : BaseActivity() {
                 ?: throw IllegalStateException("مفيش قراءة محفوظة — افتح شاشة أسعار الذهب مرة")
             "محفوظة · مصدرها " + snap.sourceLabel
         },
-        Check("شاشة سياسة الخصوصية") { resolve(PrivacyActivity::class.java.javaClass.name) },
-        Check("شاشة عن التطبيق") { resolve(AboutActivity::class.java.javaClass.name) },
-        Check("شاشة الأسعار") { resolve(PricesActivity::class.java.javaClass.name) },
-        Check("شاشة حاسبة الزكاة") { resolve(ZakatActivity::class.java.javaClass.name) },
-        Check("محلل الفواتير") { resolve(InvoiceEntryActivity::class.java.javaClass.name) },
-        Check("شاشة جواز الصفقة") { resolve(DealPassportActivity::class.java.javaClass.name) },
-        Check("سجل التحليلات والجوازات") { resolve(HistoryActivity::class.java.javaClass.name) },
-        Check("محفظتي (الشاشة)") { resolve(WalletActivity::class.java.javaClass.name) },
-        Check("التحليلات") { resolve(AnalyticsActivity::class.java.javaClass.name) },
-        Check("النسخة الاحتياطية") { resolve(BackupActivity::class.java.javaClass.name) }
+        Check("شاشة سياسة الخصوصية") { resolve(PrivacyActivity::class.java) },
+        Check("شاشة عن التطبيق") { resolve(AboutActivity::class.java) },
+        Check("شاشة الأسعار") { resolve(PricesActivity::class.java) },
+        Check("شاشة حاسبة الزكاة") { resolve(ZakatActivity::class.java) },
+        Check("محلل الفواتير") { resolve(InvoiceEntryActivity::class.java) },
+        Check("شاشة جواز الصفقة") { resolve(DealPassportActivity::class.java) },
+        Check("سجل التحليلات والجوازات") { resolve(HistoryActivity::class.java) },
+        Check("محفظتي (الشاشة)") { resolve(WalletActivity::class.java) },
+        Check("التحليلات") { resolve(AnalyticsActivity::class.java) },
+        Check("النسخة الاحتياطية") { resolve(BackupActivity::class.java) }
     )
 
     /**
@@ -87,12 +87,14 @@ class ButtonsCheckActivity : BaseActivity() {
      * من أندرويد 11 (targetSdk 30+) فلترة الرؤية بتخلي التطبيق مايشوفش
      * شاشاته هو نفسه في نتايج الاستعلام، فكان بيقول «مش مسجّلة» وهي موجودة.
      */
-    private fun resolve(cls: String): String {
-        val cn = android.content.ComponentName(packageName, cls)
+    private fun resolve(cls: Class<*>): String {
+        // ComponentName بالكلاس نفسه — قبل كده كان بياخد اسم `java.lang.Class` نفسه،
+        // فكل شاشة كانت بتطلع «مش مسجّلة» وهي موجودة.
+        val cn = android.content.ComponentName(this, cls)
         val info = try {
             packageManager.getActivityInfo(cn, 0)
-        } catch (e: Exception) {
-            throw IllegalStateException("الشاشة مش مسجّلة في التطبيق: " + (e.message ?: ""))
+        } catch (e: android.content.pm.PackageManager.NameNotFoundException) {
+            throw IllegalStateException("الشاشة مش مسجّلة في التطبيق: " + cls.simpleName)
         }
         return if (info.exported) "مسجّلة وتفتح (ظاهرة لباقي التطبيقات)" else "مسجّلة وتفتح"
     }
