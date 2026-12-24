@@ -41,6 +41,7 @@ class BeforeBuyingActivity : BaseActivity() {
     private lateinit var vatField: EditText
     private lateinit var discountField: EditText
     private lateinit var statedTotalField: EditText
+    private lateinit var itemNameField: EditText
     private lateinit var merchantField: EditText
 
     private var lastSnapshot: String? = null
@@ -80,6 +81,7 @@ class BeforeBuyingActivity : BaseActivity() {
         vatField = field(c, "الضريبة لو التاجر فصلها (ج.م — اختياري)")
         discountField = field(c, "خصم (ج.م — اختياري)")
         statedTotalField = field(c, "الإجمالي اللي التاجر بيطلبه منك (اختياري — للمقارنة)")
+        itemNameField = field(c, "اسم الصنف (خاتم · سبيكة · جنيه …) — لمقارنة المصنعية بجدول BTC")
         merchantField = field(c, "اسم المحل (اختياري — بيتسجل في الجواز)")
 
         addButton(body, "قيّم العرض") { evaluate() }
@@ -119,7 +121,8 @@ class BeforeBuyingActivity : BaseActivity() {
     private fun num(e: EditText): BigDecimal? = ArabicNumbers.value(e.text.toString())
 
     private fun item(): InvoiceAnalyzer.ItemInput = InvoiceAnalyzer.ItemInput(
-        name = merchantField.text.toString().trim(),
+        // المرجعية بتتطابق باسم **الصنف**؛ اسم المحل مالوش علاقة بجدول BTC.
+        name = itemNameField.text.toString().trim(),
         kind = InvoiceAnalyzer.Kind.WORKED,
         karat = karat,
         grossGrams = num(netField),
@@ -182,6 +185,12 @@ class BeforeBuyingActivity : BaseActivity() {
                     addRow(card, "المصنعية مقارنة بالنطاق", v.label,
                         if (v == InvoiceAnalyzer.RangeVerdict.IN_RANGE) col(R.color.success) else col(R.color.warn_text))
                 }
+            } else if (itemNameField.text.toString().isBlank()) {
+                addDivider(card)
+                addParagraph(card,
+                    "مفيش مرجعية للمصنعية: اكتب اسم الصنف فوق (خاتم · سبيكة · جنيه) عشان نقارن بجدول BTC. " +
+                        "من غير الاسم مفيش مقارنة — مش بنقارن بأقرب وزن عشوائي.",
+                    col(R.color.text_hint))
             } else if (item0.referencePerGram != null) {
                 addDivider(card)
                 // الرقم ده مرجعية **مصنعية** من جدول BTC، مش سعر جرام الذهب — والاسم القديم كان بيوهم.
