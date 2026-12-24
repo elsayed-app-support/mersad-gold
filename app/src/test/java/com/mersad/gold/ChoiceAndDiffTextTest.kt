@@ -180,4 +180,20 @@ class ChoiceAndDiffTextTest {
         assertSelected(eighteen, "العيار ١٨ بعد الاختيار")
         assertUnselected(chosen, "العيار ٢١ بعد ما اتنقل الاختيار")
     }
+
+    @Test
+    fun the_box_state_starts_on_an_explicit_undecided_chip() {
+        val a = open()
+        val none = buttons(a).first { it.text.toString() == "مش محدد" }
+        val withBox = buttons(a).first { it.text.toString() == "مع العلبة" }
+        assertSelected(none, "«مش محدد» هو الافتراضي الظاهر")
+        assertUnselected(withBox, "مع العلبة")
+        withBox.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertSelected(withBox, "مع العلبة بعد الاختيار")
+        assertUnselected(none, "«مش محدد» بعد ما اتنقل الاختيار")
+        none.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertSelected(none, "الرجوع لـ«مش محدد»")
+    }
 }

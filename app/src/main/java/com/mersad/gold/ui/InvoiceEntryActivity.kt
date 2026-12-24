@@ -62,6 +62,7 @@ class InvoiceEntryActivity : BaseActivity() {
         lateinit var workmanshipBox: LinearLayout
         lateinit var cashbackWithBox: Button
         lateinit var cashbackWithoutBox: Button
+        lateinit var cashbackNone: Button
         lateinit var cashbackLabel: TextView
         lateinit var cashbackRow: LinearLayout
         var cashbackPackaging: CashbackPackaging? = null
@@ -415,6 +416,17 @@ class InvoiceEntryActivity : BaseActivity() {
                 updateSummary()
             }
         }
+        // حالة صريحة «مش محدد» — من غيرها الشيبين الفاضيين بيتقروا كأن الشاشة باظت.
+        r.cashbackNone = Button(this).apply {
+            text = "مش محدد"
+            isAllCaps = false
+            setOnClickListener {
+                r.cashbackPackaging = null
+                updateCashbackButtons(r)
+                updateSummary()
+            }
+        }
+        r.cashbackRow.addView(r.cashbackNone, LinearLayout.LayoutParams(0, dp(44), 1f))
         r.cashbackRow.addView(r.cashbackWithBox, LinearLayout.LayoutParams(0, dp(44), 1f))
         r.cashbackRow.addView(r.cashbackWithoutBox, LinearLayout.LayoutParams(0, dp(44), 1f))
         card.addView(r.cashbackRow)
@@ -465,6 +477,7 @@ class InvoiceEntryActivity : BaseActivity() {
     }
 
     private fun updateCashbackButtons(row: Row) {
+        styleChoice(row.cashbackNone, row.cashbackPackaging == null)
         styleChoice(row.cashbackWithBox, row.cashbackPackaging == CashbackPackaging.WITH_BOX)
         styleChoice(row.cashbackWithoutBox, row.cashbackPackaging == CashbackPackaging.WITHOUT_BOX)
     }
