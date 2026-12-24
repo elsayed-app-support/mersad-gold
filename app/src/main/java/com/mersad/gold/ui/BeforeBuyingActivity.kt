@@ -95,9 +95,7 @@ class BeforeBuyingActivity : BaseActivity() {
 
     private fun paintKarat() {
         karatButtons.forEach {
-            val active = it.text.toString().toIntOrNull() == karat
-            it.alpha = if (active) 1f else 0.5f
-            it.setTypeface(null, if (active) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+            styleChoice(it, it.text.toString().toIntOrNull() == karat)
         }
     }
 
@@ -167,13 +165,8 @@ class BeforeBuyingActivity : BaseActivity() {
 
         if (stated != null && it0?.total != null) {
             val diff = stated.subtract(it0.total)
-            val label = when {
-                diff.signum() == 0 -> "مطابق"
-                diff.signum() > 0 -> "التاجر بيطلب أكتر من المحسوب"
-                else -> "التاجر بيطلب أقل من المحسوب"
-            }
             // سطر كامل بدل صف بعمودين: النص طويل، وكان بيكسر العنوان حرف حرف.
-            addParagraph(card, "الفرق عن المطلوب: " + money(diff.abs()) + " — " + label,
+            addParagraph(card, diffSentence("المطلوب من التاجر", "المحسوب", diff),
                 if (diff.signum() == 0) col(R.color.success) else col(R.color.warn_text))
         }
 
@@ -197,12 +190,14 @@ class BeforeBuyingActivity : BaseActivity() {
                 addRow(card, "مرجعية المصنعية للجرام (BTC)", show(item0.referencePerGram) + " ج/جم")
                 val refTotal = item0.referenceTotal
                 if (refTotal != null && item0.workmanship != null) {
-                    val diff = item0.referenceDiff ?: BigDecimal.ZERO
+                    val diff = item0.workmanship - refTotal
                     addParagraph(card,
-                        "المصنعية المطلوبة " + money(item0.workmanship) + " مقابل مرجعية " + money(refTotal) +
-                            " (" + show(item0.referencePerGram) + " × " +
-                            (item0.netGrams?.stripTrailingZeros()?.toPlainString() ?: "—") + " جم) = " +
-                            (if (diff.signum() >= 0) "+" else "−") + money(diff.abs()),
+                        diffSentence(
+                            "المصنعية المطلوبة (" + money(item0.workmanship) + ")",
+                            "مرجعية المصنعية (" + money(refTotal) + ")",
+                            diff
+                        ) + " — " + show(item0.referencePerGram) + " × " +
+                            (item0.netGrams?.stripTrailingZeros()?.toPlainString() ?: "—") + " جم",
                         if (diff.abs() <= BigDecimal("50")) col(R.color.success) else col(R.color.warn_text))
                 }
             }

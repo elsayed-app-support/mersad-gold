@@ -149,11 +149,15 @@ class InvoiceEntryActivity : BaseActivity() {
 
         // بيانات الفاتورة: اختيارية، وبتظهر زي ما المستخدم كتبها في جواز الصفقة.
         val metaCard = addCard(body, "بيانات الفاتورة (اختياري)")
-        metaMerchant = EditText(this).apply { hint = "اسم المحل" }
+        metaMerchant = EditText(this).apply { hint = "اسم المحل زي ما هو مكتوب" }
         metaInvoiceNo = EditText(this).apply { hint = "رقم الفاتورة" }
-        metaInvoiceDate = EditText(this).apply { hint = "تاريخ الفاتورة (مثال: 18/12/2026)" }
-        metaNotes = EditText(this).apply { hint = "ملاحظات" }
-        listOf(metaMerchant, metaInvoiceNo, metaInvoiceDate, metaNotes).forEach { metaCard.addView(it) }
+        metaInvoiceDate = EditText(this).apply { hint = "18/12/2026" }
+        metaNotes = EditText(this).apply { hint = "أي ملاحظة على الفاتورة" }
+        // عنوان لكل حقل فوقه — «ملاحظات» كانت placeholder في مكان العنوان.
+        metaCard.addView(labeled("اسم المحل", metaMerchant))
+        metaCard.addView(labeled("رقم الفاتورة", metaInvoiceNo))
+        metaCard.addView(labeled("تاريخ الفاتورة", metaInvoiceDate))
+        metaCard.addView(labeled("ملاحظات", metaNotes))
 
         summaryCard = addCard(body, "الملخص")
         statedTotal = EditText(this).apply {
@@ -287,13 +291,13 @@ class InvoiceEntryActivity : BaseActivity() {
             b.isAllCaps = false
             b.setOnClickListener {
                 r.karat = k
-                buttons.forEach { it.alpha = if (it.text.toString().toIntOrNull() == k) 1f else 0.5f }
+                paintKarat(buttons, k)
                 updateSummary()
             }
             buttons.add(b)
             karatRow.addView(b, LinearLayout.LayoutParams(0, dp(44), 1f))
         }
-        buttons.forEach { it.alpha = if (it.text.toString().toIntOrNull() == r.karat) 1f else 0.5f }
+        paintKarat(buttons, r.karat)
         r.karatButtons = buttons
         card.addView(karatRow)
 
@@ -313,15 +317,16 @@ class InvoiceEntryActivity : BaseActivity() {
             b.text = name
             b.textSize = 15f
             b.isAllCaps = false
+            b.tag = k
             b.setOnClickListener {
                 r.kind = k
-                kindButtons.forEach { it.alpha = if (it.text.toString() == name) 1f else 0.5f }
+                paintKind(kindButtons, k)
                 updateSummary()
             }
             kindButtons.add(b)
             kindRow.addView(b, LinearLayout.LayoutParams(0, dp(44), 1f))
         }
-        kindButtons.forEach { it.alpha = if (it.text.toString() == "مشغول") 1f else 0.5f }
+        paintKind(kindButtons, r.kind)
         r.kindButtons = kindButtons
         card.addView(kindRow)
 
@@ -422,15 +427,16 @@ class InvoiceEntryActivity : BaseActivity() {
     }
 
     private fun updateModeButtons() {
-        val activeColor = col(R.color.gold_dark)
-        val idleColor = col(R.color.text_secondary)
-        fun style(b: android.widget.Button, active: Boolean) {
-            b.setTextColor(if (active) activeColor else idleColor)
-            b.setTypeface(null, if (active) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
-            b.alpha = if (active) 1f else 0.7f
-        }
-        style(modeBuyButton, mode == Mode.BUY)
-        style(modeSellButton, mode == Mode.SELL)
+        styleChoice(modeBuyButton, mode == Mode.BUY)
+        styleChoice(modeSellButton, mode == Mode.SELL)
+    }
+
+    private fun paintKarat(buttons: List<Button>, karat: Int) {
+        buttons.forEach { styleChoice(it, it.text.toString().toIntOrNull() == karat) }
+    }
+
+    private fun paintKind(buttons: List<Button>, kind: Kind) {
+        buttons.forEach { styleChoice(it, it.tag === kind) }
     }
 
     private fun changeMode(next: Mode) {
@@ -451,8 +457,8 @@ class InvoiceEntryActivity : BaseActivity() {
     }
 
     private fun updateCashbackButtons(row: Row) {
-        row.cashbackWithBox.alpha = if (row.cashbackPackaging == CashbackPackaging.WITH_BOX) 1f else 0.55f
-        row.cashbackWithoutBox.alpha = if (row.cashbackPackaging == CashbackPackaging.WITHOUT_BOX) 1f else 0.55f
+        styleChoice(row.cashbackWithBox, row.cashbackPackaging == CashbackPackaging.WITH_BOX)
+        styleChoice(row.cashbackWithoutBox, row.cashbackPackaging == CashbackPackaging.WITHOUT_BOX)
     }
 
     private fun stonesWeightOf(row: Row): BigDecimal? {
@@ -521,7 +527,7 @@ class InvoiceEntryActivity : BaseActivity() {
                         val r = rows.last()
                         r.name.setText(d.name)
                         r.karat = if (d.karat == 0) 21 else d.karat
-                        r.karatButtons.forEach { b -> b.alpha = if (b.text.toString().toIntOrNull() == r.karat) 1f else 0.5f }
+                        paintKarat(r.karatButtons, r.karat)
                         d.grossGrams?.let {
                             val whole = it.setScale(0, RoundingMode.DOWN)
                             r.grams.setText(whole.toPlainString())
@@ -706,7 +712,7 @@ class InvoiceEntryActivity : BaseActivity() {
             else -> {
                 val diff = result.payable - stated
                 if (diff.abs() <= BigDecimal("1")) "المكتوب مطابق للمحسوب."
-                else "المكتوب مختلف عن المحسوب بفرق " + show(diff) + " ج.م."
+                else diffSentence("المحسوب", "المكتوب في الفاتورة", diff, BigDecimal("1")) + "."
             }
         }
         saveDraft()
@@ -773,7 +779,7 @@ class InvoiceEntryActivity : BaseActivity() {
             val r = rows.last()
             r.name.setText(it.optString("name"))
             r.karat = it.optInt("karat", 21)
-            r.karatButtons.forEach { b -> b.alpha = if (b.text.toString().toIntOrNull() == r.karat) 1f else 0.5f }
+            paintKarat(r.karatButtons, r.karat)
             r.grams.setText(it.optString("grams"))
             r.millis.setText(it.optString("millis"))
             r.count.setText(it.optString("count"))
@@ -854,10 +860,13 @@ class InvoiceEntryActivity : BaseActivity() {
                 addRow(ic, "مرجعية المصنعية للجرام (BTC)", show(item.referencePerGram) + " ج/جم")
                 val refTotal = item.referenceTotal
                 if (refTotal != null && item.workmanship != null) {
-                    val diff = item.referenceDiff ?: java.math.BigDecimal.ZERO
+                    val diff = item.workmanship - refTotal
                     addParagraph(ic,
-                        "المصنعية " + money(item.workmanship) + " مقابل مرجعية " + money(refTotal) +
-                            " = " + (if (diff.signum() >= 0) "+" else "−") + money(diff.abs()),
+                        diffSentence(
+                            "المصنعية المطلوبة (" + money(item.workmanship) + ")",
+                            "مرجعية المصنعية (" + money(refTotal) + ")",
+                            diff
+                        ),
                         if (diff.abs() <= java.math.BigDecimal("50")) col(R.color.success) else col(R.color.warn_text))
                 }
                 item.referencePeriod?.let { addRow(ic, "فترة المرجعية", it) }
@@ -890,10 +899,12 @@ class InvoiceEntryActivity : BaseActivity() {
         } else {
             addRow(tot, "صافي عرض الشراء", show(result.payable) + " ج.م")
         }
-        result.statedInvoiceTotal?.let {
-            addRow(tot, "المكتوب في الفاتورة", show(it) + " ج.م")
-            addRow(tot, "الفرق",
-                result.differenceFromStated?.let { d -> show(d) + " ج.م" } ?: "المقارنة متوقفة — بيانات ناقصة")
+        result.statedInvoiceTotal?.let { stated ->
+            addRow(tot, "المكتوب في الفاتورة", show(stated) + " ج.م")
+            // الفرق بالكلام مش بإشارة: «14,681.25-» كانت بتتقري غلط في RTL.
+            addParagraph(tot,
+                "الفرق: " + diffSentence("المكتوب في الفاتورة", "المحسوب", stated - result.payable, BigDecimal("1")),
+                if ((stated - result.payable).abs() <= BigDecimal("1")) col(R.color.success) else col(R.color.warn_text))
         }
         if (mode == Mode.BUY) {
             addParagraph(resultsHost, "الدمغة ١.٥٠ ج/جم للمشغول و٠.٠٢ ج/جم للسبائك فوق ١٠٠ جم، " +

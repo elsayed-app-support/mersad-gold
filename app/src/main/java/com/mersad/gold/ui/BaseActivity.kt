@@ -268,6 +268,42 @@ open class BaseActivity : AppCompatActivity() {
         return b
     }
 
+    /**
+     * حالة الاختيار في أي مجموعة: المختار تعبئة ذهبية + نص غامق (on_gold)،
+     * وغير المختار إطار رفيع + نص ثانوي. الفرق لازم يبان من بعيد، مش بالتدقيق.
+     */
+    protected fun styleChoice(b: Button, selected: Boolean) {
+        b.isAllCaps = false
+        b.alpha = 1f
+        b.stateListAnimator = null
+        b.setPadding(dp(6), dp(10), dp(6), dp(10))
+        b.minimumHeight = dp(40)
+        if (selected) {
+            b.setBackgroundResource(R.drawable.bg_button_gold)
+            b.setTextColor(col(R.color.on_gold))
+            b.setTypeface(null, Typeface.BOLD)
+        } else {
+            b.setBackgroundResource(R.drawable.bg_button_outline)
+            b.setTextColor(col(R.color.text_secondary))
+            b.setTypeface(null, Typeface.NORMAL)
+        }
+    }
+
+    /**
+     * جملة الفرق بين مبلغين — بالكلام. التطبيق مبيعرضش إشارة + أو − على أي مبلغ.
+     * @param higher اسم المبلغ الأول · @param lower اسم المبلغ التاني · @param diff = الأول − التاني
+     */
+    protected fun diffSentence(
+        higher: String,
+        lower: String,
+        diff: BigDecimal,
+        tolerance: BigDecimal = BigDecimal("0.005")
+    ): String = when {
+        diff.abs() <= tolerance -> "مطابق"
+        diff.signum() > 0 -> "$higher أكتر من $lower بـ " + money(diff.abs())
+        else -> "$lower أكتر من $higher بـ " + money(diff.abs())
+    }
+
     protected fun card(): LinearLayout {
         val c = LinearLayout(this)
         c.orientation = LinearLayout.VERTICAL

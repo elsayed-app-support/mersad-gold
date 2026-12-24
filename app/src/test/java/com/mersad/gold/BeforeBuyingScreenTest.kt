@@ -106,8 +106,9 @@ class BeforeBuyingScreenTest {
         fill(a, "10", "5610", "900", "70000")
         evaluate(a)
         val text = allText(a)
-        assertTrue("لازم يظهر الفرق: " + text,
-            text.contains("الفرق عن المطلوب") && text.contains("بيطلب"))
+        // القرار: الفرق بالكلام، مفيش إشارة + أو − على أي مبلغ.
+        assertTrue("لازم يظهر الفرق بالكلام: " + text,
+            text.contains("المطلوب من التاجر أكتر من المحسوب بـ"))
     }
 
     @Test

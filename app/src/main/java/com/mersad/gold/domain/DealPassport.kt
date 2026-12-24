@@ -179,6 +179,14 @@ object DealPassportBuilder {
     fun percent(v: BigDecimal?): String =
         v?.setScale(2, RoundingMode.HALF_UP)?.toPlainString()?.plus("٪") ?: DASH
 
+    /** الفرق بالكلام — مفيش إشارة + أو − على أي مبلغ في التطبيق. diff = المحسوب − المكتوب. */
+    fun differenceSentence(diff: BigDecimal?): String = when {
+        diff == null -> "المقارنة متوقفة — بيانات ناقصة"
+        diff.abs() < BigDecimal("0.005") -> "مطابق"
+        diff.signum() > 0 -> "المحسوب أكتر من المكتوب بـ " + money(diff.abs())
+        else -> "المكتوب أكتر من المحسوب بـ " + money(diff.abs())
+    }
+
     private fun text(v: String?): String = if (v.isNullOrBlank()) DASH else v
 
     fun title(mode: InvoiceAnalyzer.Mode): String =
@@ -314,7 +322,7 @@ object DealPassportBuilder {
         result.statedInvoiceTotal?.let {
             totals.add(PassportField("المكتوب في الفاتورة", money(it)))
             totals.add(PassportField("الفرق بين المحسوب والمكتوب",
-                result.differenceFromStated?.let { d -> money(d) } ?: "المقارنة متوقفة — بيانات ناقصة",
+                differenceSentence(result.differenceFromStated),
                 if (result.differenceFromStated == null) Emphasis.WARN else Emphasis.NORMAL))
         }
         totals.add(PassportField("حالة التحليل", result.status.label,
