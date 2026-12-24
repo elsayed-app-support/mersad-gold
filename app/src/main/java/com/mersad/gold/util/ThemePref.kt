@@ -1,7 +1,6 @@
 package com.mersad.gold.util
 
 import android.content.Context
-import androidx.appcompat.app.AppCompatDelegate
 
 /**
  * وضع العرض: فاتح · داكن · حسب النظام (الافتراضي).
@@ -31,13 +30,13 @@ object ThemePref {
         apply(context)
     }
 
-    /** بينفّذ الاختيار على مستوى التطبيق كله. */
+    /**
+     * مابيعملش حاجة دلوقتي — **بقصد**.
+     * التطبيق بقى بوضع غامق داكن ثابت (`Theme.Material3.Dark`)، فقلب الوضع بالـAppCompatDelegate
+     * بقى بلا أثر بصري وممكن يلبّس شاشات النظام. سايبينها دالة فاضية عشان أي تفضيل قديم محفوظ
+     * على جهاز مستخدم مايقلبش حاجة، وعشان النداءات الموجودة تفضل شغالة من غير كسر.
+     */
     fun apply(context: Context) {
-        val nightMode = when (get(context)) {
-            ThemeMode.SYSTEM -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-            ThemeMode.LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
-            ThemeMode.DARK -> AppCompatDelegate.MODE_NIGHT_YES
-        }
-        AppCompatDelegate.setDefaultNightMode(nightMode)
+        // no-op بقصد — شوف التعليق فوق.
     }
 }

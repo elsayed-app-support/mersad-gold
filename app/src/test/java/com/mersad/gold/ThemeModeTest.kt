@@ -41,17 +41,18 @@ class ThemeModeTest {
     }
 
     @Test
-    fun choosing_dark_persists_and_switches_the_whole_app() {
+    fun choosing_a_mode_does_not_flip_the_theme_any_more() {
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
         ThemePref.set(ctx, ThemeMode.DARK)
+        assertEquals(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM, AppCompatDelegate.getDefaultNightMode())
         assertEquals(ThemeMode.DARK, ThemePref.get(ctx))
-        assertEquals(AppCompatDelegate.MODE_NIGHT_YES, AppCompatDelegate.getDefaultNightMode())
     }
 
     @Test
-    fun choosing_light_persists_and_switches_the_whole_app() {
+    fun choosing_light_also_does_not_flip_the_theme() {
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
         ThemePref.set(ctx, ThemeMode.LIGHT)
-        assertEquals(ThemeMode.LIGHT, ThemePref.get(ctx))
-        assertEquals(AppCompatDelegate.MODE_NIGHT_NO, AppCompatDelegate.getDefaultNightMode())
+        assertEquals(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM, AppCompatDelegate.getDefaultNightMode())
     }
 
     @Test
@@ -59,6 +60,16 @@ class ThemeModeTest {
         ThemePref.set(ctx, ThemeMode.DARK)
         ThemePref.set(ctx, ThemeMode.SYSTEM)
         assertEquals(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM, AppCompatDelegate.getDefaultNightMode())
+    }
+
+    private fun collectText(root: View): List<String> {
+        val out = ArrayList<String>()
+        fun walk(v: View) {
+            if (v is android.widget.TextView) out.add(v.text.toString())
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(root)
+        return out
     }
 
     private fun radios(root: View): List<RadioButton> {
@@ -73,31 +84,26 @@ class ThemeModeTest {
 
     /** الشاشة فيها التلاتة، والافتراضي «حسب النظام» مختار. */
     @Test
-    fun settings_screen_offers_three_modes_with_system_selected() {
+    fun the_settings_screen_no_longer_offers_a_mode_switch() {
         val a = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
         shadowOf(Looper.getMainLooper()).idle()
-        val rs = radios(a.window.decorView)
-        assertEquals(listOf("حسب النظام", "فاتح", "داكن"), rs.map { it.text.toString() })
-        val checked = rs.filter { it.isChecked }
-        assertEquals(1, checked.size)
-        assertEquals("حسب النظام", checked[0].text.toString())
+        assertEquals("مفيش اختيار وضع في الإعدادات", 0, radios(a.window.decorView).size)
+        assertTrue("الشاشة بتوضح إن التطبيق غامق دايمًا",
+            collectText(a.window.decorView).any { it.contains("غامق") })
     }
 
     /** الضغط على «داكن» بيحفظ الاختيار وبيطبّقه فورًا. */
     @Test
-    fun tapping_dark_on_the_settings_screen_applies_it() {
-        val a = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
-        shadowOf(Looper.getMainLooper()).idle()
-        val dark = radios(a.window.decorView).firstOrNull { it.text.toString() == "داكن" }
-        assertNotNull(dark)
-        dark!!.performClick()
-        shadowOf(Looper.getMainLooper()).idle()
-        assertEquals(ThemeMode.DARK, ThemePref.get(ctx))
-        assertEquals(AppCompatDelegate.MODE_NIGHT_YES, AppCompatDelegate.getDefaultNightMode())
-        // الشاشة بتعيد الرسم، فالاختيار الجديد بيبان مختار.
-        val checked = radios(a.window.decorView).filter { it.isChecked }
-        assertEquals(1, checked.size)
-        assertEquals("داكن", checked[0].text.toString())
+    fun the_theme_is_dark_only_in_the_resource_set() {
+        val night = android.content.res.Configuration(ctx.resources.configuration).apply {
+            uiMode = (uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+        }
+        val nightCtx = ctx.createConfigurationContext(night)
+        assertEquals(
+            androidx.core.content.ContextCompat.getColor(ctx, R.color.paper),
+            androidx.core.content.ContextCompat.getColor(nightCtx, R.color.paper)
+        )
     }
 
     /** الإعدادات متاحة من «المزيد» — مش مخفية. */

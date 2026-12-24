@@ -88,10 +88,6 @@ open class BaseActivity : AppCompatActivity() {
     /** لون دلالي من الموارد — بيتغيّر مع الوضع الفاتح/الداكن. */
     protected fun col(colorRes: Int): Int = androidx.core.content.ContextCompat.getColor(this, colorRes)
 
-    protected fun isNightMode(): Boolean =
-        (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-            android.content.res.Configuration.UI_MODE_NIGHT_YES
-
     // أحجام الخط في التطبيق كله من هنا — نفس المقاسات في كل شاشة.
     protected val fsTitle = 24f
     protected val fsSection = 19f
