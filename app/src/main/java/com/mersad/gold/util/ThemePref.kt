@@ -17,7 +17,7 @@ enum class ThemeMode(val label: String) {
 
 object ThemePref {
 
-    private const val PREFS = "mersad_theme_v1"
+    const val PREFS = "mersad_theme_v1"
     private const val KEY = "mode"
 
     fun get(context: Context): ThemeMode {

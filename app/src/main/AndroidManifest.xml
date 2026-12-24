@@ -32,9 +32,7 @@
         <activity android:name=".ui.BarsActivity" android:exported="false" />
         <activity android:name=".ui.CoinsActivity" android:exported="false" />
         <activity android:name=".ui.MoreActivity" android:exported="false" />
-        <activity android:name=".ui.InvoiceAnalyzerActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.InvoiceEntryActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".ui.CalculatorActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.ZakatActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.WalletActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.AnalyticsActivity" android:exported="false" />
@@ -45,13 +43,11 @@
         <activity android:name=".ui.ButtonsCheckActivity" android:exported="false" />
         <activity android:name=".ui.BackupActivity" android:exported="false" />
 
-        <activity android:name=".ui.InvoiceFormActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.ResultsActivity" android:exported="false" />
         <activity android:name=".ui.ReferencePricesActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.BeforeBuyingActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.HistoryActivity" android:exported="false" />
         <activity android:name=".ui.DealPassportActivity" android:exported="false" />
-        <activity android:name=".ui.PassportDetailActivity" android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

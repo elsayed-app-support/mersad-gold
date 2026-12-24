@@ -18,10 +18,18 @@ object UserDataWipe {
     /** الجداول اللي بتتمسح في [PassportRepository.deleteAllUserData] مش شاملة سجل التحليلات، فبينضاف هنا. */
     private const val ANALYSIS_TABLE = "analysis_records"
 
-    fun wipe(db: AppDatabase, prefs: SharedPreferences, filesDir: File, cacheDir: File) {
+    fun wipe(
+        db: AppDatabase,
+        prefs: SharedPreferences,
+        filesDir: File,
+        cacheDir: File,
+        /** تفضيلات تانية بتتحفظ بره ملف الأسعار — زي اختيار الوضع (فاتح/داكن). */
+        extraPrefs: List<SharedPreferences> = emptyList()
+    ) {
         PassportRepository(db).deleteAllUserData()
         db.writableDatabase.delete(ANALYSIS_TABLE, null, null)
         prefs.edit().clear().commit()
+        extraPrefs.forEach { it.edit().clear().commit() }
         File(filesDir, "invoices").deleteRecursively()
         File(cacheDir, "camera").deleteRecursively()
     }

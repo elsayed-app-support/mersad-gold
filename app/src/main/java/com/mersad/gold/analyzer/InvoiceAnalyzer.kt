@@ -253,12 +253,18 @@ object InvoiceAnalyzer {
             issues.add(Issue(Severity.ERROR, "الخصم أو الاستقطاع لا يمكن أن يكون سالبًا."))
         }
         val hasBlockingInputError = issues.any { it.severity == Severity.ERROR }
-        val total = if (!hasBlockingInputError && metalValue != null &&
+        var total = if (!hasBlockingInputError && metalValue != null &&
             (mode == Mode.SELL || workmanship != null)) {
             if (mode == Mode.SELL) metalValue.subtract(discount).setScale(2, RoundingMode.HALF_UP)
             else bd(metalValue).add(bd(workmanship)).add(bd(hallmark)).add(bd(vat)).subtract(discount)
                 .setScale(2, RoundingMode.HALF_UP)
         } else null
+        // ٥: خصم أكبر من قيمة الصنف كان بيطلع صافي سالب ويتصنّف مكتمل.
+        if (total != null && total.signum() < 0) {
+            issues.add(Issue(Severity.ERROR,
+                "الخصم أو الاستقطاع (" + discount.toPlainString() + ") أكبر من قيمة الصنف، فالصافي سالب — راجعه."))
+            total = null
+        }
 
         if (total != null && item.statedLineTotal != null) {
             val d = (total - item.statedLineTotal).abs()
@@ -384,7 +390,8 @@ object InvoiceAnalyzer {
         val status = when {
             !hasCore && !hasRawCore -> Status.NOT_ANALYZABLE
             issues.any { it.severity == Severity.ERROR } -> Status.NEEDS_REVIEW
-            mode == Mode.SELL -> Status.COMPLETE
+            // ٤: وضع البيع مع فصوص غير معروفة بيحسب الوزن كله ذهب، فمينفعش يبقى «مكتمل».
+            mode == Mode.SELL -> if (item.stonesKnown) Status.COMPLETE else Status.PARTIAL
             workmanship == null || (refTotal == null && verdict == null) || approxRef -> Status.PARTIAL
             else -> Status.COMPLETE
         }

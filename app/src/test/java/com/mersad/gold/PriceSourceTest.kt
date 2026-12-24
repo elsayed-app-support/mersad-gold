@@ -53,7 +53,7 @@ class PriceSourceTest {
             com.mersad.gold.ui.ZakatActivity::class.java.name,
             com.mersad.gold.ui.PrivacyActivity::class.java.name,
             com.mersad.gold.ui.AboutActivity::class.java.name,
-            com.mersad.gold.ui.InvoiceFormActivity::class.java.name,
+            com.mersad.gold.ui.SettingsActivity::class.java.name,
             com.mersad.gold.ui.BackupActivity::class.java.name
         )
         screens.forEach { cls ->

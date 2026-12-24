@@ -100,7 +100,7 @@ class NavigationTest {
             com.mersad.gold.ui.CoinsActivity::class.java,
             com.mersad.gold.ui.MoreActivity::class.java,
             com.mersad.gold.ui.WalletActivity::class.java,
-            com.mersad.gold.ui.CalculatorActivity::class.java
+            com.mersad.gold.ui.SettingsActivity::class.java
         )
         screens.forEach { cls ->
             val info = ctx.packageManager.getActivityInfo(

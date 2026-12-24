@@ -60,6 +60,10 @@ object ArabicNumbers {
         val negative = s.startsWith("-")
         if (negative) s = s.substring(1)
 
+        // العلامة العشرية العربية (٫) عشرية صريحة — مش فاصل آلاف.
+        // قبل كده كانت بتتحول لنقطة، وبعدين فرع «٣ خانات = آلاف» كان بيقرا ١٫٢٥٠ كـ١٢٥٠ (×١٠٠٠).
+        val arabicDecimal = original.contains('\u066B')
+
         val hasComma = s.contains(',')
         val hasDot = s.contains('.')
 
@@ -88,6 +92,7 @@ object ArabicNumbers {
             hasDot -> {
                 val parts = s.split('.')
                 when {
+                    arabicDecimal -> s
                     // `0.125` مش آلاف (مفيش خانة آلاف بتبدأ بصفر)، و`12.345` مش آلاف
                     parts.size == 2 && parts[1].length == 3 && parts[0].length in 1..3 &&
                         parts[0] != "0" && !parts[0].startsWith("0") -> {

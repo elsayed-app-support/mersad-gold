@@ -169,22 +169,6 @@ class ScreenshotTest {
     }
 
     @Test
-    fun calculator() {
-        seedPrices()
-        val a = Robolectric.buildActivity(com.mersad.gold.ui.CalculatorActivity::class.java).setup().get()
-        val decor = a.window.decorView
-        val edits = collect(decor, EditText::class.java)
-        if (edits.isNotEmpty()) edits[0].setText("10")
-        if (edits.size > 1) edits[1].setText("350")
-        if (edits.size > 2) edits[2].setText("150")
-        val spinner = collect(decor, Spinner::class.java).firstOrNull()
-        spinner?.setSelection(1)
-        collect(decor, Button::class.java).firstOrNull { it.text.contains("احسب") }?.performClick()
-        shadowOf(Looper.getMainLooper()).idle()
-        shot(a, "06-calculator")
-    }
-
-    @Test
     fun about() {
         seedPrices()
         val a = Robolectric.buildActivity(com.mersad.gold.ui.AboutActivity::class.java).setup().get()
@@ -223,35 +207,6 @@ class ScreenshotTest {
     }
 
     @Test
-    fun invoiceAnalyzer() {
-        seedPrices()
-        val a = Robolectric.buildActivity(com.mersad.gold.ui.InvoiceAnalyzerActivity::class.java).setup().get()
-        val decor = a.window.decorView
-        fun edits() = collect(decor, EditText::class.java)
-        // لكل صنف ٦ خانات: الاسم · الوزن · الفصوص · سعر الجرام · المصنعية · الخصم
-        edits().getOrNull(0)?.setText("خاتم نصف جنيه")
-        edits().getOrNull(1)?.setText("4")
-        edits().getOrNull(3)?.setText("5610")
-        edits().getOrNull(4)?.setText("1200")
-        collect(decor, Button::class.java).firstOrNull { it.text.contains("إضافة صنف") }?.performClick()
-        shadowOf(Looper.getMainLooper()).idle()
-        val all = edits()
-        all.getOrNull(6)?.setText("سبيكة ١٠ جم")
-        all.getOrNull(7)?.setText("10")
-        all.getOrNull(9)?.setText("6411")
-        all.getOrNull(10)?.setText("820")
-        collect(decor, Button::class.java).firstOrNull { it.text.contains("حلّل") }?.performClick()
-        shadowOf(Looper.getMainLooper()).idle()
-        shot(a, "12-invoice-analyzer")
-        val scroll = findScroll(a.window.decorView)
-        scroll?.let {
-            it.scrollTo(0, it.getChildAt(0).height)
-            shadowOf(Looper.getMainLooper()).idle()
-        }
-        shot(a, "13-invoice-results")
-    }
-
-    @Test
     fun invoiceEntry() {
         seedPrices()
         val a = Robolectric.buildActivity(com.mersad.gold.ui.InvoiceEntryActivity::class.java).setup().get()
@@ -273,6 +228,12 @@ class ScreenshotTest {
         edits.getOrNull(12)?.setText("900")
         shadowOf(Looper.getMainLooper()).idle()
         shot(a, "15-entry-filled")
+        // نازل على صف الصنف نفسه: اختيار النوع (مشغول/سبيكة/عملة) لازم يبان
+        findScroll(a.window.decorView)?.let {
+            it.scrollTo(0, it.getChildAt(0).height / 2)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        shot(a, "15b-entry-row")
     }
 
     /** جواز الصفقة: بيتحفظ من نتيجة تحليل حقيقية، وبيتعرض زي ما اتحفظ. */

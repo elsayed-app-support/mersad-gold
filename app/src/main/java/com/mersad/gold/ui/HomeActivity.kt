@@ -171,8 +171,11 @@ class HomeActivity : BaseActivity() {
                     db,
                     getSharedPreferences(UserDataWipe.PREFS_NAME, MODE_PRIVATE),
                     filesDir,
-                    cacheDir
+                    cacheDir,
+                    listOf(getSharedPreferences(com.mersad.gold.util.ThemePref.PREFS, MODE_PRIVATE))
                 )
+                // اختيار الوضع جزء من بياناتك، فرجوعه للافتراضي جزء من الحذف.
+                com.mersad.gold.util.ThemePref.apply(this)
                 AuditLogRepository(db).log("user", null, "DELETE_ALL", "حذف المستخدم لكل بياناته من الجهاز")
                 Session.reset()
                 toastMsg(getString(R.string.msg_deleted))

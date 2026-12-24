@@ -36,7 +36,14 @@ object ZakatMath {
     val RATE: BigDecimal = BigDecimal("0.025")
 
     fun pureGold(grams: BigDecimal, karat: Int): BigDecimal =
-        grams.multiply(BigDecimal(karat)).divide(BigDecimal(24), 3, RoundingMode.HALF_UP)
+        pureGoldExact(grams, karat).setScale(3, RoundingMode.HALF_UP)
+
+    /**
+     * الخالص **قبل أي تقريب**: فحص النصاب لازم يتم على الرقم ده.
+     * التقريب لـ٣ خانات قبل المقارنة كان بيخلّي وزن أقل من ٨٥ بفتات يعدّي النصاب.
+     */
+    fun pureGoldExact(grams: BigDecimal, karat: Int): BigDecimal =
+        grams.multiply(BigDecimal(karat)).divide(BigDecimal(24), 12, RoundingMode.HALF_UP)
 
     /** نفس النصاب معبّرًا عنه بعيار معيّن: ٨٥ جم خالص ≈ ٩٧٫١٤٣ جم عيار ٢١. */
     fun nisabGramsForKarat(karat: Int): BigDecimal =
@@ -59,15 +66,17 @@ object ZakatMath {
         var silverZakat: BigDecimal? = null
 
         if (goldGrams != null && goldGrams.signum() > 0) {
+            val pureExact = pureGoldExact(goldGrams, karat)
             pure = pureGold(goldGrams, karat)
             if (goldPricePerGram == null) {
                 notes.add("سعر الذهب مش متاح — مفيش حساب للذهب، ومفيش رقم تقديري مكانه.")
-            } else if (pure < NISAB_PURE_GOLD_GRAMS) {
+            } else if (pureExact < NISAB_PURE_GOLD_GRAMS) {
                 notes.add(
                     "الوزن أقل من النصاب — مفيش زكاة واجبة على الذهب. " +
                         "الخالص " + pure.stripTrailingZeros().toPlainString() + " جم، والنصاب " +
                         NISAB_PURE_GOLD_GRAMS.stripTrailingZeros().toPlainString() + " جم خالص (عيار ٢٤)، " +
-                        "يعني ناقص " + NISAB_PURE_GOLD_GRAMS.subtract(pure).stripTrailingZeros().toPlainString() + " جم خالص."
+                        "يعني ناقص " + NISAB_PURE_GOLD_GRAMS.subtract(pureExact).setScale(4, RoundingMode.HALF_UP)
+                            .stripTrailingZeros().toPlainString() + " جم خالص."
                 )
             } else {
                 goldValue = goldGrams.multiply(goldPricePerGram).setScale(2, RoundingMode.HALF_UP)

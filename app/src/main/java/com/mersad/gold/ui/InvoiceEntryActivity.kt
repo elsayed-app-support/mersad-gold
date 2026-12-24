@@ -66,7 +66,10 @@ class InvoiceEntryActivity : BaseActivity() {
         lateinit var cashbackRow: LinearLayout
         var cashbackPackaging: CashbackPackaging? = null
         lateinit var karatButtons: List<Button>
+        lateinit var kindButtons: List<Button>
         var karat: Int = 21
+        /** نوع الصنف: بيغيّر الدمغة. المشغول ١٫٥ ج/جم والسبيكة ٠٫٠٢ ج/جم. */
+        var kind: Kind = Kind.WORKED
         lateinit var weightLabel: TextView
     }
 
@@ -260,6 +263,12 @@ class InvoiceEntryActivity : BaseActivity() {
         r.card = card
 
         r.name = EditText(this).apply { hint = "اسم الصنف (اختياري)" }
+        // الاسم لوحده بيعمل سطر ناقص، فلازم الملخص يتحدّث مع الكتابة.
+        r.name.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: Editable?) { updateSummary() }
+        })
         card.addView(r.name)
 
         // العيار: ٣ أزرار بدل القايمة
@@ -287,6 +296,34 @@ class InvoiceEntryActivity : BaseActivity() {
         buttons.forEach { it.alpha = if (it.text.toString().toIntOrNull() == r.karat) 1f else 0.5f }
         r.karatButtons = buttons
         card.addView(karatRow)
+
+        // النوع: كان كل صنف بيتبعت «مشغول» حتى السبائك، فدمغة السبيكة كانت بتتحسب ١٫٥ ج/جم.
+        val kindRow = LinearLayout(this)
+        kindRow.orientation = LinearLayout.HORIZONTAL
+        val kindLabel = TextView(this)
+        kindLabel.text = "النوع"
+        kindLabel.textSize = fsSmall
+        kindLabel.setTextColor(col(R.color.text_secondary))
+        kindRow.addView(kindLabel)
+        val kindButtons = ArrayList<Button>()
+        listOf(Kind.WORKED to "مشغول", Kind.BAR to "سبيكة", Kind.COIN to "عملة").forEach { pair ->
+            val k = pair.first
+            val name = pair.second
+            val b = Button(this)
+            b.text = name
+            b.textSize = 15f
+            b.isAllCaps = false
+            b.setOnClickListener {
+                r.kind = k
+                kindButtons.forEach { it.alpha = if (it.text.toString() == name) 1f else 0.5f }
+                updateSummary()
+            }
+            kindButtons.add(b)
+            kindRow.addView(b, LinearLayout.LayoutParams(0, dp(44), 1f))
+        }
+        kindButtons.forEach { it.alpha = if (it.text.toString() == "مشغول") 1f else 0.5f }
+        r.kindButtons = kindButtons
+        card.addView(kindRow)
 
         // جرام + مليجم في عمودين زي الفاتورة
         val wRow = LinearLayout(this)
@@ -537,19 +574,75 @@ class InvoiceEntryActivity : BaseActivity() {
     /** الأصناف الفعلية بس — الصف الفاضي مش صنف ومش بيتعد ولا بيتحسب. */
     private fun activeRows(): List<Row> = rows.filter { weightOf(it) != null }
 
+    /** السطور اللي فيها بيانات بس ناقصة الوزن — بتظهر للمستخدم، مش بتختفي. */
+    private fun incompleteRows(): List<String> = rows.mapIndexedNotNull { i, r ->
+        val hasSomething = r.name.text.isNotBlank() || r.price.text.isNotBlank() ||
+            r.count.text.isNotBlank() || r.stonesGrams.text.isNotBlank() || r.stonesMillis.text.isNotBlank()
+        if (weightOf(r) == null && hasSomething)
+            "سطر " + (i + 1) + ": " + r.name.text.toString().ifBlank { "صنف بدون اسم" }
+        else null
+    }
+
+    private fun fieldsOf(r: Row): List<Pair<String, EditText>> = listOf(
+        "الوزن" to r.grams, "المليجرام" to r.millis, "العدد" to r.count, "سعر الجرام" to r.price,
+        "المصنعية" to r.workmanship, "الخصم" to r.discount,
+        "فصوص (جرام)" to r.stonesGrams, "فصوص (مليجرام)" to r.stonesMillis
+    )
+
+    /**
+     * ٣: الأرقام الملتبسة (`1.250` = ١٫٢٥ ولا ١٢٥٠؟) لازم توصل للمستخدم.
+     * قبل كده العلم كان بيتحط في المحلل وسايبه، والشاشة كانت بتاخد الرقم على إنه آلاف.
+     */
+    private fun ambiguityWarnings(): List<String> {
+        val out = ArrayList<String>()
+        rows.forEachIndexed { i, r ->
+            fieldsOf(r).forEach { pair ->
+                val label = pair.first
+                val field = pair.second
+                val p = com.mersad.gold.ocr.ArabicNumbers.parse(field.text.toString())
+                if (p.ambiguous && p.value != null) {
+                    out.add("سطر " + (i + 1) + " — " + label + ": «" + p.raw + "» ملتبس، واتقرأ " +
+                        p.value.stripTrailingZeros().toPlainString() + ". اكتبه من غير فاصل آلاف.")
+                }
+            }
+        }
+        val stated = com.mersad.gold.ocr.ArabicNumbers.parse(statedTotal.text.toString())
+        if (stated.ambiguous && stated.value != null) {
+            out.add("الإجمالي المكتوب: «" + stated.raw + "» ملتبس، واتقرأ " +
+                stated.value.stripTrailingZeros().toPlainString() + ".")
+        }
+        return out
+    }
+
+    /** سبب منع الإجمالي النهائي، لو فيه. */
+    private fun blockReason(): String? = when {
+        ambiguityWarnings().isNotEmpty() -> "فيه رقم ملتبس — راجعه"
+        incompleteRows().isNotEmpty() -> "فيه سطر ناقص الوزن"
+        else -> null
+    }
+
+    private fun totalText(result: InvoiceAnalyzer.InvoiceResult): String {
+        val block = blockReason()
+        return when {
+            block != null -> "غير متاح — " + block
+            result.items.isNotEmpty() && result.items.all { it.total != null } -> show(result.payable) + " ج.م"
+            else -> "غير متاح — بيانات ناقصة"
+        }
+    }
+
     private fun inputs(): List<ItemInput> = activeRows().map { r ->
         val w = weightOf(r)
         val count = num(r.count)?.toInt() ?: 1
         ItemInput(
             name = r.name.text.toString(),
-            kind = Kind.WORKED,
+            kind = r.kind,
             karat = r.karat,
+            // A7: الوزن المدخل = إجمالي السطر، والعدد بيوصف بس ومش بيضاعف.
             pieces = count,
-            grossGrams = w?.multiply(BigDecimal(count)),
+            grossGrams = w,
             gramPrice = num(r.price),
             stonesKnown = r.stonesKnown.isChecked,
-            stonesGrams = if (r.stonesKnown.isChecked)
-                stonesWeightOf(r)?.multiply(BigDecimal(count)) else null,
+            stonesGrams = if (r.stonesKnown.isChecked) stonesWeightOf(r) else null,
             workmanshipTotal = if (mode == Mode.BUY) num(r.workmanship) else null,
             discount = num(r.discount),
             cashbackPackaging = r.cashbackPackaging
@@ -587,11 +680,22 @@ class InvoiceEntryActivity : BaseActivity() {
             addRow(summaryCard, "إجمالي المصنعية", show(result.workmanshipTotal) + " ج.م")
             addRow(summaryCard, "إجمالي الدمغة", show(result.hallmarkTotal) + " ج.م")
             addRow(summaryCard, "إجمالي الضريبة", show(result.vatTotal) + " ج.م")
-            addRow(summaryCard, "الإجمالي المحسوب",
-                if (result.items.isNotEmpty() && result.items.all { it.total != null }) show(result.payable) + " ج.م" else "غير متاح — بيانات ناقصة")
+            addRow(summaryCard, "الإجمالي المحسوب", totalText(result))
         } else {
-            addRow(summaryCard, "قيمة عرض الشراء قبل الاستقطاعات",
-                if (result.items.isNotEmpty() && result.items.all { it.total != null }) show(result.payable) + " ج.م" else "غير متاح — بيانات ناقصة")
+            addRow(summaryCard, "قيمة عرض الشراء قبل الاستقطاعات", totalText(result))
+        }
+
+        val ambigs = ambiguityWarnings()
+        val incomplete = incompleteRows()
+        if (ambigs.isNotEmpty()) {
+            addDivider(summaryCard)
+            ambigs.forEach { addParagraph(summaryCard, "⚠ " + it, col(R.color.danger)) }
+        }
+        if (incomplete.isNotEmpty()) {
+            addDivider(summaryCard)
+            incomplete.forEach {
+                addParagraph(summaryCard, it + " — الوزن مش مدخل، فمفيش إجمالي نهائي.", col(R.color.warn_text))
+            }
         }
 
         val stated = if (mode == Mode.BUY) num(statedTotal) else null
@@ -703,6 +807,14 @@ class InvoiceEntryActivity : BaseActivity() {
 
     private fun analyze() {
         resultsHost.removeAllViews()
+        val ambigs = ambiguityWarnings()
+        if (ambigs.isNotEmpty()) {
+            val c = addCard(resultsHost, "مش هحسب على رقم ملتبس")
+            ambigs.forEach { addParagraph(c, "• " + it, col(R.color.danger)) }
+            addParagraph(c, "عدّل الرقم أو اكتبه من غير فاصل آلاف، وبعدها اضغط «حلّل الفاتورة».",
+                col(R.color.text_secondary))
+            return
+        }
         val result = InvoiceAnalyzer.analyze(this, inputs(),
             if (mode == Mode.BUY) num(statedTotal) else null, mode, reliability())
 
@@ -870,6 +982,10 @@ class InvoiceEntryActivity : BaseActivity() {
     }
 
     private fun saveAnalysis() {
+        if (blockReason() != null) {
+            toastMsg("فيه سطر ناقص أو رقم ملتبس — كمّله الأول قبل الحفظ.")
+            return
+        }
         val snapshot = lastSnapshot
         if (snapshot.isNullOrBlank()) {
             android.widget.Toast.makeText(this, "حلّل البيانات أولًا قبل الحفظ.", android.widget.Toast.LENGTH_SHORT).show()
