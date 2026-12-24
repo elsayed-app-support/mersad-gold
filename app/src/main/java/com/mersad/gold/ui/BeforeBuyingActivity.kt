@@ -166,8 +166,15 @@ class BeforeBuyingActivity : BaseActivity() {
         if (stated != null && it0?.total != null) {
             val diff = stated.subtract(it0.total)
             // سطر كامل بدل صف بعمودين: النص طويل، وكان بيكسر العنوان حرف حرف.
-            addParagraph(card, diffSentence("المطلوب من التاجر", "المحسوب", diff),
-                if (diff.signum() == 0) col(R.color.success) else col(R.color.warn_text))
+            addDiffLine(
+                card,
+                diffSentence("المطلوب من التاجر", "المحسوب", diff),
+                money(diff.abs()),
+                when {
+                    diff.signum() == 0 -> col(R.color.text_primary)
+                    diff.signum() > 0 -> col(R.color.state_danger)
+                    else -> col(R.color.state_ok)
+                })
         }
 
         it0?.let { item0 ->

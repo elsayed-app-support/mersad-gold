@@ -240,7 +240,24 @@ open class BaseActivity : AppCompatActivity() {
         parent.addView(row)
     }
 
-    protected fun addParagraph(parent: LinearLayout, text: String, color: Int = 0): TextView {
+    /**
+     * سطر الفرق: الجملة بلون ثانوي والرقم بس هو اللي بيتلوّن.
+     * @param amount نفس نص المبلغ اللي جوه الجملة — بيتلوّن هو لوحده.
+     */
+    protected fun addDiffLine(parent: LinearLayout, sentence: String, amount: String, amountColor: Int): TextView {
+        val sp = android.text.SpannableString(sentence)
+        val i = sentence.indexOf(amount)
+        if (i >= 0 && amount.isNotBlank()) {
+            sp.setSpan(
+                android.text.style.ForegroundColorSpan(amountColor),
+                i, i + amount.length,
+                android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        return addParagraph(parent, sp, col(R.color.text_secondary))
+    }
+
+    protected fun addParagraph(parent: LinearLayout, text: CharSequence, color: Int = 0): TextView {
         val tv = TextView(this)
         tv.text = text
         tv.textSize = fsBody

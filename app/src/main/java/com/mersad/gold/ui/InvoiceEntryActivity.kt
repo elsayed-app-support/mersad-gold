@@ -924,9 +924,16 @@ class InvoiceEntryActivity : BaseActivity() {
         result.statedInvoiceTotal?.let { stated ->
             addRow(tot, "المكتوب في الفاتورة", show(stated) + " ج.م")
             // الفرق بالكلام مش بإشارة: «14,681.25-» كانت بتتقري غلط في RTL.
-            addParagraph(tot,
-                "الفرق: " + diffSentence("المكتوب", "المحسوب", stated - result.payable, BigDecimal("1")),
-                if ((stated - result.payable).abs() <= BigDecimal("1")) col(R.color.success) else col(R.color.warn_text))
+            val d = stated - result.payable
+            addDiffLine(
+                tot,
+                "الفرق: " + diffSentence("المكتوب", "المحسوب", d, BigDecimal("1")),
+                money(d.abs()),
+                when {
+                    d.abs() <= BigDecimal("1") -> col(R.color.text_primary)
+                    d.signum() > 0 -> col(R.color.state_ok)
+                    else -> col(R.color.state_danger)
+                })
         }
         if (mode == Mode.BUY) {
             addParagraph(resultsHost, "الدمغة ١.٥٠ ج/جم للمشغول و٠.٠٢ ج/جم للسبائك فوق ١٠٠ جم، " +
