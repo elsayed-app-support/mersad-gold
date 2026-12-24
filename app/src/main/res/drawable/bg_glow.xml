@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  لمعة أعلى الشاشة (sheenHeroTop) — طبقة فوق خلفية الشاشة، مش ظل.
+  radial 115%×38% من أعلى النص، ذهبي 15% → شفاف عند 62%.
+  الاستخدام: أول View جوه الـFrameLayout الجذري، ارتفاعه 38% من الشاشة.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:type="radial"
+        android:gradientRadius="62%p"
+        android:centerX="0.5"
+        android:centerY="0.0"
+        android:startColor="#26D6A854"
+        android:centerColor="#0DD6A854"
+        android:endColor="#00D6A854" />
+</shape>

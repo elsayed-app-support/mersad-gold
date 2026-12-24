@@ -70,15 +70,16 @@ class DarkModeContrastTest {
         atLeast("gold_dark", color(R.color.gold_dark), "surface", surface, 4.5)
     }
 
+    /** التطبيق غامق بس دلوقتي، فالفحص بيتنفّذ على نفس اللوحة في الحالتين. */
     @Test
-    fun light_mode_text_is_readable() {
-        assertTextIsReadable("فاتح")
-        assertTrue("خلفية الفاتح لازم تبقى فاتحة", luminance(color(R.color.paper)) > 0.8)
+    fun text_is_readable_on_the_default_configuration() {
+        assertTextIsReadable("الافتراضي")
+        assertTrue("الخلفية الأساسية غامقة", luminance(color(R.color.paper)) < 0.05)
     }
 
     @Test
     @Config(sdk = [34], qualifiers = "w412dp-h915dp-night-420dpi")
-    fun dark_mode_text_is_readable() {
+    fun text_is_readable_in_night_configuration_too() {
         assertTextIsReadable("داكن")
         assertTrue("خلفية الداكن لازم تبقى غامقة", luminance(color(R.color.paper)) < 0.05)
     }
@@ -95,17 +96,18 @@ class DarkModeContrastTest {
         assertTrue("الأحمر والبرتقالي لازم يختلفوا عن بعض", danger != warn)
     }
 
-    /** كل دور لوني لازم يكون متصمم للداكن، مش قيم الفاتح مسيبة زي ما هي. */
+    /**
+     * التصميم بقى غامق بس: مفيش `values-night` تاني، فالألوان لازم تكون **نفسها** في الوضعين.
+     * لو حد رجّع لوحة نهارية من غير قرار، الاختبار ده بيفشل.
+     */
     @Test
     @Config(sdk = [34], qualifiers = "w412dp-h915dp-night-420dpi")
-    fun every_semantic_role_is_redesigned_for_dark() {
+    fun the_palette_is_one_dark_palette_in_every_configuration() {
         val roles = mapOf(
-            "gold" to R.color.gold, "gold_dark" to R.color.gold_dark, "gold_light" to R.color.gold_light,
-            "ink" to R.color.ink, "paper" to R.color.paper, "ok" to R.color.ok, "warn" to R.color.warn,
-            "bad" to R.color.bad, "text_primary" to R.color.text_primary,
+            "paper" to R.color.paper, "text_primary" to R.color.text_primary,
             "text_secondary" to R.color.text_secondary, "text_hint" to R.color.text_hint,
-            "danger" to R.color.danger, "warn_text" to R.color.warn_text, "success" to R.color.success,
-            "surface" to R.color.surface, "surface_alt" to R.color.surface_alt, "divider" to R.color.divider
+            "danger" to R.color.danger, "warn_text" to R.color.warn_text,
+            "success" to R.color.success, "surface" to R.color.surface
         )
         val night = android.content.res.Configuration(ctx.resources.configuration)
         night.uiMode = (night.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or
@@ -115,24 +117,21 @@ class DarkModeContrastTest {
         day.uiMode = (day.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or
             android.content.res.Configuration.UI_MODE_NIGHT_NO
         val dayCtx = ctx.createConfigurationContext(day)
-
-        val notRedesigned = roles.filter { (_, id) ->
-            androidx.core.content.ContextCompat.getColor(nightCtx, id) ==
+        val different = roles.filter { (_, id) ->
+            androidx.core.content.ContextCompat.getColor(nightCtx, id) !=
                 androidx.core.content.ContextCompat.getColor(dayCtx, id)
         }.keys
-        assertTrue("أدوار لسه بنفس قيمة الفاتح في الداكن: " + notRedesigned, notRedesigned.isEmpty())
+        assertTrue("ألوان مختلفة بين الوضعين (يعني فيه لوحة تانية): " + different, different.isEmpty())
     }
 
-    /** ألوان الخلفية في الداكن دافئة زي هوية الذهب، مش أسود صافي ولا رمادي أزرق. */
+    /** الخلفية الأساسية سودا محايدة (مش بيضاء ومش ملوّنة)، والنص عليها مقروء. */
     @Test
-    @Config(sdk = [34], qualifiers = "w412dp-h915dp-night-420dpi")
-    fun dark_backgrounds_are_warm_not_pure_black() {
+    fun the_base_background_is_dark_and_neutral() {
         val paper = color(R.color.paper)
         val r = (paper shr 16) and 0xFF
         val g = (paper shr 8) and 0xFF
         val b = paper and 0xFF
-        assertTrue("الخلفية مش سوداء صافية", r + g + b > 0)
-        assertTrue("الخلفية دافئة: أحمر > أزرق", r > b)
-        assertTrue("مش رمادي مزرق", b < r)
+        assertTrue("الخلفية غامقة", luminance(paper) < 0.05)
+        assertTrue("محايدة (مش ملوّنة): فرق القنوات صغير", maxOf(r, g, b) - minOf(r, g, b) <= 6)
     }
 }

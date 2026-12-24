@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- زرار التدرّج مع تأثير ضغط. بيتستخدم مع Button عادي (مش MaterialButton). -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/ripple_gold">
+    <item android:drawable="@drawable/bg_button_gold" />
+</ripple>

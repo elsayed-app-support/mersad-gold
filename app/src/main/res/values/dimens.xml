@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ===== المساحات (4dp grid) ===== -->
+    <dimen name="space_2">2dp</dimen>
+    <dimen name="space_4">4dp</dimen>
+    <dimen name="space_6">6dp</dimen>
+    <dimen name="space_8">8dp</dimen>
+    <dimen name="space_9">9dp</dimen>
+    <dimen name="space_10">10dp</dimen>
+    <dimen name="space_12">12dp</dimen>
+    <dimen name="space_14">14dp</dimen>
+    <dimen name="space_15">15dp</dimen>
+    <dimen name="space_16">16dp</dimen>
+    <dimen name="space_18">18dp</dimen>
+    <dimen name="space_24">24dp</dimen>
+    <dimen name="space_26">26dp</dimen>
+
+    <!-- ===== حشو الشاشة: 18dp فوق 400dp عرض، 16dp تحتها ===== -->
+    <dimen name="screen_padding_h">18dp</dimen>
+    <dimen name="screen_padding_h_small">16dp</dimen>
+
+    <!-- ===== الحواف ===== -->
+    <dimen name="radius_xs">11dp</dimen>
+    <dimen name="radius_sm">12dp</dimen>
+    <dimen name="radius_md">16dp</dimen>
+    <dimen name="radius_lg">18dp</dimen>
+    <dimen name="radius_xl">20dp</dimen>
+    <dimen name="radius_xxl">22dp</dimen>
+    <dimen name="radius_hero">26dp</dimen>
+    <dimen name="radius_pill">100dp</dimen>
+
+    <!-- ===== مكوّنات ===== -->
+    <dimen name="mark_size">32dp</dimen>
+    <dimen name="header_height">44dp</dimen>
+    <dimen name="icon_box_sm">34dp</dimen>
+    <dimen name="icon_box_thumb">38dp</dimen>
+    <dimen name="button_height">48dp</dimen>
+    <dimen name="button_height_actions">50dp</dimen>
+    <dimen name="scan_circle">78dp</dimen>
+    <dimen name="scan_ring_inset">8dp</dimen>
+    <dimen name="dock_height">70dp</dimen>
+    <dimen name="dock_height_small">66dp</dimen>
+    <dimen name="dock_side_margin">16dp</dimen>
+    <dimen name="dock_bottom_margin">12dp</dimen>
+    <dimen name="fab_size">56dp</dimen>
+    <dimen name="fab_size_small">54dp</dimen>
+    <dimen name="fab_protrude">24dp</dimen>
+    <dimen name="fab_ring">5dp</dimen>
+    <dimen name="bar_track_height">6dp</dimen>
+    <dimen name="bar_label_width">66dp</dimen>
+    <dimen name="bar_value_width">26dp</dimen>
+    <dimen name="content_max_width">560dp</dimen>
+    <dimen name="dock_max_width">480dp</dimen>
+
+    <!-- حشو أسفل محتوى الرئيسية. ده رقم ثابت بس، وبيتزود وقت التشغيل
+         بـ navigationBars.bottom. المعادلة الكاملة في home-spec.md البند ٤. -->
+    <dimen name="home_content_bottom_padding">106dp</dimen>
+
+    <!-- ===== أحجام الخط ===== -->
+    <dimen name="text_display">42sp</dimen>
+    <dimen name="text_price_hero">40sp</dimen>
+    <dimen name="text_h1">26sp</dimen>
+    <dimen name="text_h2">15.5sp</dimen>
+    <dimen name="text_section">13sp</dimen>
+    <dimen name="text_body">12.5sp</dimen>
+    <dimen name="text_body_sm">12sp</dimen>
+    <dimen name="text_label">11.5sp</dimen>
+    <dimen name="text_caption">10.5sp</dimen>
+    <dimen name="text_micro">10sp</dimen>
+    <dimen name="text_nano">9.5sp</dimen>
+    <!-- أحجام نص الأزرار — كل زرار بياخد منها، مفيش رقم مكتوب جوه الستايل -->
+    <dimen name="text_button">14.5sp</dimen>
+    <dimen name="text_button_small">13sp</dimen>
+
+    <dimen name="home_section_title_gap">7dp</dimen>
+    <dimen name="dot_size">5dp</dimen>
+    <dimen name="icon_lock_size">11dp</dimen>
+    <dimen name="hero_glow_bottom_padding">38dp</dimen>
+    <dimen name="home_row_no_invoice_height">56dp</dimen>
+    <dimen name="price_chip_height">62dp</dimen>
+</resources>

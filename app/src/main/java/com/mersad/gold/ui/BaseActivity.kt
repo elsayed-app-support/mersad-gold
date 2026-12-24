@@ -33,11 +33,12 @@ open class BaseActivity : AppCompatActivity() {
         // من أندرويد 15 (API 35) والتطبيقات اللي بتستهدف 36: الرسم بقى إجباريًا من غير حواف،
         // فلازم التطبيق نفسه يحترم مساحة شريط الحالة وشريط التنقل وشق الكاميرا.
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        val night = isNightMode()
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            // في الوضع الداكن الخلفية غامقة، فأيقونات الأشرطة لازم تبقى فاتحة والعكس.
-            isAppearanceLightStatusBars = !night
-            isAppearanceLightNavigationBars = !night
+            // الثيم غامق دايمًا، فالخلفية غامقة مهما كان إعداد الجهاز — فأيقونات الأشرطة
+            // لازم تفضل **فاتحة** دايمًا. قبل كده كانت بتتبع وضع النظام، فجهاز فاتح = أيقونات
+            // داكنة على خلفية داكنة (باج أعمى).
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
         }
     }
 

@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- ============================================================
+         الثيم: غامق فقط، مفيش DayNight.
+         الخط مربوط هنا وفي كل textAppearance تحت.
+         ============================================================ -->
+    <style name="Theme.MersadGold" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/gold_200</item>
+        <item name="colorOnPrimary">@color/on_gold</item>
+        <item name="colorPrimaryContainer">@color/surface_hero_top</item>
+        <item name="colorOnPrimaryContainer">@color/gold_100</item>
+        <item name="colorSecondary">@color/gold_text</item>
+        <item name="colorSurface">@color/bg_base</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorSurfaceVariant">@color/surface_card_top</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorError">@color/state_danger</item>
+        <item name="colorOnError">@color/on_error</item>
+        <item name="colorErrorContainer">@color/state_danger_bg</item>
+        <item name="colorOnErrorContainer">@color/state_danger_text</item>
+        <item name="colorOnSecondary">@color/on_gold</item>
+        <item name="colorSecondaryContainer">@color/surface_card_top</item>
+        <item name="colorOnSecondaryContainer">@color/gold_100</item>
+        <item name="colorTertiary">@color/gold_text</item>
+        <item name="colorOnTertiary">@color/on_gold</item>
+        <item name="colorTertiaryContainer">@color/surface_hero_top</item>
+        <item name="colorOnTertiaryContainer">@color/gold_100</item>
+        <item name="colorOnBackground">@color/text_primary</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorOutlineVariant">@color/outline_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_container_highest</item>
+        <item name="colorSurfaceBright">@color/surface_bright</item>
+        <item name="colorSurfaceDim">@color/surface_dim</item>
+
+        <item name="android:windowBackground">@color/bg_base</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/bg_base</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+        <!-- لون تأثير التمرير (edge effect) قبل أندرويد 12 -->
+        <item name="android:colorEdgeEffect">@color/bg_base</item>
+
+        <!-- الخط: كل النصوص بتورثه، والأنماط تحت بتحدد المقاس -->
+        <item name="fontFamily">@font/plex_arabic</item>
+        <item name="android:fontFamily">@font/plex_arabic</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Mersad.Body</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Mersad.Caption</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Mersad.Title2</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Mersad.Title1</item>
+    </style>
+
+    <!-- ============================================================
+         أنماط النصوص الستة. كل واحد فيه: الخط + المقاس + الوزن +
+         ارتفاع السطر + تتبّع الحروف. أي نص في التطبيق بيرجع لواحد منهم.
+         ============================================================ -->
+
+    <style name="TextAppearance.Mersad.Display" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">@font/plex_arabic</item>
+        <item name="android:fontFamily">@font/plex_arabic</item>
+        <item name="android:textSize">@dimen/text_display</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.024</item>
+        <item name="android:lineSpacingMultiplier">1.1</item>
+        <item name="android:textColor">@color/state_danger_text</item>
+    </style>
+
+    <style name="TextAppearance.Mersad.Title1" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/plex_arabic</item>
+        <item name="android:fontFamily">@font/plex_arabic</item>
+        <item name="android:textSize">@dimen/text_h1</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.015</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
+        <item name="android:textColor">@color/gold_100</item>
+    </style>
+
+    <style name="TextAppearance.Mersad.Title2" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/plex_arabic</item>
+        <item name="android:fontFamily">@font/plex_arabic</item>
+        <item name="android:textSize">@dimen/text_h2</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
+        <item name="android:textColor">@color/text_title</item>
+    </style>
+
+    <style name="TextAppearance.Mersad.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/plex_arabic</item>
+        <item name="android:fontFamily">@font/plex_arabic</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:lineSpacingMultiplier">1.4</item>
+        <item name="android:textColor">@color/text_on_card</item>
+    </style>
+
+    <style name="TextAppearance.Mersad.Caption" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/plex_arabic</item>
+        <item name="android:fontFamily">@font/plex_arabic</item>
+        <item name="android:textSize">@dimen/text_caption</item>
+        <item name="android:lineSpacingMultiplier">1.5</item>
+        <item name="android:textColor">@color/text_tertiary</item>
+    </style>
+
+    <style name="TextAppearance.Mersad.Micro" parent="TextAppearance.Material3.LabelSmall">
+        <item name="fontFamily">@font/plex_arabic</item>
+        <item name="android:fontFamily">@font/plex_arabic</item>
+        <item name="android:textSize">@dimen/text_micro</item>
+        <item name="android:lineSpacingMultiplier">1.4</item>
+        <item name="android:textColor">@color/text_muted</item>
+    </style>
+
+    <!-- أصغر حجم مسموح: 9.5sp -->
+    <style name="TextAppearance.Mersad.Nano" parent="TextAppearance.Material3.LabelSmall">
+        <item name="fontFamily">@font/plex_arabic</item>
+        <item name="android:fontFamily">@font/plex_arabic</item>
+        <item name="android:textSize">@dimen/text_nano</item>
+        <item name="android:lineSpacingMultiplier">1.4</item>
+        <item name="android:textColor">@color/text_muted</item>
+    </style>
+
+    <!-- نمط إضافي (مش من الستة): عناوين الأقسام 13sp/600 -->
+    <style name="TextAppearance.Mersad.Section" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">@font/plex_arabic</item>
+        <item name="android:fontFamily">@font/plex_arabic</item>
+        <item name="android:textSize">@dimen/text_section</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:lineSpacingMultiplier">1.3</item>
+        <item name="android:textColor">@color/text_title</item>
+    </style>
+
+    <!-- ============================================================
+         الأزرار.
+         ملاحظة مهمة: MaterialButton بيدير الخلفية بنفسه عن طريق backgroundTint،
+         فمتحطش android:background عليه. التدرّج مش مدعوم في backgroundTint،
+         فزرار التدرّج له نمط منفصل (Button.GoldGradient) بيتستخدم مع Button عادي
+         ومعاه ripple جاهز.
+         ============================================================ -->
+
+    <style name="Button.Gold" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/btn_gold_bg</item>
+        <item name="android:textColor">@color/btn_gold_text</item>
+        <item name="android:textSize">@dimen/text_button</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">@dimen/radius_md</item>
+        <item name="rippleColor">@color/ripple_gold</item>
+    </style>
+
+    <style name="Button.Outline" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textColor">@color/btn_outline_text</item>
+        <item name="android:textSize">@dimen/text_button_small</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">@dimen/radius_md</item>
+        <item name="strokeColor">@color/btn_outline_stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="rippleColor">@color/ripple_gold</item>
+    </style>
+
+    <!-- زرار التدرّج: استخدمه مع <Button> عادي أو FrameLayout، مش MaterialButton.
+         لازم parent صريح: من غيره AAPT بيدوّر على ستايل اسمه "Button" والبناء يفشل. -->
+    <style name="Button.GoldGradient" parent="android:Widget.Button">
+        <item name="android:background">@drawable/bg_button_gold_ripple</item>
+        <item name="android:textColor">@color/on_gold</item>
+        <item name="android:textSize">@dimen/text_button</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:gravity">center</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+</resources>

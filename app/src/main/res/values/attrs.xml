@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      حالة «تحميل» للزرار. مفيش state جاهزة في أندرويد للحالة دي،
+      فبنعرّفها هنا وبتتقرأ من الـColorStateList ومن الكود:
+        view.setLoading(true)  ->  view.isSelected / حالة مخصصة
+    -->
+    <declare-styleable name="MersadButton">
+        <attr name="state_loading" format="boolean" />
+    </declare-styleable>
+</resources>

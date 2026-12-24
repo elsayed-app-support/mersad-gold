@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:state_enabled="false" android:color="@color/state_disabled_text" />
+    <item app:state_loading="true" android:color="@color/state_disabled_text" />
+    <item android:state_pressed="true" android:color="@color/gold_200" />
+    <item android:color="@color/gold_100" />
+</selector>

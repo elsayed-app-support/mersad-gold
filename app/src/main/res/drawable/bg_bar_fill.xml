@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- شريط المقارنة الممتلئ (grad_bar_fill) — ارتفاعه 6dp في الـlayout -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="180" android:startColor="#FFF0CB7A" android:endColor="#FFC08F3E" />
+    <corners android:radius="100dp" />
+</shape>

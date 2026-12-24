@@ -1,23 +1,104 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- مرصد الذهب — design tokens (dark only). مصدر القيم: tokens.json -->
 <resources>
-    <!-- الوضع الفاتح: ورقي دافئ، ذهبي غامق مقروء -->
-    <color name="gold">#B8860B</color>
-    <color name="gold_dark">#8B6508</color>
-    <color name="gold_light">#FFF4D6</color>
-    <color name="ink">#1C1B1F</color>
-    <color name="paper">#FFFBF3</color>
-    <color name="ok">#1B5E20</color>
-    <color name="warn">#8D6E00</color>
-    <color name="bad">#B3261E</color>
 
-    <!-- أدوار دلالية: كل شاشة بتستخدم الأدوار دي، والوضع الداكن بيغيّرها لوحده -->
-    <color name="text_primary">#1C1B1F</color>
-    <color name="text_secondary">#4A4A4A</color>
-    <color name="text_hint">#8A8A8A</color>
-    <color name="danger">#B00020</color>
-    <color name="warn_text">#8D6E00</color>
-    <color name="success">#1B5E20</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="surface_alt">#FFF8E7</color>
-    <color name="divider">#E6D9B8</color>
+    <!-- ===== الخلفيات والأسطح ===== -->
+    <color name="bg_base">#FF08080A</color>
+    <color name="surface_card_top">#FF141317</color>
+    <color name="surface_card_bottom">#FF100F12</color>
+    <color name="surface_row_top">#FF121116</color>
+    <color name="surface_row_bottom">#FF0E0D10</color>
+    <color name="surface_hero_top">#FF1C1812</color>
+    <color name="surface_hero_mid">#FF12100D</color>
+    <color name="surface_hero_bottom">#FF0C0B09</color>
+    <color name="surface_dock_top">#F7141317</color>
+    <color name="surface_dock_bottom">#FA0B0A0C</color>
+    <color name="surface_chip">#07FFFFFF</color>
+    <color name="surface_icon">#0DFFFFFF</color>
+    <color name="surface_icon_alt">#0AFFFFFF</color>
+    <color name="surface_press">#14FFFFFF</color>
+
+    <!-- ===== الذهبي ===== -->
+    <color name="gold_50">#FFFFF6E2</color>
+    <color name="gold_100">#FFF7E3B0</color>
+    <color name="gold_200">#FFE9C87F</color>
+    <color name="gold_300">#FFE3BE79</color>
+    <color name="gold_400">#FFC79A4A</color>
+    <color name="gold_500">#FFB98C3E</color>
+    <color name="gold_text">#FFE9C583</color>
+    <color name="gold_muted">#FFC9BC9C</color>
+    <color name="on_gold">#FF1A1408</color>
+
+    <!-- ===== الحدود ===== -->
+    <color name="border_gold">#4DD6A854</color>
+    <color name="border_gold_soft">#38D6A854</color>
+    <color name="border_gold_faint">#1FD6A854</color>
+    <color name="border_hair">#12FFFFFF</color>
+    <color name="border_hair_soft">#0FFFFFFF</color>
+    <color name="border_hair_strong">#14FFFFFF</color>
+
+    <!-- ===== النصوص ===== -->
+    <color name="text_primary">#FFF4F1EA</color>
+    <color name="text_title">#FFEFE8D8</color>
+    <color name="text_on_card">#FFEDE6D6</color>
+    <color name="text_secondary">#FFA9A296</color>
+    <color name="text_tertiary">#FF8C857A</color>
+    <color name="text_muted">#FF8E8779</color>
+    <color name="text_disabled">#FF7E776B</color>
+
+    <!-- ===== الحالات ===== -->
+    <color name="state_ok">#FF4FD08A</color>
+    <color name="state_ok_text">#FF8FD3A8</color>
+    <color name="state_warn">#FFE0A93B</color>
+    <color name="state_warn_bg">#1AE0A93B</color>
+    <color name="state_danger">#FFFF6B5A</color>
+    <color name="state_danger_text">#FFFF9C8A</color>
+    <color name="state_danger_bg">#FF2A1B14</color>
+    <color name="state_danger_border">#47FF8F7A</color>
+
+    <!-- ===== إضافات v3: حدود وأسطح وحالات لازمة لمكوّنات Material ===== -->
+    <color name="outline">#33FFFFFF</color>
+    <color name="outline_variant">#12FFFFFF</color>
+    <color name="on_error">#FF1A0A06</color>
+    <color name="surface_container_lowest">#FF0B0A0C</color>
+    <color name="surface_container_low">#FF0E0D10</color>
+    <color name="surface_container">#FF121116</color>
+    <color name="surface_container_high">#FF141317</color>
+    <color name="surface_container_highest">#FF1A1712</color>
+    <color name="surface_bright">#FF1F1B14</color>
+    <color name="surface_dim">#FF08080A</color>
+    <color name="inverse_surface">#FFF4F1EA</color>
+    <color name="inverse_on_surface">#FF08080A</color>
+    <color name="inverse_primary">#FF8B6508</color>
+    <color name="scrim">#FF000000</color>
+
+    <!-- ===== أزرار: حالات ===== -->
+    <color name="state_disabled_bg">#FF1B1A1E</color>
+    <color name="state_disabled_text">#FF7E776B</color>
+    <color name="ripple_gold">#33FFFFFF</color>
+
+    <!-- ============================================================
+         ALIASES للمرحلة الانتقالية — أسماء قديمة بتشاور على التوكنز الجديدة.
+         موجودة عشان ٤ ملفات layout + BaseActivity + Sections.kt لسه بتستخدمها.
+         متتشالش غير بعد ما كل استخداماتها تتحدث (شوف dark-inventory.md البند ٢).
+         ============================================================ -->
+    <color name="gold">@color/gold_400</color>
+    <color name="gold_dark">@color/gold_text</color>
+    <color name="gold_light">@color/gold_100</color>
+    <color name="ink">@color/text_primary</color>
+    <color name="paper">@color/bg_base</color>
+    <color name="ok">@color/state_ok</color>
+    <color name="warn">@color/state_warn</color>
+    <color name="bad">@color/state_danger</color>
+
+    <!-- ===== أدوار أسماء بتستخدمها الشاشات الحالية (v3) =====
+         aliases بتشاور على توكنز الحزمة، مش ألوان جديدة.
+         الهدف إن المسارين يستخدموا نفس الأسماء بدل ما كل واحد يعمل alias من عنده. -->
+    <color name="text_hint">@color/text_tertiary</color>
+    <color name="danger">@color/state_danger</color>
+    <color name="warn_text">@color/state_warn</color>
+    <color name="success">@color/state_ok</color>
+    <color name="surface">@color/surface_card_top</color>
+    <color name="surface_alt">@color/surface_row_top</color>
+    <color name="divider">@color/border_hair</color>
 </resources>

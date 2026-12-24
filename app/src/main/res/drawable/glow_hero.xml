@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  وهج كارت الهيرو — بديل box-shadow (0 24px 60px -30px rgba(214,168,84,.40)).
+  متظبّط بصريًا على مقاس 412dp (r34 · cy70 · start .55): البريق مركّز تحت الكارت وبيخفت ناحية فوق.
+
+  الاستخدام (الطريقة الأسهل): خلفية الحاوية عن طريق bg_hero_glow.xml.
+  أو: View ورا الكارت مقاسه = الكارت + 52dp عرضًا و54dp طولًا.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <gradient
+        android:type="radial"
+        android:gradientRadius="34%p"
+        android:centerX="0.5"
+        android:centerY="0.70"
+        android:startColor="#8CD6A854"
+        android:centerColor="#29D6A854"
+        android:endColor="#00D6A854" />
+</shape>

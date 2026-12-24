@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  الزر الناتئ بالوهج والحلقة، في drawable واحد.
+  الحاوية 84dp × 84dp، والزر نفسه 56dp في النص (بدون padding إضافي).
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/glow_fab" />
+    <item
+        android:left="14dp"
+        android:right="14dp"
+        android:top="14dp"
+        android:bottom="14dp"
+        android:drawable="@drawable/bg_fab" />
+</layer-list>

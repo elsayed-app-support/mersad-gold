@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  خلفية واحدة للهيرو: وهج + الكارت في نفس الـdrawable.
+  الحاوية (FrameLayout) بتاخد الحشو ده: paddingStart/End = 26dp، paddingTop = 16dp، paddingBottom = 38dp،
+  والمحتوى (النصوص والأزرار) بيتحط جواها مباشرة. الكارت مش View منفصل — هو الطبقة التانية هنا.
+  يعني الحاوية أكبر من الكارت بـ 52dp عرضًا و54dp طولًا.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/glow_hero" />
+    <item
+        android:left="26dp"
+        android:right="26dp"
+        android:top="16dp"
+        android:bottom="38dp"
+        android:drawable="@drawable/bg_hero" />
+</layer-list>

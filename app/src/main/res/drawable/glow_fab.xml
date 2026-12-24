@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- وهج الزر الناتئ — بديل 0 14px 30px -12px rgba(233,200,127,.85) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <gradient
+        android:type="radial"
+        android:gradientRadius="50%p"
+        android:centerX="0.5"
+        android:centerY="0.52"
+        android:startColor="#99E9C87F"
+        android:centerColor="#3DE9C87F"
+        android:endColor="#00E9C87F" />
+</shape>
