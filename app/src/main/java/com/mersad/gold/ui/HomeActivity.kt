@@ -59,16 +59,16 @@ class HomeActivity : BaseActivity() {
         appName.text = "مرصد الذهب"
         appName.textSize = 24f
         appName.setTypeface(null, android.graphics.Typeface.BOLD)
-        appName.setTextColor(0xFF8B6508.toInt())
+        appName.setTextColor(col(R.color.gold_dark))
         titles.addView(appName)
         val tag = TextView(this)
         tag.text = "السعر واضح، والصفقة مكشوفة"
         tag.textSize = 13f
-        tag.setTextColor(0xFF4A4A4A.toInt())
+        tag.setTextColor(col(R.color.text_secondary))
         titles.addView(tag)
         header.addView(titles)
         body.addView(header)
-        addParagraph(body, "تطبيق مرصد الذهب — الأسعار من ملف الأسعار الموحّد بتاع مرصد.", 0xFF4A4A4A.toInt())
+        addParagraph(body, "تطبيق مرصد الذهب — الأسعار من ملف الأسعار الموحّد بتاع مرصد.", col(R.color.text_secondary))
 
         val quick = addCard(body)
         if (snap != null) {
@@ -76,13 +76,13 @@ class HomeActivity : BaseActivity() {
             val big = TextView(this)
             big.text = "عيار ٢١"
             big.textSize = 14f
-            big.setTextColor(0xFF4A4A4A.toInt())
+            big.setTextColor(col(R.color.text_secondary))
             quick.addView(big)
             val bigValue = TextView(this)
             bigValue.text = (snap.gold("21")?.let { show(it) } ?: "—") + " ج.م / جم"
             bigValue.textSize = 30f
             bigValue.setTypeface(null, android.graphics.Typeface.BOLD)
-            bigValue.setTextColor(0xFF1C1B1F.toInt())
+            bigValue.setTextColor(col(R.color.text_primary))
             quick.addView(bigValue)
 
             addDivider(quick)
@@ -94,7 +94,7 @@ class HomeActivity : BaseActivity() {
             val upd = TextView(this)
             upd.text = "آخر تحديث " + com.mersad.gold.util.DateText.any(snap.updatedAt)
             upd.textSize = 12f
-            upd.setTextColor(0xFF4A4A4A.toInt())
+            upd.setTextColor(col(R.color.text_secondary))
             upd.setPadding(0, dp(8), 0, 0)
             quick.addView(upd)
 
@@ -102,55 +102,51 @@ class HomeActivity : BaseActivity() {
                 val st = TextView(this)
                 st.text = "الأرقام مش سعر اللحظة — آخر تحديث أقدم من ١٢ ساعة."
                 st.textSize = 12f
-                st.setTextColor(0xFFB00020.toInt())
+                st.setTextColor(col(R.color.danger))
                 quick.addView(st)
             }
             // الإسناد: اسم الجهة اللي أكّدت الأرقام — بيظهر مع الأرقام نفسها مش مدفون.
             val attr = TextView(this)
             attr.text = snap.attributionLine
             attr.textSize = 12f
-            attr.setTextColor(if (snap.confirmed) 0xFF2E7D32.toInt() else 0xFFB36B00.toInt())
+            attr.setTextColor(if (snap.confirmed) col(R.color.success) else col(R.color.warn_text))
             attr.setPadding(0, dp(6), 0, 0)
             quick.addView(attr)
             if (!snap.confirmed) {
                 val fb = TextView(this)
                 fb.text = "غير مؤكد من مصدرين — التفاصيل في تبويب الذهب."
                 fb.textSize = 12f
-                fb.setTextColor(0xFFB36B00.toInt())
+                fb.setTextColor(col(R.color.warn_text))
                 quick.addView(fb)
             }
         } else {
             addParagraph(quick, "بنحمّل الأسعار… لو الملف مش رادّ هنقول إنها مش متاحة، ومش هنعرض رقم بديل.")
         }
 
-        // اختصارات: كل واحد بيفتح شاشته هو، ومفيش زرار بيرجّع للرئيسية.
+        // اختصارات: بس اللي مش له زرار في الشريط السفلي — مفيش زرار تحت زرار بيعمل نفس الحاجة.
+        // (الذهب والفضة والمزيد موجودين تحت في الشريط، فمش بيتكرروا هنا.)
         addSection(body, "الأقسام")
         val shortcuts = listOf(
-            "الذهب" to PricesActivity::class.java,
-            "الفضة" to SilverActivity::class.java,
             "السبائك" to BarsActivity::class.java,
-            "العملات" to CoinsActivity::class.java,
-            "محلل الفواتير" to InvoiceEntryActivity::class.java,
-            "المزيد" to MoreActivity::class.java
+            "العملات" to CoinsActivity::class.java
         )
-        var row: LinearLayout? = null
-        shortcuts.forEachIndexed { i, (label, target) ->
-            if (i % 2 == 0) {
-                row = LinearLayout(this)
-                row!!.orientation = LinearLayout.HORIZONTAL
-                body.addView(row)
-            }
+        val row = LinearLayout(this)
+        row.orientation = LinearLayout.HORIZONTAL
+        body.addView(row)
+        shortcuts.forEach { (label, target) ->
             val b = Button(this)
             b.text = label
-            b.textSize = 14f
+            b.textSize = 15f
             b.isAllCaps = false
             b.gravity = Gravity.CENTER
             b.setOnClickListener { startActivity(Intent(this, target)) }
-            val lp = LinearLayout.LayoutParams(0, dp(52), 1f)
+            val lp = LinearLayout.LayoutParams(0, dp(54), 1f)
             lp.marginEnd = dp(6)
             lp.topMargin = dp(6)
-            row!!.addView(b, lp)
+            row.addView(b, lp)
         }
+        // محلل الفواتير أهم أداة في التطبيق، فبياخد سطر كامل لوحده.
+        addButton(body, "محلل الفواتير") { startActivity(Intent(this, InvoiceEntryActivity::class.java)) }
 
         addSection(body, "أدوات تانية")
         addButton(body, "حذف كل بياناتي") { confirmDeleteAll() }
@@ -159,7 +155,7 @@ class HomeActivity : BaseActivity() {
         val cached = PriceStore(this).load()
         src.text = "المصدر: " + (cached?.sourceLabel ?: "ملف الأسعار الموحّد")
         src.textSize = 11f
-        src.setTextColor(0xFF8A8A8A.toInt())
+        src.setTextColor(col(R.color.text_hint))
         src.setPadding(0, dp(12), 0, 0)
         body.addView(src)
     }

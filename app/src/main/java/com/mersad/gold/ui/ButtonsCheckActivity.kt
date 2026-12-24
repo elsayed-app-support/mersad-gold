@@ -1,5 +1,7 @@
 package com.mersad.gold.ui
 
+import com.mersad.gold.R
+
 import android.content.Intent
 import android.os.Bundle
 import android.widget.LinearLayout
@@ -117,10 +119,10 @@ class ButtonsCheckActivity : BaseActivity() {
                 runOnUiThread {
                     outcome.onSuccess { detail ->
                         statusView.text = "شغال — " + detail
-                        statusView.setTextColor(0xFF1B5E20.toInt())
+                        statusView.setTextColor(col(R.color.success))
                     }.onFailure { e ->
                         statusView.text = "محتاج خطوة — " + (e.message ?: "خطأ غير معروف")
-                        statusView.setTextColor(0xFFB00020.toInt())
+                        statusView.setTextColor(col(R.color.danger))
                     }
                 }
             }

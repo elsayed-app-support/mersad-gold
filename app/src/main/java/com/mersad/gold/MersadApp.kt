@@ -8,6 +8,8 @@ class MersadApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // وضع العرض بيتحدد قبل أي شاشة تفتح.
+        com.mersad.gold.util.ThemePref.apply(this)
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             try {

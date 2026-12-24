@@ -24,7 +24,7 @@ class DealPassportActivity : BaseActivity() {
         val recordId = intent.getLongExtra("recordId", -1L)
         val record = if (recordId > 0) InvoiceAnalysisRepository(AppDatabase.get(this)).get(recordId) else null
         if (record == null) {
-            addParagraph(body, "مفيش جواز صفقة بالرقم ده على الجهاز.", Color.parseColor("#B00020"))
+            addParagraph(body, "مفيش جواز صفقة بالرقم ده على الجهاز.", col(R.color.danger))
             addButton(body, getString(R.string.btn_back)) { finish() }
             return
         }
@@ -33,7 +33,7 @@ class DealPassportActivity : BaseActivity() {
         val passport = DealPassport.deserialize(raw)
         if (passport == null) {
             addParagraph(body, "الجواز ده محفوظ بنسخة أقدم من التطبيق ومش فيه المستند الكامل. " +
-                "لقطة التحليل الأصلية محفوظة في السجل.", Color.parseColor("#B36B00"))
+                "لقطة التحليل الأصلية محفوظة في السجل.", col(R.color.warn_text))
             addButton(body, getString(R.string.btn_back)) { finish() }
             return
         }
@@ -50,7 +50,7 @@ class DealPassportActivity : BaseActivity() {
         passport.sections.forEach { section ->
             val card = addCard(body, section.title)
             section.rows.forEach { addRow(card, it.label, it.value, color(it.emphasis)) }
-            section.notes.forEach { addParagraph(card, "• " + it, Color.parseColor("#B36B00")) }
+            section.notes.forEach { addParagraph(card, "• " + it, col(R.color.warn_text)) }
         }
 
         if (passport.notes.isNotEmpty()) {
@@ -78,15 +78,15 @@ class DealPassportActivity : BaseActivity() {
     private fun ltr(value: String): String = com.mersad.gold.util.DateText.ltr(value)
 
     private fun statusColor(status: String): Int = when {
-        status.contains("مكتمل") && !status.contains("جزئي") -> Color.parseColor("#1B5E20")
-        status.contains("مراجعة") || status.contains("غير قابل") -> Color.parseColor("#B00020")
-        else -> Color.parseColor("#B36B00")
+        status.contains("مكتمل") && !status.contains("جزئي") -> col(R.color.success)
+        status.contains("مراجعة") || status.contains("غير قابل") -> col(R.color.danger)
+        else -> col(R.color.warn_text)
     }
 
     private fun color(e: Emphasis): Int = when (e) {
-        Emphasis.NORMAL -> Color.parseColor("#1C1B1F")
-        Emphasis.GOOD -> Color.parseColor("#1B5E20")
-        Emphasis.WARN -> Color.parseColor("#B36B00")
-        Emphasis.BAD -> Color.parseColor("#B00020")
+        Emphasis.NORMAL -> col(R.color.text_primary)
+        Emphasis.GOOD -> col(R.color.success)
+        Emphasis.WARN -> col(R.color.warn_text)
+        Emphasis.BAD -> col(R.color.danger)
     }
 }

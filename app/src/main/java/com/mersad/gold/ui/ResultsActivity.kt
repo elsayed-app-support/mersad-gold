@@ -40,7 +40,7 @@ class ResultsActivity : BaseActivity() {
 
         addTitle(container, if (Session.beforeBuying) "تقرير عرض ما قبل الشراء" else getString(com.mersad.gold.R.string.results_title))
         if (Session.beforeBuying) {
-            addParagraph(container, getString(com.mersad.gold.R.string.before_note), Color.parseColor("#8D6E00"))
+            addParagraph(container, getString(com.mersad.gold.R.string.before_note), col(R.color.warn))
         }
 
         renderSummary(draft, result)
@@ -70,7 +70,7 @@ class ResultsActivity : BaseActivity() {
         )
         val ref = draft.reference
         if (ref == null) {
-            addRow(container, "سعر الذهب المرجعي", "غير متاح", Color.parseColor("#B3261E"))
+            addRow(container, "سعر الذهب المرجعي", "غير متاح", col(R.color.danger))
         } else {
             addRow(container, "سعر الجرام المرجعي", money(ref.pricePerGram) + " (" + Karat.label(ref.karat) + ")")
             addRow(container, "وقت لقطة السعر", dt(ref.dateTime))
@@ -79,12 +79,12 @@ class ResultsActivity : BaseActivity() {
             addRow(container, "موثوقية السعر", ref.reliability.arabic)
             if (ref.notes.isNotBlank()) addRow(container, "ملاحظات السعر", ref.notes)
             draft.referenceConvertedFromKarat?.let {
-                addRow(container, "تحويل بين الأعيرة", "محوّل من " + Karat.label(it) + " بنسبة النقاء", Color.parseColor("#8D6E00"))
+                addRow(container, "تحويل بين الأعيرة", "محوّل من " + Karat.label(it) + " بنسبة النقاء", col(R.color.warn))
             }
         }
         draft.offeredGramPrice?.let { addRow(container, "سعر الجرام المعروض من التاجر", money(it)) }
         addRow(container, "إجمالي الفاتورة", money(result.totalCost))
-        Session.referenceNote?.let { addParagraph(container, it, Color.parseColor("#8D6E00")) }
+        Session.referenceNote?.let { addParagraph(container, it, col(R.color.warn)) }
     }
 
     private fun renderCost(result: CalcResult) {
@@ -117,18 +117,18 @@ class ResultsActivity : BaseActivity() {
         if (result.differenceDeclaredVsInferred != null) {
             addRow(container, "الفرق بين المعلنة والمستنتجة", money(result.differenceDeclaredVsInferred))
         }
-        addParagraph(container, "التصنيف: " + result.inferredLabel, Color.parseColor("#8B6508"))
+        addParagraph(container, "التصنيف: " + result.inferredLabel, col(R.color.gold_dark))
         addRow(
             container, "درجة دقة الاستنتاج",
             if (result.definitive) "نتيجة قاطعة على البيانات المسجلة" else "تقديرية — لا تُعامل كمصنعية مؤكدة",
-            if (result.definitive) Color.parseColor("#1B5E20") else Color.parseColor("#8D6E00")
+            if (result.definitive) col(R.color.success) else col(R.color.warn)
         )
     }
 
     private fun renderMarket(c: MarketComparison?) {
         addSection(container, getString(com.mersad.gold.R.string.sec_market))
         if (c == null || !c.available) {
-            addParagraph(container, "لا تتوفر عينات مقارنة كافية", Color.parseColor("#8D6E00"))
+            addParagraph(container, "لا تتوفر عينات مقارنة كافية", col(R.color.warn))
             c?.notes?.forEach { addParagraph(container, "• " + it) }
             addParagraph(container, "عدد العينات المتاحة: " + (c?.sampleCount ?: 0) + " (الحد الأدنى ٥ عينات من معاملاتك المعتمدة على الجهاز).")
             return
@@ -141,25 +141,25 @@ class ResultsActivity : BaseActivity() {
         addRow(container, "المنطقة", c.region.ifBlank { "كل المناطق المسجلة" })
         addRow(container, "تاريخ آخر تحديث للبيانات", c.lastUpdated?.toString() ?: "غير محدد")
         addRow(container, "الفارق عن المتوسط", money(c.differenceFromAverage) + " (" + pctText(c.differencePercent) + ")")
-        addParagraph(container, c.verdict, Color.parseColor("#1C1B1F"))
+        addParagraph(container, c.verdict, col(R.color.text_primary))
         c.notes.forEach { addParagraph(container, "• " + it) }
     }
 
     private fun renderVerdict(draft: InvoiceDraft, result: CalcResult) {
         addSection(container, getString(com.mersad.gold.R.string.sec_verdict))
-        addParagraph(container, "الحالة: " + result.completeness.arabic, Color.parseColor("#1C1B1F"))
+        addParagraph(container, "الحالة: " + result.completeness.arabic, col(R.color.text_primary))
         if (result.issues.isEmpty()) {
             addParagraph(container, "لا توجد ملاحظات على البيانات المسجلة.")
         } else {
             result.issues.forEach { addParagraph(container, "• " + it.message) }
         }
         if (result.completeness == Completeness.INSUFFICIENT_DATA) {
-            addParagraph(container, "لن تُصدر نتيجة قطعية قبل استكمال البيانات الناقصة أعلاه.", Color.parseColor("#B3261E"))
+            addParagraph(container, "لن تُصدر نتيجة قطعية قبل استكمال البيانات الناقصة أعلاه.", col(R.color.danger))
         }
         addParagraph(
             container,
             "السعر المرجعي يُستخدم للمقارنة والتحليل فقط، ولا يثبت وحده السعر الذي نفّذ به التاجر المعاملة.",
-            Color.parseColor("#4A4A4A")
+            col(R.color.text_secondary)
         )
     }
 

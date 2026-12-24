@@ -1,5 +1,7 @@
 package com.mersad.gold.ui
 
+import com.mersad.gold.R
+
 import android.app.AlertDialog
 import android.os.Bundle
 import android.text.InputType
@@ -52,20 +54,20 @@ class WalletActivity : BaseActivity() {
             val label = if (a.kind == "gold") "ذهب عيار ${a.karat}" else "فضة ٩٩٩"
             addRow(c, label, a.grams.stripTrailingZeros().toPlainString() + " جم")
             if (unitPrice == null) {
-                addRow(c, "القيمة الحالية", "غير متاح — مفيش سعر منشور للعيار ده", 0xFFB36B00.toInt())
+                addRow(c, "القيمة الحالية", "غير متاح — مفيش سعر منشور للعيار ده", col(R.color.warn_text))
             } else {
                 val value = a.grams.multiply(unitPrice).setScale(2, RoundingMode.HALF_UP)
                 addRow(
                     c,
                     if (stale) "سعر الجرام (سعر قديم)" else "سعر الجرام",
                     show(unitPrice),
-                    if (stale) 0xFFB00020.toInt() else android.graphics.Color.parseColor("#1C1B1F")
+                    if (stale) col(R.color.danger) else col(R.color.text_primary)
                 )
                 addRow(c, "القيمة الحالية", money(value))
                 a.cost?.let { cost ->
                     addRow(c, "إجمالي التكلفة", money(cost))
                     val diff = value.subtract(cost)
-                    val color = if (diff.signum() >= 0) 0xFF1B5E20.toInt() else 0xFFB00020.toInt()
+                    val color = if (diff.signum() >= 0) col(R.color.success) else col(R.color.danger)
                     addRow(c, if (diff.signum() >= 0) "ربح" else "خسارة", money(diff.abs()), color)
                 }
             }
@@ -84,7 +86,7 @@ class WalletActivity : BaseActivity() {
                     c,
                     "الفرق عن التكلفة (للأصول المسعّرة)",
                     money(profit),
-                    if (profit.signum() >= 0) 0xFF1B5E20.toInt() else 0xFFB00020.toInt()
+                    if (profit.signum() >= 0) col(R.color.success) else col(R.color.danger)
                 )
             }
         }
@@ -94,7 +96,7 @@ class WalletActivity : BaseActivity() {
                 "الإجمالي جزئي: " + summary.unpricedCount + " أصل من " + assets.size +
                     " من غير سعر منشور، فمش داخل في القيمة الحالية. والفرق عن التكلفة محسوب على الأصول المسعّرة بس (" +
                     summary.pricedCount + " أصل) — مش على المحفظة كلها.",
-                0xFFB36B00.toInt()
+                col(R.color.warn_text)
             )
         }
         addButton(body, "أضف أصل") { addDialog(assets) }

@@ -1,5 +1,7 @@
 package com.mersad.gold.ui
 
+import com.mersad.gold.R
+
 import android.os.Bundle
 import android.text.InputType
 import android.widget.Button
@@ -42,10 +44,10 @@ class CalculatorActivity : BaseActivity() {
             val karat = karats[spinner.selectedItemPosition].second
             val price = snap?.gold(karat.toString())
             if (g == null || g.signum() <= 0) {
-                addParagraph(out, "اكتب وزن صحيح بالجرام.", 0xFFB00020.toInt()); return@addButton
+                addParagraph(out, "اكتب وزن صحيح بالجرام.", col(R.color.danger)); return@addButton
             }
             if (price == null) {
-                addParagraph(out, "السعر مش متاح دلوقتي لعيار $karat — مفيش حساب برقم تقديري.", 0xFFB00020.toInt())
+                addParagraph(out, "السعر مش متاح دلوقتي لعيار $karat — مفيش حساب برقم تقديري.", col(R.color.danger))
                 addParagraph(out, "افتح شاشة أسعار الذهب عشان السعر يتسجل، وبعدها الحاسبة تشتغل.")
                 return@addButton
             }
@@ -65,7 +67,7 @@ class CalculatorActivity : BaseActivity() {
         }
 
         if (snap == null) {
-            addParagraph(body, "السعر مش متاح دلوقتي: مفيش سعر محفوظ من «الذهب اليوم» على الجهاز. افتح شاشة أسعار الذهب مرة، وبعدها الحاسبة تشتغل.", 0xFFB00020.toInt())
+            addParagraph(body, "السعر مش متاح دلوقتي: مفيش سعر محفوظ من «الذهب اليوم» على الجهاز. افتح شاشة أسعار الذهب مرة، وبعدها الحاسبة تشتغل.", col(R.color.danger))
         }
     }
 

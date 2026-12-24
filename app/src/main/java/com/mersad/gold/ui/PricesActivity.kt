@@ -1,5 +1,7 @@
 package com.mersad.gold.ui
 
+import com.mersad.gold.R
+
 import android.os.Bundle
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -39,7 +41,7 @@ class PricesActivity : BaseActivity() {
         val hint = TextView(this)
         hint.text = if (cached == null) "بنحمّل الأسعار…" else "بنحدّث الأسعار…"
         hint.textSize = 13f
-        hint.setTextColor(0xFF8B6508.toInt())
+        hint.setTextColor(col(R.color.gold_dark))
         body.addView(hint)
 
         Thread {
@@ -69,18 +71,18 @@ class PricesActivity : BaseActivity() {
         if (snap.isStale) {
             val w = addCard(body, "الأرقام مش سعر اللحظة")
             addParagraph(w, "آخر تحديث في الملف: " + (com.mersad.gold.util.DateText.any(snap.updatedAt).ifBlank { "غير معروف" }) +
-                " — أقدم من ١٢ ساعة. اللي تحت هو آخر أرقام منشورة، مش سعر دلوقتي.", 0xFFB00020.toInt())
+                " — أقدم من ١٢ ساعة. اللي تحت هو آخر أرقام منشورة، مش سعر دلوقتي.", col(R.color.danger))
         }
         // confirmed=false: السبب زي ما الملف كتبه بالحرف
         if (!snap.confirmed) {
             val u = addCard(body, "الأرقام غير مؤكدة من مصدرين")
-            addParagraph(u, snap.unconfirmedReason ?: "الملف بيقول إن الأرقام مش مؤكدة، ومكتبش السبب.", 0xFFB36B00.toInt())
+            addParagraph(u, snap.unconfirmedReason ?: "الملف بيقول إن الأرقام مش مؤكدة، ومكتبش السبب.", col(R.color.warn_text))
         }
         if (partial) {
-            addParagraph(body, "دي آخر قراءة محفوظة على الجهاز، وبنحدّثها دلوقتي.", 0xFFB36B00.toInt())
+            addParagraph(body, "دي آخر قراءة محفوظة على الجهاز، وبنحدّثها دلوقتي.", col(R.color.warn_text))
         }
         if (result.error != null) {
-            addParagraph(body, result.error, 0xFFB36B00.toInt())
+            addParagraph(body, result.error, col(R.color.warn_text))
         }
 
         goldSection(snap)
@@ -97,29 +99,29 @@ class PricesActivity : BaseActivity() {
         val upd = TextView(this)
         upd.text = "آخر تحديث " + (com.mersad.gold.util.DateText.any(snap.updatedAt).ifBlank { "غير مذكور" })
         upd.textSize = 13f
-        upd.setTextColor(0xFF4A4A4A.toInt())
+        upd.setTextColor(col(R.color.text_secondary))
         c.addView(upd)
 
         // الإسناد مع الأرقام: مين أكّد السعر.
         val attr = TextView(this)
         attr.text = snap.attributionLine
         attr.textSize = 12f
-        attr.setTextColor(if (snap.confirmed) 0xFF2E7D32.toInt() else 0xFFB36B00.toInt())
+        attr.setTextColor(if (snap.confirmed) col(R.color.success) else col(R.color.warn_text))
         c.addView(attr)
 
         val flag = TextView(this)
         if (!snap.confirmed) {
             flag.text = "غير مؤكد — الأرقام مش من مصدرين"
-            flag.setTextColor(0xFFB36B00.toInt())
+            flag.setTextColor(col(R.color.warn_text))
         } else {
             flag.text = "مؤكد من مصدرين"
-            flag.setTextColor(0xFF2E7D32.toInt())
+            flag.setTextColor(col(R.color.success))
         }
         flag.textSize = 13f
         c.addView(flag)
 
         if (result.fromCache) {
-            addParagraph(c, "الأسعار دي محفوظة على الجهاز من آخر قراءة ناجحة.", 0xFFB36B00.toInt())
+            addParagraph(c, "الأسعار دي محفوظة على الجهاز من آخر قراءة ناجحة.", col(R.color.warn_text))
         }
     }
 
@@ -129,13 +131,13 @@ class PricesActivity : BaseActivity() {
         val tv = TextView(this)
         tv.text = "المصدر: " + snap.sourceLabel
         tv.textSize = 11f
-        tv.setTextColor(0xFF8A8A8A.toInt())
+        tv.setTextColor(col(R.color.text_hint))
         body.addView(tv)
 
         val link = TextView(this)
         link.text = "افتح ملف الأسعار"
         link.textSize = 11f
-        link.setTextColor(0xFF8A8A8A.toInt())
+        link.setTextColor(col(R.color.text_hint))
         link.setPadding(0, dp(4), 0, 0)
         link.setOnClickListener { openUrl(Endpoints.GOLD_JSON) }
         body.addView(link)
@@ -150,7 +152,7 @@ class PricesActivity : BaseActivity() {
         val warn = TextView(this)
         warn.text = "الأرقام دي محسوبة: سعر الجرام × الوزن. مش سعر سوق ومش سعر محل — المصنعية والدمغجة مش جوّاها."
         warn.textSize = 13f
-        warn.setTextColor(0xFFB36B00.toInt())
+        warn.setTextColor(col(R.color.warn_text))
         c.addView(warn)
 
         val bars = ComputedPricing.bars(snap.gold("24"))

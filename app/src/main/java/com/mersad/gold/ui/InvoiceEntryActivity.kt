@@ -1,5 +1,7 @@
 package com.mersad.gold.ui
 
+import com.mersad.gold.R
+
 import android.app.AlertDialog
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
@@ -161,7 +163,7 @@ class InvoiceEntryActivity : BaseActivity() {
         statedTotalCard.addView(statedTotal)
         mismatch = TextView(this)
         mismatch.textSize = fsSmall
-        mismatch.setTextColor(0xFFB00020.toInt())
+        mismatch.setTextColor(col(R.color.danger))
         statedTotalCard.addView(mismatch)
 
         itemsHost = LinearLayout(this)
@@ -266,7 +268,7 @@ class InvoiceEntryActivity : BaseActivity() {
         val label = TextView(this)
         label.text = "العيار"
         label.textSize = fsSmall
-        label.setTextColor(0xFF4A4A4A.toInt())
+        label.setTextColor(col(R.color.text_secondary))
         karatRow.addView(label)
         val buttons = ArrayList<Button>()
         listOf(24, 21, 18).forEach { k ->
@@ -297,7 +299,7 @@ class InvoiceEntryActivity : BaseActivity() {
 
         r.weightLabel = TextView(this)
         r.weightLabel.textSize = fsSmall
-        r.weightLabel.setTextColor(0xFF4A4A4A.toInt())
+        r.weightLabel.setTextColor(col(R.color.text_secondary))
         card.addView(r.weightLabel)
 
         r.stonesKnown = CheckBox(this).apply {
@@ -321,7 +323,7 @@ class InvoiceEntryActivity : BaseActivity() {
         r.priceLabel = TextView(this).apply {
             text = if (mode == Mode.BUY) "سعر الجرام (ج.م)" else "سعر الجرام المعروض من المحل (ج.م)"
             textSize = fsSmall
-            setTextColor(0xFF4A4A4A.toInt())
+            setTextColor(col(R.color.text_secondary))
         }
         card.addView(r.priceLabel)
         card.addView(r.price)
@@ -383,8 +385,8 @@ class InvoiceEntryActivity : BaseActivity() {
     }
 
     private fun updateModeButtons() {
-        val activeColor = 0xFF8B6508.toInt()
-        val idleColor = 0xFF5A5A5A.toInt()
+        val activeColor = col(R.color.gold_dark)
+        val idleColor = col(R.color.text_secondary)
         fun style(b: android.widget.Button, active: Boolean) {
             b.setTextColor(if (active) activeColor else idleColor)
             b.setTypeface(null, if (active) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
@@ -442,7 +444,7 @@ class InvoiceEntryActivity : BaseActivity() {
         val t = TextView(this)
         t.text = label
         t.textSize = fsSmall
-        t.setTextColor(0xFF4A4A4A.toInt())
+        t.setTextColor(col(R.color.text_secondary))
         box.addView(t)
         box.addView(view)
         return box
@@ -472,7 +474,7 @@ class InvoiceEntryActivity : BaseActivity() {
                     if (drafts.isEmpty()) {
                         val f = addCard(resultsHost, "الصورة مش واضحة")
                         addParagraph(f, "مقدرناش نقرا أصناف واضحة منها. الأصناف اللي تحت زي ما هي — " +
-                            "كمّل بياناتها بالإدخال اليدوي.", 0xFFB36B00.toInt())
+                            "كمّل بياناتها بالإدخال اليدوي.", col(R.color.warn_text))
                         return@fold
                     }
                     rows.clear()
@@ -498,20 +500,20 @@ class InvoiceEntryActivity : BaseActivity() {
                         "دي قراءة أولية من الصورة، مش أرقام مؤكدة. راجع الوزن والعيار، وأدخل سعر عرض شراء المحل يدويًا؛ لم نستخدم سعر الفاتورة المستخرج كسعر عرض."
                     else
                         "دي قراءة أولية من الصورة، مش أرقام مؤكدة. راجع كل وزن وعيار وسعر، وكمّل الناقص من الصفوف فوق، وبعدها اضغط «حلّل الفاتورة».",
-                        0xFFB36B00.toInt())
+                        col(R.color.warn_text))
                     drafts.filter { it.warnings.isNotEmpty() }.forEachIndexed { i, d ->
                         addParagraph(rev, "• سطر " + (i + 1) + ": " + d.warnings.joinToString(" · "),
-                            0xFFB00020.toInt())
+                            col(R.color.danger))
                     }
                     drafts.filter { it.missing.isNotEmpty() }.forEachIndexed { i, d ->
                         addParagraph(rev, "• سطر " + (i + 1) + " ناقص: " + d.missing.joinToString(" · "),
-                            0xFFB36B00.toInt())
+                            col(R.color.warn_text))
                     }
                 },
                 onFailure = { e ->
                     val f = addCard(resultsHost, "تعذّرت قراءة الصورة")
-                    addParagraph(f, e.message ?: "خطأ غير معروف", 0xFFB00020.toInt())
-                    addParagraph(f, "كمّل الأصناف بالإدخال اليدوي — مفيش أي رقم بيتخمّن.", 0xFF4A4A4A.toInt())
+                    addParagraph(f, e.message ?: "خطأ غير معروف", col(R.color.danger))
+                    addParagraph(f, "كمّل الأصناف بالإدخال اليدوي — مفيش أي رقم بيتخمّن.", col(R.color.text_secondary))
                 }
             )
         }
@@ -567,7 +569,7 @@ class InvoiceEntryActivity : BaseActivity() {
             val hint = TextView(this)
             hint.text = "لسه مفيش أصناف — ابدأ بكتابة وزن أول صنف."
             hint.textSize = fsBody
-            hint.setTextColor(0xFF9A9A9A.toInt())
+            hint.setTextColor(col(R.color.text_hint))
             summaryCard.addView(hint)
             mismatch.text = ""
             saveDraft()
@@ -706,7 +708,7 @@ class InvoiceEntryActivity : BaseActivity() {
 
         val c = addCard(resultsHost, "نتيجة التحليل — " + result.status.label)
         if (result.status == InvoiceAnalyzer.Status.NOT_ANALYZABLE) {
-            addParagraph(c, "البيانات الأساسية ناقصة (وزن أو سعر جرام)، فمفيش حكم.", 0xFFB00020.toInt())
+            addParagraph(c, "البيانات الأساسية ناقصة (وزن أو سعر جرام)، فمفيش حكم.", col(R.color.danger))
         }
 
         result.items.forEachIndexed { i, item ->
@@ -719,7 +721,7 @@ class InvoiceEntryActivity : BaseActivity() {
                 addRow(ic, "الدمغة", item.hallmark?.let { show(it) + " ج.م" } ?: "—")
                 addRow(ic, "الضريبة", item.vat?.let { show(it) + " ج.م" } ?: "—")
                 addRow(ic, "الكاش باك", item.cashback?.let { show(it) + " ج.م" } ?: "—")
-                item.cashbackCondition?.let { addParagraph(ic, "الكاش باك: $it", 0xFF8A6500.toInt()) }
+                item.cashbackCondition?.let { addParagraph(ic, "الكاش باك: $it", col(R.color.gold_dark)) }
             }
             addRow(ic, if (mode == Mode.BUY) "إجمالي الصنف" else "صافي عرض الشراء", item.total?.let { show(it) + " ج.م" } ?: "—")
 
@@ -728,11 +730,11 @@ class InvoiceEntryActivity : BaseActivity() {
                 addRow(ic, "نطاق السوق المنشور", show(item.rangeMin) + "–" + show(item.rangeMax) + " ج/جم")
                 item.rangeVerdict?.let { v ->
                     addRow(ic, "المصنعية مقارنة بالنطاق", v.label,
-                        if (v == RangeVerdict.IN_RANGE) 0xFF2E7D32.toInt() else 0xFFB36B00.toInt())
+                        if (v == RangeVerdict.IN_RANGE) col(R.color.success) else col(R.color.warn_text))
                 }
                 item.officialAverage?.let { avg ->
                     addParagraph(ic, "متوسط محاسبي ضريبي: " + show(avg) + " ج/جم — " +
-                        (item.officialAverageLabel ?: "مش مصنعية سوق"), 0xFF8A8A8A.toInt())
+                        (item.officialAverageLabel ?: "مش مصنعية سوق"), col(R.color.text_hint))
                 }
             } else if (mode == Mode.BUY && item.referencePerGram != null && item.referenceTotal != null) {
                 addDivider(ic)
@@ -740,17 +742,17 @@ class InvoiceEntryActivity : BaseActivity() {
                 addRow(ic, "الفرق عن المرجعية", (item.referenceDiff?.let { show(it) } ?: "—") + " ج.م")
                 item.referencePeriod?.let { addRow(ic, "فترة المرجعية", it) }
             } else if (mode == Mode.BUY && item.netGrams == null) {
-                addParagraph(ic, "المقارنة متوقفة — وزن الذهب الصافي غير متاح أو غير مؤكد.", 0xFFB00020.toInt())
+                addParagraph(ic, "المقارنة متوقفة — وزن الذهب الصافي غير متاح أو غير مؤكد.", col(R.color.danger))
             } else if (mode == Mode.BUY) {
-                addParagraph(ic, "مفيش مرجعية مطابقة للعيار والنوع ده — مفيش مقارنة.", 0xFFB36B00.toInt())
+                addParagraph(ic, "مفيش مرجعية مطابقة للعيار والنوع ده — مفيش مقارنة.", col(R.color.warn_text))
             } else {
-                addParagraph(ic, "وضع البيع: المصنعية المدفوعة والدمغة والضريبة لا تُضاف لقيمة الاسترداد. الحساب مبني على سعر الجرام الذي أدخله المستخدم.", 0xFF4A4A4A.toInt())
+                addParagraph(ic, "وضع البيع: المصنعية المدفوعة والدمغة والضريبة لا تُضاف لقيمة الاسترداد. الحساب مبني على سعر الجرام الذي أدخله المستخدم.", col(R.color.text_secondary))
             }
             item.issues.forEach { issue ->
                 val color = when (issue.severity) {
-                    Severity.ERROR -> 0xFFB00020.toInt()
-                    Severity.WARNING -> 0xFFB36B00.toInt()
-                    Severity.INFO -> 0xFF4A4A4A.toInt()
+                    Severity.ERROR -> col(R.color.danger)
+                    Severity.WARNING -> col(R.color.warn_text)
+                    Severity.INFO -> col(R.color.text_secondary)
                 }
                 addParagraph(ic, "• " + issue.message, color)
             }
@@ -775,9 +777,9 @@ class InvoiceEntryActivity : BaseActivity() {
         }
         if (mode == Mode.BUY) {
             addParagraph(resultsHost, "الدمغة ١.٥٠ ج/جم للمشغول و٠.٠٢ ج/جم للسبائك فوق ١٠٠ جم، " +
-                "والضريبة ١٤٪ على المصنعية بس. المقارنة استرشادية مش إثبات مخالفة.", 0xFF4A4A4A.toInt())
+                "والضريبة ١٤٪ على المصنعية بس. المقارنة استرشادية مش إثبات مخالفة.", col(R.color.text_secondary))
         } else {
-            addParagraph(resultsHost, "لا تُضاف مصنعية الشراء السابقة إلى قيمة البيع للمحل. لا يصدر صافي نهائي إذا كان وزن الفصوص أو سعر عرض المحل ناقصًا.", 0xFF4A4A4A.toInt())
+            addParagraph(resultsHost, "لا تُضاف مصنعية الشراء السابقة إلى قيمة البيع للمحل. لا يصدر صافي نهائي إذا كان وزن الفصوص أو سعر عرض المحل ناقصًا.", col(R.color.text_secondary))
         }
         lastSnapshot = buildSnapshot(result)
     }

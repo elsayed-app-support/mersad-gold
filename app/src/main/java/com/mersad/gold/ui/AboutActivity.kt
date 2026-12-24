@@ -1,5 +1,7 @@
 package com.mersad.gold.ui
 
+import com.mersad.gold.R
+
 import android.os.Bundle
 import com.mersad.gold.BuildConfig
 import com.mersad.gold.prices.Endpoints
@@ -51,7 +53,7 @@ class AboutActivity : BaseActivity() {
                 val note = android.widget.TextView(this)
                 note.text = snap.unconfirmedReason
                 note.textSize = 12f
-                note.setTextColor(0xFFB36B00.toInt())
+                note.setTextColor(col(R.color.warn_text))
                 c.addView(note)
             }
         }

@@ -1,5 +1,7 @@
 package com.mersad.gold.ui
 
+import com.mersad.gold.R
+
 import android.os.Bundle
 import android.text.InputType
 import android.view.Gravity
@@ -75,7 +77,7 @@ class InvoiceAnalyzerActivity : BaseActivity() {
         body.addView(itemsHost)
 
         addParagraph(body, "تقدر تكتب الأصناف بنفسك، أو تصوّر الفاتورة والتطبيق يقراها — " +
-            "وأي قراءة لازم تراجعها قبل التحليل.", 0xFF4A4A4A.toInt())
+            "وأي قراءة لازم تراجعها قبل التحليل.", col(R.color.text_secondary))
         addButton(body, "صوّر الفاتورة") { launchCamera() }
         addButton(body, "من صورة في الهاتف") { pickImage.launch("image/*") }
         addButton(body, "إضافة صنف") { addRow() }
@@ -120,7 +122,7 @@ class InvoiceAnalyzerActivity : BaseActivity() {
                     if (drafts.isEmpty()) {
                         val c = addCard(resultsHost, "مفيش أصناف واضحة في الصورة")
                         addParagraph(c, "الصورة مش واضحة أو الأصناف مكتوبة بطريقة مش مفهومة. " +
-                            "اكتب الأصناف بنفسك — التطبيق مش بيخترع أرقام.", 0xFFB00020.toInt())
+                            "اكتب الأصناف بنفسك — التطبيق مش بيخترع أرقام.", col(R.color.danger))
                         return@fold
                     }
                     rows.clear()
@@ -141,21 +143,21 @@ class InvoiceAnalyzerActivity : BaseActivity() {
                     }
                     val c = addCard(resultsHost, "راجع القراءة قبل التحليل")
                     addParagraph(c, "دي قراءة أولية من الصورة، مش أرقام مؤكدة. " +
-                        "راجع كل وزن وعيار وسعر ومصنعية، وصحّح اللي ناقص، وبعدها اضغط «حلّل الفاتورة».", 0xFFB36B00.toInt())
-                    addParagraph(c, "السطور اللي اتقرأت: " + drafts.size, 0xFF4A4A4A.toInt())
+                        "راجع كل وزن وعيار وسعر ومصنعية، وصحّح اللي ناقص، وبعدها اضغط «حلّل الفاتورة».", col(R.color.warn_text))
+                    addParagraph(c, "السطور اللي اتقرأت: " + drafts.size, col(R.color.text_secondary))
                     drafts.filter { it.warnings.isNotEmpty() }.forEachIndexed { i, d ->
                         addParagraph(c, "• سطر " + (i + 1) + ": " + d.warnings.joinToString(" · "),
-                            0xFFB00020.toInt())
+                            col(R.color.danger))
                     }
                     drafts.filter { it.missing.isNotEmpty() }.forEachIndexed { i, d ->
                         addParagraph(c, "• سطر " + (i + 1) + " ناقص فيه: " + d.missing.joinToString(" · "),
-                            0xFFB36B00.toInt())
+                            col(R.color.warn_text))
                     }
                 },
                 onFailure = { e ->
                     val c = addCard(resultsHost, "تعذّرت قراءة الصورة")
-                    addParagraph(c, e.message ?: "خطأ غير معروف", 0xFFB00020.toInt())
-                    addParagraph(c, "اكتب الأصناف بنفسك — مفيش أي رقم بيتخمّن.", 0xFF4A4A4A.toInt())
+                    addParagraph(c, e.message ?: "خطأ غير معروف", col(R.color.danger))
+                    addParagraph(c, "اكتب الأصناف بنفسك — مفيش أي رقم بيتخمّن.", col(R.color.text_secondary))
                 }
             )
         }
@@ -232,7 +234,7 @@ class InvoiceAnalyzerActivity : BaseActivity() {
         val t = TextView(this)
         t.text = label
         t.textSize = fsSmall
-        t.setTextColor(0xFF4A4A4A.toInt())
+        t.setTextColor(col(R.color.text_secondary))
         box.addView(t)
         box.addView(view)
         return box
@@ -260,7 +262,7 @@ class InvoiceAnalyzerActivity : BaseActivity() {
             )
         }
         if (inputs.isEmpty()) {
-            addParagraph(resultsHost, "ضيف صنف واحد على الأقل.", 0xFFB00020.toInt())
+            addParagraph(resultsHost, "ضيف صنف واحد على الأقل.", col(R.color.danger))
             return
         }
         val result = InvoiceAnalyzer.analyze(this, inputs, num(statedTotal))
@@ -273,15 +275,15 @@ class InvoiceAnalyzerActivity : BaseActivity() {
         statusText.setTypeface(null, android.graphics.Typeface.BOLD)
         statusText.setTextColor(
             when (result.status) {
-                Status.COMPLETE -> 0xFF2E7D32.toInt()
-                Status.PARTIAL -> 0xFFB36B00.toInt()
-                Status.NEEDS_REVIEW -> 0xFFB36B00.toInt()
-                Status.NOT_ANALYZABLE -> 0xFFB00020.toInt()
+                Status.COMPLETE -> col(R.color.success)
+                Status.PARTIAL -> col(R.color.warn_text)
+                Status.NEEDS_REVIEW -> col(R.color.warn_text)
+                Status.NOT_ANALYZABLE -> col(R.color.danger)
             }
         )
         statusCard.addView(statusText)
         if (result.status == Status.NOT_ANALYZABLE) {
-            addParagraph(statusCard, "البيانات الأساسية ناقصة (وزن أو سعر جرام)، فمفيش حكم.", 0xFFB00020.toInt())
+            addParagraph(statusCard, "البيانات الأساسية ناقصة (وزن أو سعر جرام)، فمفيش حكم.", col(R.color.danger))
         }
 
         // كل صنف
@@ -306,13 +308,13 @@ class InvoiceAnalyzerActivity : BaseActivity() {
                 addRow(c, "نطاق السوق المنشور", show(item.rangeMin) + "–" + show(item.rangeMax) + " ج/جم")
                 item.rangeVerdict?.let { v ->
                     addRow(c, "المصنعية مقارنة بالنطاق", v.label,
-                        if (v == InvoiceAnalyzer.RangeVerdict.IN_RANGE) 0xFF2E7D32.toInt() else 0xFFB36B00.toInt())
+                        if (v == InvoiceAnalyzer.RangeVerdict.IN_RANGE) col(R.color.success) else col(R.color.warn_text))
                 }
                 item.officialAverage?.let { avg ->
                     addParagraph(c, "متوسط محاسبي ضريبي: " + show(avg) + " ج/جم — " +
-                        (item.officialAverageLabel ?: "مش مصنعية سوق"), 0xFF8A8A8A.toInt())
+                        (item.officialAverageLabel ?: "مش مصنعية سوق"), col(R.color.text_hint))
                 }
-                addParagraph(c, "المقارنة استرشادية بنطاق منشور، ومش اتهام لأي محل.", 0xFF4A4A4A.toInt())
+                addParagraph(c, "المقارنة استرشادية بنطاق منشور، ومش اتهام لأي محل.", col(R.color.text_secondary))
             } else if (item.referencePerGram != null && item.referenceTotal != null) {
                 addRow(c, "المرجعية للجرام", show(item.referencePerGram) + " ج.م")
                 addRow(c, "المرجعية للصنف", show(item.referenceTotal) + " ج.م")
@@ -322,15 +324,15 @@ class InvoiceAnalyzerActivity : BaseActivity() {
                     addRow(c, "فترة المرجعية", item.referencePeriod)
                 }
                 addParagraph(c, "المرجعية أسعار بائع تجزئة معلنة وشاملة الدمغة — " +
-                    "المقارنة استرشادية ومش إثبات مخالفة.", 0xFF4A4A4A.toInt())
+                    "المقارنة استرشادية ومش إثبات مخالفة.", col(R.color.text_secondary))
             } else {
-                addParagraph(c, "مفيش مرجعية مطابقة للعيار والنوع ده — مفيش مقارنة.", 0xFFB36B00.toInt())
+                addParagraph(c, "مفيش مرجعية مطابقة للعيار والنوع ده — مفيش مقارنة.", col(R.color.warn_text))
             }
             item.issues.forEach { issue ->
                 val color = when (issue.severity) {
-                    Severity.ERROR -> 0xFFB00020.toInt()
-                    Severity.WARNING -> 0xFFB36B00.toInt()
-                    Severity.INFO -> 0xFF4A4A4A.toInt()
+                    Severity.ERROR -> col(R.color.danger)
+                    Severity.WARNING -> col(R.color.warn_text)
+                    Severity.INFO -> col(R.color.text_secondary)
                 }
                 addParagraph(c, "• " + issue.message, color)
             }
@@ -350,9 +352,9 @@ class InvoiceAnalyzerActivity : BaseActivity() {
         }
         result.issues.forEach { issue ->
             addParagraph(tot, "• " + issue.message,
-                if (issue.severity == Severity.ERROR) 0xFFB00020.toInt() else 0xFFB36B00.toInt())
+                if (issue.severity == Severity.ERROR) col(R.color.danger) else col(R.color.warn_text))
         }
         addParagraph(resultsHost, "المصنعية والدمغة والضريبة بتتحسب على الأرقام اللي كتبتها، " +
-            "والدمغة الرسمية ١.٥٠ ج/جم للمشغول و٠.٠٢ ج/جم للسبائك فوق ١٠٠ جم.", 0xFF4A4A4A.toInt())
+            "والدمغة الرسمية ١.٥٠ ج/جم للمشغول و٠.٠٢ ج/جم للسبائك فوق ١٠٠ جم.", col(R.color.text_secondary))
     }
 }

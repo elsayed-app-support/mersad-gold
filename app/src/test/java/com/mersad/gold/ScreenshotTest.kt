@@ -276,8 +276,7 @@ class ScreenshotTest {
     }
 
     /** جواز الصفقة: بيتحفظ من نتيجة تحليل حقيقية، وبيتعرض زي ما اتحفظ. */
-    @Test
-    fun dealPassport() {
+    private fun passportActivity(): android.app.Activity {
         seedPrices()
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         fun bd(v: String) = java.math.BigDecimal(v)
@@ -319,7 +318,12 @@ class ScreenshotTest {
         val intent = android.content.Intent(ctx, com.mersad.gold.ui.DealPassportActivity::class.java)
             .putExtra("recordId", id)
             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-        val a = Robolectric.buildActivity(com.mersad.gold.ui.DealPassportActivity::class.java, intent).setup().get()
+        return Robolectric.buildActivity(com.mersad.gold.ui.DealPassportActivity::class.java, intent).setup().get()
+    }
+
+    @Test
+    fun dealPassport() {
+        val a = passportActivity()
         shadowOf(Looper.getMainLooper()).idle()
         shot(a, "16-deal-passport")
         findScroll(a.window.decorView)?.let {
@@ -327,5 +331,61 @@ class ScreenshotTest {
             shadowOf(Looper.getMainLooper()).idle()
         }
         shot(a, "17-deal-passport-end")
+    }
+
+    // ===== الوضع الداكن: نفس الشاشات، نفس الكود، موارد ليلية =====
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w412dp-h915dp-night-420dpi")
+    fun homeDark() {
+        seedPrices()
+        val a = Robolectric.buildActivity(com.mersad.gold.ui.HomeActivity::class.java).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+        shot(a, "18-home-dark")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w412dp-h915dp-night-420dpi")
+    fun dealPassportDark() {
+        val a = passportActivity()
+        shadowOf(Looper.getMainLooper()).idle()
+        shot(a, "19-deal-passport-dark")
+    }
+
+    @Test
+    fun settingsLight() {
+        val a = Robolectric.buildActivity(com.mersad.gold.ui.SettingsActivity::class.java).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+        shot(a, "20-settings-light")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w412dp-h915dp-night-420dpi")
+    fun settingsDark() {
+        val a = Robolectric.buildActivity(com.mersad.gold.ui.SettingsActivity::class.java).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+        shot(a, "21-settings-dark")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w412dp-h915dp-night-420dpi")
+    fun pricesDark() {
+        seedPrices()
+        val a = Robolectric.buildActivity(com.mersad.gold.ui.PricesActivity::class.java).setup().get()
+        pump(9000)
+        shot(a, "22-prices-dark")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w412dp-h915dp-night-420dpi")
+    fun walletDark() {
+        seedPrices()
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        ctx.getSharedPreferences("mersad_prices_v1", Context.MODE_PRIVATE).edit()
+            .putString("wallet", """[{"id":1,"kind":"gold","karat":21,"grams":"20","cost":"110000"}]""")
+            .apply()
+        val a = Robolectric.buildActivity(com.mersad.gold.ui.WalletActivity::class.java).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+        shot(a, "23-wallet-dark")
     }
 }

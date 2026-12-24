@@ -52,7 +52,7 @@ class ReferencePricesActivity : BaseActivity() {
         setContentView(R.layout.activity_container)
         container = findViewById(R.id.llContainer)
         addTitle(container, getString(R.string.ref_title))
-        addParagraph(container, getString(R.string.ref_note), Color.parseColor("#8B6508"))
+        addParagraph(container, getString(R.string.ref_note), col(R.color.gold_dark))
 
         listHolder = LinearLayout(this)
         listHolder.orientation = LinearLayout.VERTICAL
@@ -136,12 +136,12 @@ class ReferencePricesActivity : BaseActivity() {
             val title = TextView(this)
             title.text = Karat.label(s.karat) + " — " + s.pricePerGram.toPlainString() + " ج.م/جم"
             title.textSize = 15f
-            title.setTextColor(Color.parseColor("#1C1B1F"))
+            title.setTextColor(col(R.color.text_primary))
             card.addView(title)
             val meta = TextView(this)
             meta.text = dt(s.dateTime) + " — المصدر: " + s.source.ifBlank { "غير مذكور" } + " — الموثوقية: " + s.reliability.arabic
             meta.textSize = 12f
-            meta.setTextColor(Color.parseColor("#6B6B6B"))
+            meta.setTextColor(col(R.color.text_hint))
             card.addView(meta)
             val del = Button(this)
             del.text = getString(R.string.btn_delete)

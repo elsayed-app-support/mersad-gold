@@ -126,7 +126,7 @@ class InvoiceFormActivity : BaseActivity() {
 
     private fun renderFields(list: List<ExtractedField>, warnings: List<String>) {
         llFields.removeAllViews()
-        warnings.forEach { addParagraph(llFields, "• " + it, Color.parseColor("#8D6E00")) }
+        warnings.forEach { addParagraph(llFields, "• " + it, col(R.color.warn)) }
         list.forEach { f ->
             val row = LinearLayout(this)
             row.orientation = LinearLayout.VERTICAL
@@ -134,12 +134,12 @@ class InvoiceFormActivity : BaseActivity() {
             val head = TextView(this)
             head.text = f.label + ": " + f.value
             head.textSize = 14f
-            head.setTextColor(if (f.confidence < 0.6) Color.parseColor("#B3261E") else Color.parseColor("#1C1B1F"))
+            head.setTextColor(if (f.confidence < 0.6) col(R.color.danger) else col(R.color.text_primary))
             row.addView(head)
             val meta = TextView(this)
             meta.text = "ثقة " + (f.confidence * 100).toInt() + "% — " + f.rawLine
             meta.textSize = 11f
-            meta.setTextColor(Color.parseColor("#6B6B6B"))
+            meta.setTextColor(col(R.color.text_hint))
             row.addView(meta)
             llFields.addView(row)
         }

@@ -39,6 +39,7 @@
         <activity android:name=".ui.WalletActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.AnalyticsActivity" android:exported="false" />
         <activity android:name=".ui.AssistantActivity" android:exported="false" />
+        <activity android:name=".ui.SettingsActivity" android:exported="false" />
         <activity android:name=".ui.AboutActivity" android:exported="false" />
         <activity android:name=".ui.PrivacyActivity" android:exported="false" />
         <activity android:name=".ui.ButtonsCheckActivity" android:exported="false" />

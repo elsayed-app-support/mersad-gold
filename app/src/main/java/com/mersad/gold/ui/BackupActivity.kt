@@ -1,5 +1,7 @@
 package com.mersad.gold.ui
 
+import com.mersad.gold.R
+
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
@@ -43,7 +45,7 @@ class BackupActivity : BaseActivity() {
             "النسخة الاحتياطية موجودة بس غير مشفّرة: الملف JSON مقروء لأي حد يوصله، " +
                 "فخزّنه في مكان آمن ومتشاركوش. فيه بصمة تحقق من السلامة (checksum) بتثبت إن الملف ماتغيّرش، " +
                 "لكنها مش تشفير ومش سرية.",
-            0xFFB00020.toInt()
+            col(R.color.danger)
         )
 
         val c = addCard(body, "الموجود على جهازك دلوقتي")
@@ -110,7 +112,7 @@ class BackupActivity : BaseActivity() {
     private fun doRestore(json: JSONObject) {
         val report = Backup.restore(this, db, json)
         val c = addCard(body, if (report.ok) "الاسترجاع تمام" else "الاسترجاع وقف")
-        addParagraph(c, report.message, if (report.ok) 0xFF1B5E20.toInt() else 0xFFB00020.toInt())
+        addParagraph(c, report.message, if (report.ok) col(R.color.success) else col(R.color.danger))
         addRow(c, "قبل", report.before.summary())
         addRow(c, "بعد", report.after.summary())
         addParagraph(c, "البصمة قبل: " + report.checksumBefore.take(16) + "…")

@@ -31,13 +31,13 @@ class HistoryActivity : BaseActivity() {
                     text = "${record.createdAt.take(16)} — " +
                         (if (record.mode == "SELL") "بيع للمحل" else "شراء من محل")
                     textSize = 15f
-                    setTextColor(Color.parseColor("#1C1B1F"))
+                    setTextColor(col(R.color.text_primary))
                 }
                 card.addView(title)
                 val meta = TextView(this).apply {
                     text = "الحالة: ${record.status} — الإجمالي المحفوظ: ${record.total ?: "غير متاح"} ج.م"
                     textSize = 12f
-                    setTextColor(Color.parseColor("#6B6B6B"))
+                    setTextColor(col(R.color.text_hint))
                 }
                 card.addView(meta)
                 val passport = DealPassport.deserialize(

@@ -33,9 +33,11 @@ open class BaseActivity : AppCompatActivity() {
         // من أندرويد 15 (API 35) والتطبيقات اللي بتستهدف 36: الرسم بقى إجباريًا من غير حواف،
         // فلازم التطبيق نفسه يحترم مساحة شريط الحالة وشريط التنقل وشق الكاميرا.
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        val night = isNightMode()
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = true
-            isAppearanceLightNavigationBars = true
+            // في الوضع الداكن الخلفية غامقة، فأيقونات الأشرطة لازم تبقى فاتحة والعكس.
+            isAppearanceLightStatusBars = !night
+            isAppearanceLightNavigationBars = !night
         }
     }
 
@@ -82,6 +84,13 @@ open class BaseActivity : AppCompatActivity() {
 
     protected fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
+    /** لون دلالي من الموارد — بيتغيّر مع الوضع الفاتح/الداكن. */
+    protected fun col(colorRes: Int): Int = androidx.core.content.ContextCompat.getColor(this, colorRes)
+
+    protected fun isNightMode(): Boolean =
+        (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+
     // أحجام الخط في التطبيق كله من هنا — نفس المقاسات في كل شاشة.
     protected val fsTitle = 24f
     protected val fsSection = 19f
@@ -97,7 +106,7 @@ open class BaseActivity : AppCompatActivity() {
     protected fun priceFreshness(parent: LinearLayout, fetchedAt: Long?) {
         val info = com.mersad.gold.prices.PriceFreshness.of(fetchedAt)
         val color = if (info.state == com.mersad.gold.prices.PriceFreshness.State.FRESH)
-            Color.parseColor("#4A4A4A") else Color.parseColor("#B00020")
+            col(R.color.text_secondary) else col(R.color.danger)
         addParagraph(parent, info.headline, color)
         if (info.state != com.mersad.gold.prices.PriceFreshness.State.FRESH) {
             addParagraph(parent, info.detail, color)
@@ -158,9 +167,9 @@ open class BaseActivity : AppCompatActivity() {
 
         val bar = LinearLayout(this)
         bar.orientation = LinearLayout.HORIZONTAL
-        bar.setBackgroundColor(Color.parseColor("#FFF8E7"))
+        bar.setBackgroundColor(col(R.color.surface_alt))
         val line = View(this)
-        line.setBackgroundColor(Color.parseColor("#E6D9B8"))
+        line.setBackgroundColor(col(R.color.divider))
 
         val wrapper = LinearLayout(this)
         wrapper.orientation = LinearLayout.VERTICAL
@@ -176,7 +185,7 @@ open class BaseActivity : AppCompatActivity() {
             tv.gravity = Gravity.CENTER
             tv.setPadding(0, dp(12), 0, dp(12))
             val isActive = tab.key == active
-            tv.setTextColor(if (isActive) Color.parseColor("#8B6508") else Color.parseColor("#5A5A5A"))
+            tv.setTextColor(if (isActive) col(R.color.gold_dark) else col(R.color.text_secondary))
             if (isActive) tv.setTypeface(null, Typeface.BOLD)
             tv.contentDescription = "تبويب " + tab.label
             tv.setOnClickListener {
@@ -195,7 +204,7 @@ open class BaseActivity : AppCompatActivity() {
         tv.text = text
         tv.textSize = fsTitle
         tv.setTypeface(null, Typeface.BOLD)
-        tv.setTextColor(Color.parseColor("#8B6508"))
+        tv.setTextColor(col(R.color.gold_dark))
         tv.setPadding(0, dp(10), 0, dp(10))
         parent.addView(tv)
         return tv
@@ -206,25 +215,26 @@ open class BaseActivity : AppCompatActivity() {
         tv.text = text
         tv.textSize = fsSection
         tv.setTypeface(null, Typeface.BOLD)
-        tv.setTextColor(Color.parseColor("#1C1B1F"))
+        tv.setTextColor(col(R.color.text_primary))
         tv.setPadding(0, dp(20), 0, dp(8))
         parent.addView(tv)
         return tv
     }
 
-    protected fun addRow(parent: LinearLayout, label: String, value: String, valueColor: Int = Color.parseColor("#1C1B1F")) {
+    protected fun addRow(parent: LinearLayout, label: String, value: String, valueColor: Int = 0) {
+        val vColor = if (valueColor == 0) col(R.color.text_primary) else valueColor
         val row = LinearLayout(this)
         row.orientation = LinearLayout.HORIZONTAL
         row.setPadding(0, dp(9), 0, dp(9))
         val k = TextView(this)
         k.text = label
         k.textSize = fsRowLabel
-        k.setTextColor(Color.parseColor("#4A4A4A"))
+        k.setTextColor(col(R.color.text_secondary))
         k.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         val v = TextView(this)
         v.text = value
         v.textSize = fsRowValue
-        v.setTextColor(valueColor)
+        v.setTextColor(vColor)
         v.setTypeface(null, Typeface.BOLD)
         v.gravity = Gravity.END
         row.addView(k)
@@ -232,18 +242,18 @@ open class BaseActivity : AppCompatActivity() {
         parent.addView(row)
     }
 
-    protected fun addParagraph(parent: LinearLayout, text: String, color: Int = Color.parseColor("#4A4A4A")) {
+    protected fun addParagraph(parent: LinearLayout, text: String, color: Int = 0) {
         val tv = TextView(this)
         tv.text = text
         tv.textSize = fsBody
-        tv.setTextColor(color)
+        tv.setTextColor(if (color == 0) col(R.color.text_secondary) else color)
         tv.setPadding(0, dp(8), 0, dp(8))
         parent.addView(tv)
     }
 
     protected fun addDivider(parent: LinearLayout) {
         val v = View(this)
-        v.setBackgroundColor(Color.parseColor("#E6D9B8"))
+        v.setBackgroundColor(col(R.color.divider))
         val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
         lp.topMargin = dp(10)
         lp.bottomMargin = dp(4)
@@ -279,7 +289,7 @@ open class BaseActivity : AppCompatActivity() {
             tv.text = title
             tv.textSize = fsSection
             tv.setTypeface(null, Typeface.BOLD)
-            tv.setTextColor(Color.parseColor("#8B6508"))
+            tv.setTextColor(col(R.color.gold_dark))
             c.addView(tv)
         }
         return c

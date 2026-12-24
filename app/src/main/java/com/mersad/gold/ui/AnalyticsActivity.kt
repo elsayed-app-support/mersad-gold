@@ -1,5 +1,7 @@
 package com.mersad.gold.ui
 
+import com.mersad.gold.R
+
 import android.os.Bundle
 import android.widget.LinearLayout
 import com.mersad.gold.prices.PriceStore
@@ -49,7 +51,7 @@ class AnalyticsActivity : BaseActivity() {
                 "المتوسط محسوب على أيام الرصد المسجّلة بس — مش على الشهر كله. " +
                     "لو «يوم رصد» قليل، الرقم بيعبّر عن الأيام دي مش عن الشهر. " +
                     "والتغير بين أول قراءة وآخر قراءة في الشهر، مش بين شهر وشهر.",
-                0xFF4A4A4A.toInt()
+                col(R.color.text_secondary)
             )
         }
 

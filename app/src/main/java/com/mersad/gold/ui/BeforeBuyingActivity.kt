@@ -41,7 +41,7 @@ class BeforeBuyingActivity : BaseActivity() {
         container = findViewById(R.id.llContainer)
 
         addTitle(container, getString(R.string.before_title))
-        addParagraph(container, getString(R.string.before_note), Color.parseColor("#8D6E00"))
+        addParagraph(container, getString(R.string.before_note), col(R.color.warn))
 
         addSection(container, "بيانات عرض التاجر")
         karatSpinner = Spinner(this)

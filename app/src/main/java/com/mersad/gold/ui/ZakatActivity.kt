@@ -1,5 +1,7 @@
 package com.mersad.gold.ui
 
+import com.mersad.gold.R
+
 import android.os.Bundle
 import android.text.InputType
 import android.widget.ArrayAdapter
@@ -41,7 +43,7 @@ class ZakatActivity : BaseActivity() {
             val silver = silverGrams.text.toString().toBigDecimalOrNull()
             val karat = karats[spinner.selectedItemPosition].second
             if ((goldGrams == null || goldGrams.signum() <= 0) && (silver == null || silver.signum() <= 0)) {
-                addParagraph(out, "اكتب وزن ذهب أو وزن فضة — الحاسبة بتشتغل بالفضة لوحدها كمان.", 0xFFB00020.toInt())
+                addParagraph(out, "اكتب وزن ذهب أو وزن فضة — الحاسبة بتشتغل بالفضة لوحدها كمان.", col(R.color.danger))
                 return@addButton
             }
 
@@ -63,13 +65,13 @@ class ZakatActivity : BaseActivity() {
                 addDivider(out)
                 addRow(out, "إجمالي الزكاة", money(r.total))
             }
-            r.notes.forEach { addParagraph(out, "• " + it, 0xFFB36B00.toInt()) }
+            r.notes.forEach { addParagraph(out, "• " + it, col(R.color.warn_text)) }
             addParagraph(
                 out,
                 "نصاب الذهب ٨٥ جم خالص (عيار ٢٤) — يعني حوالي ٩٧٫١٥ جم من عيار ٢١ — و٥٩٥ جم للفضة، والزكاة ٢٫٥٪. " +
                     "قيمة الذهب بتتحسب على وزنه بعياره × سعر جرام نفس العيار. " +
                     "الحاسبة بتحسب الذهب والفضة بس — مش أموال ولا عروض تجارة ولا ديون. ده تقدير حسابي مش فتوى.",
-                0xFF4A4A4A.toInt()
+                col(R.color.text_secondary)
             )
         }
     }
