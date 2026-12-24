@@ -13,6 +13,9 @@ object PrivacyText {
 
     const val LAST_UPDATED = "آخر تحديث: ٢٤ ديسمبر ٢٠٢٦ — الإصدار 3.0.0"
 
+    /** وسيلة التواصل الرسمية — البريد اللي المالك أكده بنفسه. بيظهر كنص عادي يتنسخ. */
+    const val SUPPORT_EMAIL = "elsayed.app.support@gmail.com"
+
     data class Section(val title: String, val paragraphs: List<String>)
 
     fun sections(): List<Section> = listOf(
@@ -53,9 +56,12 @@ object PrivacyText {
         Section(
             "المطوّر ووسيلة التواصل",
             listOf(
-                "التطبيق ده بيصدره «مرصد». صفحة التطبيق على GitHub هي وسيلة التواصل الوحيدة: " +
-                    "github.com/elsayedabosama1-cmyk/mersad-gold — منها بتبلّغ عن مشكلة أو خطأ في رقم.",
-                "مفيش بريد دعم ولا رقم خدمة عملاء، فمفيش وسيلة تواصل تانية بتجمع بيانات عنك."
+                "التطبيق ده بيصدره «مرصد». للتواصل — مشكلة، خطأ في رقم، أو سؤال عن التطبيق — " +
+                    "اكتب على البريد ده: " + SUPPORT_EMAIL,
+                "البريد هو وسيلة التواصل الرسمية، ومابيجمعش بيانات عنك تلقائيًا: مفيش تتبّع ولا تحليل " +
+                    "للرسايل اللي بتوصلنا. اللي بتكتبه في رسالتك هو اللي بيوصلنا، وبس.",
+                "صفحة التطبيق على GitHub موجودة كمان للمراجعة: " +
+                    "github.com/elsayedabosama1-cmyk/mersad-gold"
             )
         ),
         Section(

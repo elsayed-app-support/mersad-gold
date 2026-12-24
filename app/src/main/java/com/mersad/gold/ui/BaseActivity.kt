@@ -242,13 +242,14 @@ open class BaseActivity : AppCompatActivity() {
         parent.addView(row)
     }
 
-    protected fun addParagraph(parent: LinearLayout, text: String, color: Int = 0) {
+    protected fun addParagraph(parent: LinearLayout, text: String, color: Int = 0): TextView {
         val tv = TextView(this)
         tv.text = text
         tv.textSize = fsBody
         tv.setTextColor(if (color == 0) col(R.color.text_secondary) else color)
         tv.setPadding(0, dp(8), 0, dp(8))
         parent.addView(tv)
+        return tv
     }
 
     protected fun addDivider(parent: LinearLayout) {

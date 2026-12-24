@@ -19,7 +19,11 @@ class PrivacyActivity : BaseActivity() {
 
         PrivacyText.sections().forEach { section ->
             val card = addCard(body, section.title)
-            section.paragraphs.forEach { addParagraph(card, it) }
+            section.paragraphs.forEach { text ->
+                val tv = addParagraph(card, text)
+                // البريد لازم يتنسخ بالضغط الطويل — نص عادي قابل للتحديد، مش لينك مخفي.
+                tv.setTextIsSelectable(true)
+            }
         }
 
         addButton(body, "افتح النسخة المنشورة من السياسة") { openUrl(PUBLIC_URL) }
