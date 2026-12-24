@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:name=".MersadApp"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MersadGold">
+
+        <activity
+            android:name=".CrashActivity"
+            android:exported="false"
+            android:process=":crash" />
+
+        <activity
+            android:name=".ui.HomeActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".ui.PricesActivity" android:exported="false" />
+        <activity android:name=".ui.SilverActivity" android:exported="false" />
+        <activity android:name=".ui.BarsActivity" android:exported="false" />
+        <activity android:name=".ui.CoinsActivity" android:exported="false" />
+        <activity android:name=".ui.MoreActivity" android:exported="false" />
+        <activity android:name=".ui.InvoiceAnalyzerActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.InvoiceEntryActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.CalculatorActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.ZakatActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.WalletActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.AnalyticsActivity" android:exported="false" />
+        <activity android:name=".ui.AssistantActivity" android:exported="false" />
+        <activity android:name=".ui.AboutActivity" android:exported="false" />
+        <activity android:name=".ui.PrivacyActivity" android:exported="false" />
+        <activity android:name=".ui.ButtonsCheckActivity" android:exported="false" />
+        <activity android:name=".ui.BackupActivity" android:exported="false" />
+
+        <activity android:name=".ui.InvoiceFormActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.ResultsActivity" android:exported="false" />
+        <activity android:name=".ui.ReferencePricesActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.BeforeBuyingActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.HistoryActivity" android:exported="false" />
+        <activity android:name=".ui.DealPassportActivity" android:exported="false" />
+        <activity android:name=".ui.PassportDetailActivity" android:exported="false" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+</manifest>

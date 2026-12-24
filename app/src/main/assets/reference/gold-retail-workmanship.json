@@ -1,0 +1,93 @@
+{
+  "schema": "mersad-gold-retail-workmanship/v1",
+  "currency": "EGP",
+  "unit": "per_gram",
+  "captured": "2026-12-24",
+  "important": "أرقام جولدن سيركل وجولد إيرا أسعار بائع تجزئة معلنة وشاملة الدمغة، مش مصنعية مصنع. الفرق بينها وبين مصنعية التاجر مش كله مكسب للتاجر — لازم يتقال في الواجهة.",
+  "karats_in_scope": [
+    24,
+    21,
+    18
+  ],
+  "sellers": {
+    "golden_circle": {
+      "name": "جولدن سيركل (GCT)",
+      "source": "https://golden-circle.net/ar/pricing-methodology",
+      "includes_hallmark": true,
+      "cashback": {
+        "kind": "percent_of_workmanship",
+        "value": 50,
+        "conditions": "الغلاف والفاتورة"
+      },
+      "table": {
+        "1g": 170,
+        "quarter_pound": 65,
+        "2.5g": 110,
+        "half_pound": 65,
+        "5g": 65,
+        "5.35g": 100,
+        "pound": 65,
+        "10g": 65,
+        "20g": 65,
+        "31.1g": 65,
+        "50g": 65,
+        "100g": 65,
+        "250g": 35,
+        "500g": 32.5,
+        "1kg": 31.5
+      }
+    },
+    "gold_era": {
+      "name": "جولد إيرا",
+      "source": "https://gold-era.eg/ar/مصنعية-الذهب/",
+      "includes_hallmark": true,
+      "cashback": [
+        {
+          "max_grams": 100,
+          "per_gram": 28
+        },
+        {
+          "min_grams": 250,
+          "per_gram": 12
+        },
+        {
+          "kind": "coins",
+          "per_gram": 24
+        },
+        {
+          "kind": "no_packaging",
+          "per_gram": 11
+        }
+      ],
+      "table": {
+        "2.5g": 105,
+        "5g": 77,
+        "10g": 75,
+        "15.55g": 72,
+        "20g": 70,
+        "25g": 70,
+        "31.1g": 70,
+        "50g": 66,
+        "100g": 64,
+        "250g": 30.5,
+        "500g": 28.5,
+        "1kg": 26.5,
+        "quarter_pound": 80,
+        "half_pound": 75,
+        "pound": 72,
+        "eighth_pound": 163
+      }
+    },
+    "btc": {
+      "name": "BTC",
+      "source": "مصدر رسمي للكاش باك فقط",
+      "table": null,
+      "note": "مفيش جدول مصنعية منشور — بيتبعت للتجار بس. أرقام الصحافة متعارضة، فمش مرجع.",
+      "cashback": {
+        "per_gram_from_workmanship": 12,
+        "hallmark": "كامل",
+        "conditions": "الغلاف الأصلي"
+      }
+    }
+  }
+}

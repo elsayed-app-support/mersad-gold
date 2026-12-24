@@ -1,0 +1,187 @@
+package com.mersad.gold.ui
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.Gravity
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.mersad.gold.R
+import com.mersad.gold.data.AppDatabase
+import com.mersad.gold.data.AuditLogRepository
+import com.mersad.gold.data.PassportRepository
+import com.mersad.gold.data.UserDataWipe
+import com.mersad.gold.prices.PriceStore
+import com.mersad.gold.prices.PricesRepository
+import com.mersad.gold.prices.Snapshot
+import com.mersad.gold.util.ImageStore
+import java.io.File
+
+/** الرئيسية: شبكة مربعات لكل الأقسام. */
+class HomeActivity : BaseActivity() {
+
+    private var bodyRef: LinearLayout? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Session.reset()
+        val body = scrollRoot()
+        bodyRef = body
+        render(PriceStore(this).load())
+        refreshPrices()
+    }
+
+    /** الرئيسية بتجيب الأسعار بنفسها أول ما التطبيق يفتح — من نفس مصدر شاشة الأسعار. */
+    private fun refreshPrices() {
+        Thread {
+            val result = runCatching { PricesRepository(this).load() }.getOrNull()
+            val snap = result?.snapshot ?: return@Thread
+            runOnUiThread { bodyRef?.let { render(snap) } }
+        }.start()
+    }
+
+    private fun render(snap: Snapshot?) {
+        val body = bodyRef ?: return
+        body.removeAllViews()
+        // هوية التطبيق أول حاجة: اللوجو واسم التطبيق قبل أي كلام عن المصدر.
+        val header = LinearLayout(this)
+        header.orientation = LinearLayout.HORIZONTAL
+        header.gravity = Gravity.CENTER_VERTICAL
+        val logo = android.widget.ImageView(this)
+        logo.setImageResource(R.mipmap.ic_launcher_round)
+        logo.contentDescription = "لوجو مرصد الذهب"
+        val lp = LinearLayout.LayoutParams(dp(64), dp(64))
+        lp.marginEnd = dp(12)
+        header.addView(logo, lp)
+        val titles = LinearLayout(this)
+        titles.orientation = LinearLayout.VERTICAL
+        val appName = TextView(this)
+        appName.text = "مرصد الذهب"
+        appName.textSize = 24f
+        appName.setTypeface(null, android.graphics.Typeface.BOLD)
+        appName.setTextColor(0xFF8B6508.toInt())
+        titles.addView(appName)
+        val tag = TextView(this)
+        tag.text = "السعر واضح، والصفقة مكشوفة"
+        tag.textSize = 13f
+        tag.setTextColor(0xFF4A4A4A.toInt())
+        titles.addView(tag)
+        header.addView(titles)
+        body.addView(header)
+        addParagraph(body, "تطبيق مرصد الذهب — الأسعار من ملف الأسعار الموحّد بتاع مرصد.", 0xFF4A4A4A.toInt())
+
+        val quick = addCard(body)
+        if (snap != null) {
+            // ملخص بس: أهم رقم كبير، وبعده الفضة والجنيه. مفيش جداول هنا.
+            val big = TextView(this)
+            big.text = "عيار ٢١"
+            big.textSize = 14f
+            big.setTextColor(0xFF4A4A4A.toInt())
+            quick.addView(big)
+            val bigValue = TextView(this)
+            bigValue.text = (snap.gold("21")?.let { show(it) } ?: "—") + " ج.م / جم"
+            bigValue.textSize = 30f
+            bigValue.setTypeface(null, android.graphics.Typeface.BOLD)
+            bigValue.setTextColor(0xFF1C1B1F.toInt())
+            quick.addView(bigValue)
+
+            addDivider(quick)
+            addRow(quick, "عيار ٢٤", (snap.gold("24")?.let { show(it) } ?: "—") + " ج.م/جم")
+            addRow(quick, "فضة ٩٩٩",
+                (snap.silver("999")?.let { show(it) + " ج.م/جم" } ?: "غير متاح"))
+            addRow(quick, "جنيه ذهب", (snap.gold("pound")?.let { show(it) } ?: "—") + " ج.م")
+
+            val upd = TextView(this)
+            upd.text = "آخر تحديث " + com.mersad.gold.util.DateText.any(snap.updatedAt)
+            upd.textSize = 12f
+            upd.setTextColor(0xFF4A4A4A.toInt())
+            upd.setPadding(0, dp(8), 0, 0)
+            quick.addView(upd)
+
+            if (snap.isStale) {
+                val st = TextView(this)
+                st.text = "الأرقام مش سعر اللحظة — آخر تحديث أقدم من ١٢ ساعة."
+                st.textSize = 12f
+                st.setTextColor(0xFFB00020.toInt())
+                quick.addView(st)
+            }
+            // الإسناد: اسم الجهة اللي أكّدت الأرقام — بيظهر مع الأرقام نفسها مش مدفون.
+            val attr = TextView(this)
+            attr.text = snap.attributionLine
+            attr.textSize = 12f
+            attr.setTextColor(if (snap.confirmed) 0xFF2E7D32.toInt() else 0xFFB36B00.toInt())
+            attr.setPadding(0, dp(6), 0, 0)
+            quick.addView(attr)
+            if (!snap.confirmed) {
+                val fb = TextView(this)
+                fb.text = "غير مؤكد من مصدرين — التفاصيل في تبويب الذهب."
+                fb.textSize = 12f
+                fb.setTextColor(0xFFB36B00.toInt())
+                quick.addView(fb)
+            }
+        } else {
+            addParagraph(quick, "بنحمّل الأسعار… لو الملف مش رادّ هنقول إنها مش متاحة، ومش هنعرض رقم بديل.")
+        }
+
+        // اختصارات: كل واحد بيفتح شاشته هو، ومفيش زرار بيرجّع للرئيسية.
+        addSection(body, "الأقسام")
+        val shortcuts = listOf(
+            "الذهب" to PricesActivity::class.java,
+            "الفضة" to SilverActivity::class.java,
+            "السبائك" to BarsActivity::class.java,
+            "العملات" to CoinsActivity::class.java,
+            "محلل الفواتير" to InvoiceEntryActivity::class.java,
+            "المزيد" to MoreActivity::class.java
+        )
+        var row: LinearLayout? = null
+        shortcuts.forEachIndexed { i, (label, target) ->
+            if (i % 2 == 0) {
+                row = LinearLayout(this)
+                row!!.orientation = LinearLayout.HORIZONTAL
+                body.addView(row)
+            }
+            val b = Button(this)
+            b.text = label
+            b.textSize = 14f
+            b.isAllCaps = false
+            b.gravity = Gravity.CENTER
+            b.setOnClickListener { startActivity(Intent(this, target)) }
+            val lp = LinearLayout.LayoutParams(0, dp(52), 1f)
+            lp.marginEnd = dp(6)
+            lp.topMargin = dp(6)
+            row!!.addView(b, lp)
+        }
+
+        addSection(body, "أدوات تانية")
+        addButton(body, "حذف كل بياناتي") { confirmDeleteAll() }
+        addParagraph(body, "مابيتبعتش أي بيانات شخصية. صور الفواتير وبياناتك بتفضل على جهازك.")
+        val src = TextView(this)
+        val cached = PriceStore(this).load()
+        src.text = "المصدر: " + (cached?.sourceLabel ?: "ملف الأسعار الموحّد")
+        src.textSize = 11f
+        src.setTextColor(0xFF8A8A8A.toInt())
+        src.setPadding(0, dp(12), 0, 0)
+        body.addView(src)
+    }
+
+    private fun confirmDeleteAll() {
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setMessage(R.string.msg_confirm_delete)
+            .setNegativeButton("إلغاء", null)
+            .setPositiveButton("حذف") { _, _ ->
+                val db = AppDatabase.get(this)
+                // كل حاجة على الجهاز: الجداول + سجل التحليلات + إعدادات الأسعار والمحفظة والمسودة + صور الفواتير والكاميرا.
+                UserDataWipe.wipe(
+                    db,
+                    getSharedPreferences(UserDataWipe.PREFS_NAME, MODE_PRIVATE),
+                    filesDir,
+                    cacheDir
+                )
+                AuditLogRepository(db).log("user", null, "DELETE_ALL", "حذف المستخدم لكل بياناته من الجهاز")
+                Session.reset()
+                toastMsg(getString(R.string.msg_deleted))
+                recreate()
+            }
+            .show()
+    }
+}

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مرصد الذهب</string>
+    <string name="app_tagline">السعر واضح، والصفقة مكشوفة</string>
+
+    <string name="home_title">مرصد الذهب</string>
+    <string name="home_subtitle">تحليل فواتير الذهب وكشف المصنعية — يعمل بالكامل على جهازك بدون إنترنت.</string>
+    <string name="home_new_invoice">تحليل فاتورة ذهب</string>
+    <string name="home_before_buying">قبل الشراء: تقييم عرض التاجر</string>
+    <string name="home_reference_prices">أسعار مرجعية تاريخية</string>
+    <string name="home_history">سجل الصفقات وجوازات الصفقة</string>
+    <string name="home_privacy">لا يُرسل أي صورة أو بيانات لأي سيرفر. التطبيق لا يطلب صلاحية الإنترنت أصلًا.</string>
+    <string name="home_delete_all">حذف كل بياناتي</string>
+
+    <string name="capture_title">فاتورة جديدة</string>
+    <string name="capture_camera">تصوير الفاتورة</string>
+    <string name="capture_gallery">اختيار صورة من الجهاز</string>
+    <string name="capture_reading">جارٍ قراءة الصورة على الجهاز…</string>
+    <string name="review_fields_title">حقول مستخرجة — راجعها وعدّل قبل الحساب</string>
+    <string name="review_fields_hint">لا يُعتمد أي رقم مستخرج من الصورة تلقائيًا. صحّح ما يلزم، ثم أكمل بقية البيانات.</string>
+    <string name="section_invoice_data">بيانات الفاتورة</string>
+    <string name="section_items">القطع والأوزان</string>
+    <string name="section_adjustments">الدمغة والضرائب والرسوم والخصومات</string>
+    <string name="section_reference">السعر المرجعي التاريخي</string>
+    <string name="section_totals">الإجمالي</string>
+
+    <string name="hint_merchant">اسم المحل/التاجر</string>
+    <string name="hint_invoice_number">رقم الفاتورة</string>
+    <string name="hint_datetime">تاريخ ووقت الفاتورة (yyyy-MM-dd HH:mm)</string>
+    <string name="hint_work_type">نوع المشغولات (خاتم، سلسلة…)</string>
+    <string name="hint_region">المنطقة</string>
+    <string name="hint_complexity">مستوى التصميم (بسيط/متوسط/معقد)</string>
+    <string name="hint_description">وصف القطعة</string>
+    <string name="hint_karat">العيار (18/21/22/24)</string>
+    <string name="hint_gross">الوزن الإجمالي (جم)</string>
+    <string name="hint_stones">وزن الأحجار (جم)</string>
+    <string name="hint_net">الوزن الصافي إن ذُكر</string>
+    <string name="hint_declared_wm_item">مصنعية القطعة (اختياري)</string>
+    <string name="hint_stamp">الدمغة</string>
+    <string name="hint_tax">الضرائب</string>
+    <string name="hint_fees">رسوم إضافية</string>
+    <string name="hint_other">بنود أخرى</string>
+    <string name="hint_discount">خصم</string>
+    <string name="hint_declared_wm">المصنعية المعلنة إجمالًا (اختياري)</string>
+    <string name="hint_declared_wm_g">المصنعية المعلنة لكل جرام (اختياري)</string>
+    <string name="hint_total_before_discount">الإجمالي قبل الخصم</string>
+    <string name="hint_total_due">إجمالي المبلغ المستحق</string>
+    <string name="hint_unknown_adjustment">بند غير مفصل بمبلغ غير معروف</string>
+
+    <string name="btn_add_item">إضافة قطعة</string>
+    <string name="btn_remove">حذف</string>
+    <string name="btn_calculate">احسب وحلّل</string>
+    <string name="btn_save_passport">اعتماد وحفظ جواز الصفقة</string>
+    <string name="btn_share">مشاركة الملخص</string>
+    <string name="btn_choose_reference">اختيار لقطة سعر</string>
+    <string name="btn_save">حفظ</string>
+    <string name="btn_export_csv">تصدير CSV</string>
+    <string name="btn_import_csv">استيراد CSV</string>
+    <string name="btn_delete">حذف</string>
+    <string name="btn_back">رجوع</string>
+
+    <string name="results_title">نتائج التحليل</string>
+    <string name="sec_summary">أولًا: ملخص الفاتورة</string>
+    <string name="sec_cost">ثانيًا: تفصيل التكلفة</string>
+    <string name="sec_workmanship">ثالثًا: تحليل المصنعية</string>
+    <string name="sec_market">رابعًا: مقارنة السوق</string>
+    <string name="sec_verdict">خامسًا: التقييم النهائي</string>
+
+    <string name="ref_title">الأسعار المرجعية التاريخية</string>
+    <string name="ref_note">لقطة يدوية تحفظها أنت: العيار، سعر الجرام، الوقت، المصدر، درجة الموثوقية. السعر المرجعي يستخدم للمقارنة والتحليل فقط، ولا يثبت وحده السعر الذي نفّذ به التاجر.</string>
+    <string name="ref_hint_price">سعر الجرام</string>
+    <string name="ref_hint_source">المصدر</string>
+    <string name="ref_hint_source_updated">آخر تحديث للمصدر (yyyy-MM-dd HH:mm)</string>
+    <string name="ref_hint_notes">ملاحظات عن نقص البيانات</string>
+    <string name="ref_hint_datetime">التاريخ والوقت (yyyy-MM-dd HH:mm)</string>
+    <string name="ref_reliability">درجة الموثوقية</string>
+
+    <string name="before_title">قبل الشراء</string>
+    <string name="before_hint_gram_price">سعر الجرام المعروض</string>
+    <string name="before_hint_total">إجمالي المبلغ المطلوب</string>
+    <string name="before_evaluate">تقييم العرض</string>
+    <string name="before_note">التطبيق لا يصدر توصية قطعية بالشراء أو عدم الشراء بناءً على المصنعية وحدها.</string>
+
+    <string name="history_title">سجل الصفقات</string>
+    <string name="history_empty">لا توجد صفقات محفوظة بعد.</string>
+    <string name="passport_title">جواز الصفقة</string>
+
+    <string name="msg_saved">تم الحفظ على الجهاز</string>
+    <string name="msg_error_number">رقم غير صالح في حقل: %1$s</string>
+    <string name="msg_need_total">أدخل إجمالي المبلغ المستحق.</string>
+    <string name="msg_need_reference">لا يوجد سعر مرجعي تاريخي مطابق. أضف لقطة سعر للتاريخ المطلوب من شاشة الأسعار المرجعية.</string>
+    <string name="msg_confirm_delete">سيتم حذف كل بياناتك على الجهاز نهائيًا. متابعة؟</string>
+    <string name="msg_deleted">تم حذف البيانات</string>
+</resources>

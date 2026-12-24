@@ -1,0 +1,287 @@
+package com.mersad.gold.ui
+
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.net.Uri
+import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import com.mersad.gold.R
+import java.math.BigDecimal
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+open class BaseActivity : AppCompatActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        // من أندرويد 15 (API 35) والتطبيقات اللي بتستهدف 36: الرسم بقى إجباريًا من غير حواف،
+        // فلازم التطبيق نفسه يحترم مساحة شريط الحالة وشريط التنقل وشق الكاميرا.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
+    }
+
+    override fun setContentView(view: View?) {
+        super.setContentView(view)
+        applyWindowInsets(view)
+    }
+
+    override fun setContentView(layoutResID: Int) {
+        super.setContentView(layoutResID)
+        applyWindowInsets(findViewById(android.R.id.content))
+    }
+
+    override fun setContentView(view: View?, params: ViewGroup.LayoutParams?) {
+        super.setContentView(view, params)
+        applyWindowInsets(view)
+    }
+
+    /**
+     * بيدّي المحتوى مساحة أشرطة النظام. من غير ده المحتوى بيدخل تحت شريط الحالة
+     * والأزرار اللي تحت ممكن تبقى مش قابلة للضغط على أندرويد 15+.
+     */
+    private fun applyWindowInsets(root: View?) {
+        val target = root ?: return
+        ViewCompat.setOnApplyWindowInsetsListener(target) { v, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+            insets
+        }
+        ViewCompat.requestApplyInsets(target)
+    }
+
+    private val num: DecimalFormat by lazy { DecimalFormat("#,##0.00", DecimalFormatSymbols(Locale.US)) }
+
+    protected fun money(v: BigDecimal?): String = if (v == null) "غير متاح" else num.format(v) + " ج.م"
+    protected fun grams(v: BigDecimal?): String =
+        if (v == null) "غير محدد" else v.stripTrailingZeros().toPlainString() + " جم"
+    protected fun pctText(v: BigDecimal?): String = if (v == null) "غير متاح" else num.format(v) + "%"
+    protected fun dt(v: LocalDateTime?): String =
+        v?.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")) ?: "غير محدد"
+
+    protected fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    // أحجام الخط في التطبيق كله من هنا — نفس المقاسات في كل شاشة.
+    protected val fsTitle = 24f
+    protected val fsSection = 19f
+    protected val fsRowLabel = 17f
+    protected val fsRowValue = 18f
+    protected val fsBody = 16f
+    protected val fsSmall = 13f
+
+    /** رقم منشور من المصدر: اللي المصدر مش بينشره يظهر «—» من غير أي حساب. */
+    protected fun show(v: BigDecimal?): String = if (v == null) "—" else num.format(v)
+
+    /** E1: عمر السعر المحفوظ بيتعرض جنب أي رقم محسوب من سعر قديم — القديم بيتوسم أحمر. */
+    protected fun priceFreshness(parent: LinearLayout, fetchedAt: Long?) {
+        val info = com.mersad.gold.prices.PriceFreshness.of(fetchedAt)
+        val color = if (info.state == com.mersad.gold.prices.PriceFreshness.State.FRESH)
+            Color.parseColor("#4A4A4A") else Color.parseColor("#B00020")
+        addParagraph(parent, info.headline, color)
+        if (info.state != com.mersad.gold.prices.PriceFreshness.State.FRESH) {
+            addParagraph(parent, info.detail, color)
+        }
+    }
+
+    protected fun toastMsg(msg: String) {
+        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+    }
+
+    protected fun openUrl(url: String) {
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+            .onFailure { toastMsg("مفيش متصفح على الجهاز.") }
+    }
+
+    /** شاشة كاملة قابلة للتمرير بمحتوى رأسي، وتحتها الشريط السفلي. */
+    protected fun scrollRoot(): LinearLayout {
+        val scroll = ScrollView(this)
+        val root = LinearLayout(this)
+        root.orientation = LinearLayout.VERTICAL
+        root.setPadding(dp(16), dp(16), dp(16), dp(24))
+        scroll.addView(root)
+        setContentView(withBottomNav(scroll))
+        return root
+    }
+
+    /** تبويب الشريط السفلي: شاشة + عنوان. */
+    private data class Tab(val key: String, val label: String, val target: Class<*>)
+
+    private fun tabs(): List<Tab> = listOf(
+        Tab("home", "الرئيسية", HomeActivity::class.java),
+        Tab("prices", "الذهب", PricesActivity::class.java),
+        Tab("silver", "الفضة", SilverActivity::class.java),
+        Tab("wallet", "محفظتي", WalletActivity::class.java),
+        Tab("more", "المزيد", MoreActivity::class.java)
+    )
+
+    /** التبويب الحالي بيتحدد من الشاشة نفسها، مش من رقم ثابت. */
+    protected open fun activeTab(): String = when (this) {
+        is HomeActivity -> "home"
+        is PricesActivity -> "prices"
+        is SilverActivity -> "silver"
+        is WalletActivity -> "wallet"
+        is MoreActivity -> "more"
+        else -> ""
+    }
+
+    /**
+     * الشريط السفلي: ٥ تبويبات بس، وكل شاشة تانية بتوصل من «المزيد».
+     * الرئيسية بتفضل فاضية من الزحمة، والتنقل كله في مكان واحد.
+     */
+    protected fun withBottomNav(content: View): View {
+        val outer = LinearLayout(this)
+        outer.orientation = LinearLayout.VERTICAL
+        outer.addView(content, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+        ))
+
+        val bar = LinearLayout(this)
+        bar.orientation = LinearLayout.HORIZONTAL
+        bar.setBackgroundColor(Color.parseColor("#FFF8E7"))
+        val line = View(this)
+        line.setBackgroundColor(Color.parseColor("#E6D9B8"))
+
+        val wrapper = LinearLayout(this)
+        wrapper.orientation = LinearLayout.VERTICAL
+        wrapper.addView(line, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)))
+        wrapper.addView(bar)
+        outer.addView(wrapper)
+
+        val active = activeTab()
+        tabs().forEach { tab ->
+            val tv = TextView(this)
+            tv.text = tab.label
+            tv.textSize = 13f
+            tv.gravity = Gravity.CENTER
+            tv.setPadding(0, dp(12), 0, dp(12))
+            val isActive = tab.key == active
+            tv.setTextColor(if (isActive) Color.parseColor("#8B6508") else Color.parseColor("#5A5A5A"))
+            if (isActive) tv.setTypeface(null, Typeface.BOLD)
+            tv.contentDescription = "تبويب " + tab.label
+            tv.setOnClickListener {
+                if (tab.key == active) return@setOnClickListener
+                val i = Intent(this, tab.target)
+                i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                startActivity(i)
+            }
+            bar.addView(tv, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        return outer
+    }
+
+    protected fun addTitle(parent: LinearLayout, text: String): TextView {
+        val tv = TextView(this)
+        tv.text = text
+        tv.textSize = fsTitle
+        tv.setTypeface(null, Typeface.BOLD)
+        tv.setTextColor(Color.parseColor("#8B6508"))
+        tv.setPadding(0, dp(10), 0, dp(10))
+        parent.addView(tv)
+        return tv
+    }
+
+    protected fun addSection(parent: LinearLayout, text: String): TextView {
+        val tv = TextView(this)
+        tv.text = text
+        tv.textSize = fsSection
+        tv.setTypeface(null, Typeface.BOLD)
+        tv.setTextColor(Color.parseColor("#1C1B1F"))
+        tv.setPadding(0, dp(20), 0, dp(8))
+        parent.addView(tv)
+        return tv
+    }
+
+    protected fun addRow(parent: LinearLayout, label: String, value: String, valueColor: Int = Color.parseColor("#1C1B1F")) {
+        val row = LinearLayout(this)
+        row.orientation = LinearLayout.HORIZONTAL
+        row.setPadding(0, dp(9), 0, dp(9))
+        val k = TextView(this)
+        k.text = label
+        k.textSize = fsRowLabel
+        k.setTextColor(Color.parseColor("#4A4A4A"))
+        k.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        val v = TextView(this)
+        v.text = value
+        v.textSize = fsRowValue
+        v.setTextColor(valueColor)
+        v.setTypeface(null, Typeface.BOLD)
+        v.gravity = Gravity.END
+        row.addView(k)
+        row.addView(v)
+        parent.addView(row)
+    }
+
+    protected fun addParagraph(parent: LinearLayout, text: String, color: Int = Color.parseColor("#4A4A4A")) {
+        val tv = TextView(this)
+        tv.text = text
+        tv.textSize = fsBody
+        tv.setTextColor(color)
+        tv.setPadding(0, dp(8), 0, dp(8))
+        parent.addView(tv)
+    }
+
+    protected fun addDivider(parent: LinearLayout) {
+        val v = View(this)
+        v.setBackgroundColor(Color.parseColor("#E6D9B8"))
+        val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
+        lp.topMargin = dp(10)
+        lp.bottomMargin = dp(4)
+        parent.addView(v, lp)
+    }
+
+    protected fun addButton(parent: LinearLayout, text: String, onClick: () -> Unit): Button {
+        val b = Button(this)
+        b.text = text
+        b.setOnClickListener { onClick() }
+        val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        lp.topMargin = dp(10)
+        parent.addView(b, lp)
+        return b
+    }
+
+    protected fun card(): LinearLayout {
+        val c = LinearLayout(this)
+        c.orientation = LinearLayout.VERTICAL
+        c.setBackgroundResource(R.drawable.card_bg)
+        c.setPadding(dp(12), dp(12), dp(12), dp(12))
+        return c
+    }
+
+    /** بطاقة كاملة العرض جوه شاشة. */
+    protected fun addCard(parent: LinearLayout, title: String? = null): LinearLayout {
+        val c = card()
+        val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        lp.topMargin = dp(8)
+        parent.addView(c, lp)
+        if (title != null) {
+            val tv = TextView(this)
+            tv.text = title
+            tv.textSize = fsSection
+            tv.setTypeface(null, Typeface.BOLD)
+            tv.setTextColor(Color.parseColor("#8B6508"))
+            c.addView(tv)
+        }
+        return c
+    }
+}

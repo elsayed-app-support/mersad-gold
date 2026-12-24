@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:background="@drawable/card_bg"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <EditText
+        android:id="@+id/etDescription"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/hint_description"
+        android:inputType="text" />
+
+    <EditText
+        android:id="@+id/etKarat"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/hint_karat"
+        android:inputType="number" />
+
+    <EditText
+        android:id="@+id/etGross"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/hint_gross"
+        android:inputType="numberDecimal" />
+
+    <EditText
+        android:id="@+id/etStones"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/hint_stones"
+        android:inputType="numberDecimal" />
+
+    <EditText
+        android:id="@+id/etNet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/hint_net"
+        android:inputType="numberDecimal" />
+
+    <EditText
+        android:id="@+id/etItemWm"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/hint_declared_wm_item"
+        android:inputType="numberDecimal" />
+
+    <Button
+        android:id="@+id/btnRemoveItem"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/btn_remove"
+        android:textColor="@color/bad" />
+</LinearLayout>
