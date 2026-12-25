@@ -28,6 +28,7 @@ class HomeActivity : BaseActivity() {
         bodyRef = body
         render(PriceStore(this).load())
         refreshPrices()
+        refreshUpdate()
     }
 
     /** الرئيسية بتجيب الأسعار بنفسها أول ما التطبيق يفتح — من نفس مصدر شاشة الأسعار. */
@@ -37,6 +38,57 @@ class HomeActivity : BaseActivity() {
             val snap = result?.snapshot ?: return@Thread
             runOnUiThread { bodyRef?.let { render(snap) } }
         }.start()
+    }
+
+    /** فحص التحديث: مرة كل ١٢ ساعة، في الخلفية، ومش بيعطّل الشاشة. */
+    private fun refreshUpdate() {
+        val checker = com.mersad.gold.update.UpdateChecker(this)
+        if (!checker.shouldCheck()) {
+            checker.newerThanInstalled()?.let { if (checker.canNotify()) checker.postBadge(it) }
+            return
+        }
+        Thread {
+            val info = checker.checkAndStore() ?: return@Thread
+            if (com.mersad.gold.update.UpdateChecker.compare(com.mersad.gold.BuildConfig.VERSION_NAME, info.tag) > 0) {
+                checker.postBadge(info)
+                runOnUiThread { bodyRef?.let { render(PriceStore(this).load()) } }
+            }
+        }.start()
+    }
+
+    /**
+     * كارت «تحديث متاح» فوق كارت الأسعار.
+     * «لاحقًا» بيقفل الكارت للنسخة دي بس — الإشعار (النقطة) بيفضل لحد ما يحدّث فعلاً.
+     */
+    private fun updateCard(body: LinearLayout) {
+        val checker = com.mersad.gold.update.UpdateChecker(this)
+        val info = checker.newerThanInstalled() ?: return
+        if (checker.isDismissed(info.tag)) return
+        val c = addCard(body, "تحديث متاح")
+        addParagraph(
+            c,
+            "برجاء تحديث البرنامج — نسخة " + info.tag.removePrefix("v") + " متاحة.",
+            col(R.color.gold_dark)
+        )
+        addButton(c, "تحديث", primary = true) { openUrl(info.url) }
+        addButton(c, "لاحقًا") {
+            checker.dismiss(info.tag)
+            (c.parent as? android.view.ViewGroup)?.removeView(c)
+        }
+        // النقطة على الأيقونة بتيجي من إشعار. لو مش مسموح على أندرويد ١٣+،
+        // بنشرح ونطلب الإذن هنا — وقت الحاجة بس، مش أول ما التطبيق يفتح.
+        if (checker.canNotify()) {
+            checker.postBadge(info)
+        } else if (android.os.Build.VERSION.SDK_INT >= 33) {
+            addParagraph(c, "فعّل التنبيه عشان تعرف أول ما ينزل تحديث — من غير إذن الإشعارات مفيش نقطة على الأيقونة.", col(R.color.text_secondary))
+            addButton(c, "فعّل التنبيه") {
+                androidx.core.app.ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                    2001
+                )
+            }
+        }
     }
 
     private fun render(snap: Snapshot?) {
@@ -68,6 +120,8 @@ class HomeActivity : BaseActivity() {
         header.addView(titles)
         body.addView(header)
         addParagraph(body, "تطبيق مرصد الذهب — الأسعار من ملف الأسعار الموحّد بتاع مرصد.", col(R.color.text_secondary))
+
+        updateCard(body)
 
         val quick = addCard(body)
         if (snap != null) {
