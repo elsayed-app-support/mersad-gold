@@ -85,8 +85,25 @@ class NavigationTest {
         val tabs = collect(a.window.decorView, android.widget.TextView::class.java)
             .filter { (it.contentDescription?.toString() ?: "").startsWith("تبويب ") }
         val names = tabs.map { it.contentDescription.toString().removePrefix("تبويب ") }
-        assertTrue("الشريط السفلي لازم يبقى فيه ٥ تبويبات، لقيت $names", tabs.size == 5)
-        assertTrue("التبويبات: $names", names.containsAll(listOf("الرئيسية", "الذهب", "الفضة", "محفظتي", "المزيد")))
+        assertTrue("الدوك لازم يبقى فيه ٤ تابات (الرئيسية مش تاب)، لقيت $names", tabs.size == 4)
+        assertTrue("التابات: $names", names.containsAll(listOf("الأسعار", "السجل", "محفظتي", "المزيد")))
+        val fab = collect(a.window.decorView, android.view.View::class.java)
+            .firstOrNull { (it.contentDescription?.toString() ?: "").startsWith("امسح فاتورة") }
+        assertNotNull("زر المسح الناتئ مش موجود في الدوك", fab)
+    }
+
+    @Test
+    fun scan_fab_opens_the_analyzer() {
+        val a = Robolectric.buildActivity(com.mersad.gold.ui.PricesActivity::class.java).setup().get()
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        val fab = collect(a.window.decorView, android.view.View::class.java)
+            .firstOrNull { (it.contentDescription?.toString() ?: "").startsWith("امسح فاتورة") }
+        assertNotNull("زر المسح مش موجود على شاشة الأسعار", fab)
+        fab!!.performClick()
+        val next = org.robolectric.Shadows.shadowOf(a).nextStartedActivity
+        assertNotNull("الضغط على زر المسح مفتحش شاشة", next)
+        assertTrue("زر المسح فتح " + next!!.component?.className,
+            next.component?.className == com.mersad.gold.ui.InvoiceEntryActivity::class.java.name)
     }
 
     private fun assertTrue(msg: String, cond: Boolean) = org.junit.Assert.assertTrue(msg, cond)
