@@ -128,23 +128,30 @@ open class BaseActivity : AppCompatActivity() {
      * بيمسح الجداول + سجل التحليلات + إعدادات الأسعار والمحفظة والمسودة + صور الفواتير.
      */
     protected fun confirmDeleteAll() {
+        // قايمة الجداول بتيجي من Schema نفسها — اللي بيتحذف هو اللي المستخدم شايفه في التحذير.
+        val tableNames = com.mersad.gold.data.Schema.TABLE_NAMES.joinToString("، ")
         androidx.appcompat.app.AlertDialog.Builder(this)
-            .setMessage(R.string.msg_confirm_delete)
-            .setNegativeButton("إلغاء", null)
-            .setPositiveButton("حذف") { _, _ ->
-                val db = com.mersad.gold.data.AppDatabase.get(this)
-                com.mersad.gold.data.UserDataWipe.wipe(
-                    db,
-                    getSharedPreferences(com.mersad.gold.data.UserDataWipe.PREFS_NAME, MODE_PRIVATE),
-                    filesDir,
-                    cacheDir,
-                    listOf(getSharedPreferences(com.mersad.gold.util.ThemePref.PREFS, MODE_PRIVATE))
-                )
-                com.mersad.gold.util.ThemePref.apply(this)
-                com.mersad.gold.data.AuditLogRepository(db)
-                    .log("user", null, "DELETE_ALL", "حذف المستخدم لكل بياناته من الجهاز")
-                toastMsg(getString(R.string.msg_deleted))
-                recreate()
+            .setTitle(R.string.delete_all_title)
+            .setMessage(getString(R.string.msg_confirm_delete_all, tableNames))
+            .setNegativeButton(R.string.delete_all_cancel, null)
+            .setPositiveButton(R.string.delete_all_confirm) { _, _ ->
+                try {
+                    val db = com.mersad.gold.data.AppDatabase.get(this)
+                    com.mersad.gold.data.UserDataWipe.wipe(
+                        db,
+                        getSharedPreferences(com.mersad.gold.data.UserDataWipe.PREFS_NAME, MODE_PRIVATE),
+                        filesDir,
+                        cacheDir,
+                        listOf(getSharedPreferences(com.mersad.gold.util.ThemePref.PREFS, MODE_PRIVATE))
+                    )
+                    com.mersad.gold.util.ThemePref.apply(this)
+                    // مفيش كتابة سجل بعد الحذف — أي صف جديد معناه إن الحذف مش كامل.
+                    toastMsg(getString(R.string.msg_deleted))
+                    recreate()
+                } catch (error: Exception) {
+                    android.util.Log.e("MoreActivity", "delete all failed", error)
+                    toastMsg(getString(R.string.delete_all_error), long = true)
+                }
             }
             .show()
     }

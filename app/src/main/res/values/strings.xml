@@ -91,4 +91,12 @@
     <string name="msg_need_reference">لا يوجد سعر مرجعي تاريخي مطابق. أضف لقطة سعر للتاريخ المطلوب من شاشة الأسعار المرجعية.</string>
     <string name="msg_confirm_delete">سيتم حذف كل بياناتك على الجهاز نهائيًا. متابعة؟</string>
     <string name="msg_deleted">تم حذف البيانات</string>
+
+    <!-- حذف بيانات المستخدم -->
+    <string name="delete_all_title">حذف كل بياناتي</string>
+    <string name="delete_all_description">إجراء نهائي وخطير. سيؤدي إلى حذف جميع بياناتك المحلية من هذا الجهاز.</string>
+    <string name="delete_all_cancel">إلغاء</string>
+    <string name="delete_all_confirm">حذف نهائي</string>
+    <string name="delete_all_error">تعذر إكمال حذف البيانات. راجع حالة التخزين وحاول مرة أخرى.</string>
+    <string name="msg_confirm_delete_all">تحذير: هذا الحذف نهائي ولا يمكن التراجع عنه.\n\nسيتم حذف جميع صفوف الجداول التالية:\n%1$s\n\nوسيتم أيضًا حذف:\n• جميع إعدادات التطبيق والمسودات المحفوظة في SharedPreferences.\n• جميع صور الفواتير داخل files/invoices.\n• جميع ملفات كاش الكاميرا داخل cache/camera.\n\nلا توجد نسخة احتياطية على السيرفر، ولا يمكن استرجاع هذه البيانات بعد الحذف.\n\nهل أنت متأكد أنك تريد حذف كل بياناتك نهائيًا؟</string>
 </resources>

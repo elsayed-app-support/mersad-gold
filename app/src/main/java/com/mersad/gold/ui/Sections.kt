@@ -180,10 +180,9 @@ class MoreActivity : BaseActivity() {
             addButton(c, label) { startActivity(android.content.Intent(this, target)) }
         }
         // إجراء تدميري: مكانه هنا مش على الرئيسية.
-        val danger = addCard(body, "حذف البيانات")
-        addButton(danger, "حذف كل بياناتي") { confirmDeleteAll() }
-        addParagraph(danger, "بيمسح كل حاجة على الجهاز: التحليلات وجوازات الصفقة والمحفظة والإعدادات والصور. مفيش رجوع بعد الحذف.",
-            col(R.color.text_hint))
+        val danger = addCard(body, getString(R.string.delete_all_title))
+        addParagraph(danger, getString(R.string.delete_all_description), col(R.color.danger))
+        addButton(danger, getString(R.string.delete_all_title)) { confirmDeleteAll() }
 
         addParagraph(body, "الأسعار من ملف الأسعار الموحّد بتاع مرصد.", col(R.color.text_hint))
         addParagraph(body, Endpoints.GOLD_JSON, col(R.color.text_hint))
