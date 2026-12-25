@@ -17,7 +17,8 @@ class PrivacyTextTest {
 
     @Test
     fun it_does_not_claim_a_fallback_server_that_no_longer_exists() {
-        assertFalse("مفيش خادم احتياطي في الكود", all.contains("خادم مرصد"))
+        // النص الجديد بيقول الحقيقة: مفيش خادم احتياطي، ومفيش مسار تاني.
+        assertTrue(all.contains("مفيش خادم احتياطي"))
         assertFalse(all.contains("مسار احتياطي"))
     }
 
@@ -30,7 +31,7 @@ class PrivacyTextTest {
     @Test
     fun it_states_that_no_personal_data_or_account_is_collected() {
         assertTrue(all.contains("مفيش حساب"))
-        assertTrue(all.contains("مابنجمعش اسمك"))
+        assertTrue(all.contains("مش بنطلب اسمك"))
     }
 
     @Test

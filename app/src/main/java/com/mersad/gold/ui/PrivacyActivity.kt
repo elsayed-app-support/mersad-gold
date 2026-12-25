@@ -1,3 +1,4 @@
+
 package com.mersad.gold.ui
 
 import android.content.ActivityNotFoundException
@@ -33,8 +34,11 @@ class PrivacyActivity : BaseActivity() {
             val card = addCard(body, section.title)
 
             section.paragraphs.forEach { paragraph ->
-                // النص قابل للتحديد والنسخ — البريد جوّه الفقرات، والمستخدم محتاج ينسخه.
+
+                // البريد جوّه الفقرات، والمستخدم محتاج ينسخه.
+
                 addParagraph(card, paragraph).setTextIsSelectable(true)
+
             }
         }
 
@@ -70,5 +74,4 @@ class PrivacyActivity : BaseActivity() {
         }
     }
 }
-
 

@@ -37,7 +37,7 @@ class ZakatActivity : BaseActivity() {
         out.orientation = LinearLayout.VERTICAL
         c.addView(out)
 
-        addButton(c, "احسب الزكاة") {
+        addButton(c, "احسب الزكاة", primary = true) {
             out.removeAllViews()
             val goldGrams = weight.text.toString().toBigDecimalOrNull()
             val silver = silverGrams.text.toString().toBigDecimalOrNull()

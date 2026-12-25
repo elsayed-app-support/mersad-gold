@@ -1,3 +1,4 @@
+
 package com.mersad.gold
 
 import android.content.Intent
@@ -113,7 +114,7 @@ class PrivacyScreenTest {
     @Test
     fun deletionInstructionsMustReferToMoreScreen() {
         val deletionText = PrivacyText.sections()
-            .first { it.title == "حذف بياناتك" }
+            .first { it.title.contains("حذف بياناتك") }
             .paragraphs
             .joinToString(" ")
 
@@ -167,7 +168,8 @@ class PrivacyScreenTest {
             )
 
             assertTrue(
-                "Section must contain at least one paragraph: ${section.title}",
+                "Section must contain at least one paragraph: ${section.title
+}",
                 section.paragraphs.isNotEmpty()
             )
 
@@ -180,5 +182,4 @@ class PrivacyScreenTest {
         }
     }
 }
-
 

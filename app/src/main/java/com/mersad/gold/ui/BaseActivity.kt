@@ -314,9 +314,39 @@ open class BaseActivity : AppCompatActivity() {
         parent.addView(v, lp)
     }
 
-    protected fun addButton(parent: LinearLayout, text: String, onClick: () -> Unit): Button {
-        val b = Button(this)
+    /**
+     * الأساسي = `Button.Gold` · الثانوي = `Button.Outline` (MaterialButton، الستايل من الحزمة).
+     * و`gradient` للزرار الأساسي الواحد في الرئيسية وشاشة النتيجة بس — زرار عادي بـ`bg_button_gold_ripple`.
+     */
+    protected fun addButton(
+        parent: LinearLayout,
+        text: String,
+        primary: Boolean = false,
+        gradient: Boolean = false,
+        onClick: () -> Unit
+    ): Button {
+        val b: Button = if (gradient) {
+            Button(this).apply { setBackgroundResource(R.drawable.bg_button_gold_ripple) }
+        } else {
+            // نفس قيم Button.Gold وButton.Outline من الحزمة، متطبقة صريح على الـMaterialButton
+            // (الستايل بالـContextThemeWrapper مش بيوصل لصفات الودجت زي backgroundTint).
+            com.google.android.material.button.MaterialButton(this).apply {
+                cornerRadius = resources.getDimensionPixelSize(R.dimen.radius_md)
+                setTextColor(col(if (primary) R.color.btn_gold_text else R.color.btn_outline_text))
+                if (primary) {
+                    backgroundTintList = androidx.core.content.ContextCompat
+                        .getColorStateList(this@BaseActivity, R.color.btn_gold_bg)
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                } else {
+                    backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.TRANSPARENT)
+                    strokeWidth = dp(1)
+                    strokeColor = androidx.core.content.ContextCompat
+                        .getColorStateList(this@BaseActivity, R.color.btn_outline_stroke)
+                }
+            }
+        }
         b.text = text
+        b.isAllCaps = false
         b.setOnClickListener { onClick() }
         val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
         lp.topMargin = dp(10)

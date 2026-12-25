@@ -145,7 +145,7 @@ class HomeActivity : BaseActivity() {
             row.addView(b, lp)
         }
         // محلل الفواتير أهم أداة في التطبيق، فبياخد سطر كامل لوحده.
-        addButton(body, "محلل الفواتير") { startActivity(Intent(this, InvoiceEntryActivity::class.java)) }
+        addButton(body, "محلل الفواتير", primary = true, gradient = true) { startActivity(Intent(this, InvoiceEntryActivity::class.java)) }
 
         addSection(body, "أدوات تانية")
         addParagraph(body, "مابيتبعتش أي بيانات شخصية. صور الفواتير وبياناتك بتفضل على جهازك.")

@@ -84,7 +84,7 @@ class BeforeBuyingActivity : BaseActivity() {
         itemNameField = field(c, "اسم الصنف (خاتم · سبيكة · جنيه …) — لمقارنة المصنعية بجدول BTC")
         merchantField = field(c, "اسم المحل (اختياري — بيتسجل في الجواز)")
 
-        addButton(body, "قيّم العرض") { evaluate() }
+        addButton(body, "قيّم العرض", primary = true) { evaluate() }
 
         results = LinearLayout(this)
         results.orientation = LinearLayout.VERTICAL
@@ -220,7 +220,7 @@ class BeforeBuyingActivity : BaseActivity() {
         }
 
         lastSnapshot = snapshotOf(result)
-        addButton(results, "اعتماد وحفظ جواز الصفقة") { save(lastSnapshot) }
+        addButton(results, "اعتماد وحفظ جواز الصفقة", primary = true) { save(lastSnapshot) }
     }
 
     private fun snapshotOf(result: InvoiceAnalyzer.InvoiceResult): String {

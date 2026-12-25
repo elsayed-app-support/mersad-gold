@@ -50,10 +50,10 @@ class PrivacyContactTest {
 
     @Test
     fun the_contact_section_puts_the_email_first() {
-        val section = PrivacyText.sections().first { it.title.contains("وسيلة التواصل") }
+        val section = PrivacyText.sections().first { it.title.contains("التواصل") }
         assertTrue("أول فقرة لازم يكون فيها البريد", section.paragraphs.first().contains(email))
-        assertTrue("وفقرة البريد بتوضح إنه مش بيجمع بيانات تلقائيًا",
-            section.paragraphs.any { it.contains("مابيجمعش بيانات") || it.contains("مش بيجمع") })
+        assertTrue("القسم بيقول إن مفيش داعي تبعت صور الفواتير في الرسالة",
+            section.paragraphs.any { it.contains("صور الفواتير") })
     }
 
     @Test

@@ -187,8 +187,8 @@ class InvoiceEntryActivity : BaseActivity() {
         body.addView(itemsHost)
 
         addButton(body, "صنف جديد (نفس العيار والسعر)") { addRow(copyFrom = rows.lastOrNull()) }
-        addButton(body, "حلّل الفاتورة") { analyze() }
-        addButton(body, "اعتماد وحفظ جواز الصفقة") { saveAnalysis() }
+        addButton(body, "حلّل الفاتورة", primary = true) { analyze() }
+        addButton(body, "اعتماد وحفظ جواز الصفقة", primary = true, gradient = true) { saveAnalysis() }
 
         resultsHost = LinearLayout(this)
         resultsHost.orientation = LinearLayout.VERTICAL

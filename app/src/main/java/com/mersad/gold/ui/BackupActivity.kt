@@ -57,7 +57,7 @@ class BackupActivity : BaseActivity() {
         addRow(c, "إعدادات محفوظة", counts.prefs.toString())
         addParagraph(c, counts.summary())
 
-        addButton(body, "تصدير نسخة احتياطية") {
+        addButton(body, "تصدير نسخة احتياطية", primary = true) {
             createDoc.launch("mersad-gold-backup-" + LocalDate.now() + ".json")
         }
         addButton(body, "استرجاع من ملف") {
