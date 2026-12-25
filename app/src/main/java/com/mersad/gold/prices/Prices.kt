@@ -39,7 +39,15 @@ object Endpoints {
 object Http {
     private const val UA = "Mozilla/5.0 (Linux; Android 13; mersad-gold/3.0.0) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36"
 
+    /**
+     * خطّاف للاختبارات فقط: لو متسجّل، بيرجّع الردّ بدل الشبكة الحقيقية.
+     * الإنتاج بيسيبه null، فمفيش أي فرق في السلوك بره الاختبارات.
+     */
+    @Volatile
+    var override: ((String) -> String)? = null
+
     fun get(url: String, timeoutMs: Int = 20000): String {
+        override?.let { return it(url) }
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             connectTimeout = timeoutMs

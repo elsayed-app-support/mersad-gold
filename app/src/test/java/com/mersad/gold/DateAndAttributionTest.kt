@@ -149,25 +149,56 @@ class DateAndAttributionTest {
         assertEquals("الأسعار غير مؤكدة من مصدر تاني", snap.attributionLine)
     }
 
+    /**
+     * بنتحكم في مصدر البيانات نفسه (خطّاف Http) وبنمسح الكاش، فالنسخة اللي بتوصل
+     * للشاشة هي الملف اللي إحنا حاطّينه — مفيش طلب شبكة حقيقي يقدر يغيّرها.
+     * وبنستنى التحميل الكامل (الخيط + runOnUiThread) قبل ما نassert، مش أول رسم.
+     */
+    private fun withFeed(body: String, block: () -> Unit) {
+        ctx.getSharedPreferences("mersad_prices_v1", Context.MODE_PRIVATE).edit().clear().commit()
+        com.mersad.gold.prices.Http.override = { url ->
+            if (url.contains("gold.json")) body else throw IllegalStateException("مفيش شبكة في الاختبار")
+        }
+        try {
+            block()
+        } finally {
+            com.mersad.gold.prices.Http.override = null
+        }
+    }
+
+    private fun waitForText(a: android.app.Activity, needle: String, ms: Long = 5000): Boolean {
+        val end = System.currentTimeMillis() + ms
+        while (System.currentTimeMillis() < end) {
+            shadowOf(Looper.getMainLooper()).idle()
+            if (texts(a.window.decorView).any { it.contains(needle) }) return true
+            Thread.sleep(20)
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+        return texts(a.window.decorView).any { it.contains(needle) }
+    }
+
     @Test
     fun the_attribution_appears_on_the_home_screen_with_the_numbers() {
-        seed(feed)
-        // بنقيس الرسم المحفوظ (أول رسم) قبل ما طلب الشبكة يرجّع نسخة حيّة.
-        val c = Robolectric.buildActivity(com.mersad.gold.ui.HomeActivity::class.java).create()
-        val a = c.get()
-        assertTrue("سطر الإسناد لازم يظهر في الرئيسية. النصوص: " + texts(a.window.decorView).take(25),
-            texts(a.window.decorView).any { it.contains("تأكيد الأسعار: جراماتي") })
-        c.destroy()
+        withFeed(feed) {
+            val c = Robolectric.buildActivity(com.mersad.gold.ui.HomeActivity::class.java).setup()
+            val a = c.get()
+            assertTrue("سطر الإسناد مش ظاهر في الرئيسية بعد تحميل البيانات. النصوص: " +
+                texts(a.window.decorView).take(40),
+                waitForText(a, "تأكيد الأسعار: جراماتي"))
+            c.destroy()
+        }
     }
 
     @Test
     fun the_attribution_appears_on_the_prices_screen() {
-        seed(feed)
-        val c2 = Robolectric.buildActivity(com.mersad.gold.ui.PricesActivity::class.java).create()
-        val a2 = c2.get()
-        assertTrue("سطر الإسناد لازم يظهر في شاشة الذهب. النصوص: " + texts(a2.window.decorView).take(25),
-            texts(a2.window.decorView).any { it.contains("تأكيد الأسعار: جراماتي") })
-        c2.destroy()
+        withFeed(feed) {
+            val c = Robolectric.buildActivity(com.mersad.gold.ui.PricesActivity::class.java).setup()
+            val a = c.get()
+            assertTrue("سطر الإسناد مش ظاهر في شاشة الذهب بعد تحميل البيانات. النصوص: " +
+                texts(a.window.decorView).take(40),
+                waitForText(a, "تأكيد الأسعار: جراماتي"))
+            c.destroy()
+        }
     }
 
     @Test
