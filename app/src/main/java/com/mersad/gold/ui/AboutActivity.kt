@@ -16,9 +16,9 @@ import java.util.Locale
 class AboutActivity : BaseActivity() {
 
     companion object {
-        const val SOURCE_URL = "https://github.com/elsayedabosama1-cmyk/mersad-gold"
-        const val RELEASES_URL = "https://github.com/elsayedabosama1-cmyk/mersad-gold/releases"
-        const val API_LATEST = "https://api.github.com/repos/elsayedabosama1-cmyk/mersad-gold/releases/latest"
+        const val SOURCE_URL = "https://github.com/elsayed-app-support/mersad-gold"
+        const val RELEASES_URL = "https://github.com/elsayed-app-support/mersad-gold/releases"
+        const val API_LATEST = "https://api.github.com/repos/elsayed-app-support/mersad-gold/releases/latest"
     }
 
     private lateinit var body: android.widget.LinearLayout

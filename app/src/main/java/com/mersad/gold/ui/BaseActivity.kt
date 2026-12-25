@@ -259,6 +259,59 @@ open class BaseActivity : AppCompatActivity() {
         parent.addView(row)
     }
 
+    /** صف عنوان الجدول: اسم العمود يمين ووحدة القياس يسار. */
+    protected fun addRowHeader(parent: LinearLayout, right: String, left: String) {
+        val row = LinearLayout(this)
+        row.orientation = LinearLayout.HORIZONTAL
+        row.setPadding(0, dp(9), 0, dp(5))
+        val k = TextView(this)
+        k.text = right
+        k.textSize = fsRowLabel - 3f
+        k.setTextColor(col(R.color.text_muted))
+        k.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        val v = TextView(this)
+        v.text = left
+        v.textSize = fsRowLabel - 3f
+        v.setTextColor(col(R.color.text_muted))
+        v.gravity = Gravity.END
+        row.addView(k)
+        row.addView(v)
+        parent.addView(row)
+    }
+
+    /**
+     * صف بسطر صغير تحته — بيوضّح الوحدة لما الجدول فيه أكتر من وحدة
+     * (الجرام للعيارات، والقطعة للجنيه ونصفه وربعه).
+     */
+    protected fun addRowSub(parent: LinearLayout, label: String, sub: String, value: String, valueColor: Int = 0) {
+        val vColor = if (valueColor == 0) col(R.color.text_primary) else valueColor
+        val row = LinearLayout(this)
+        row.orientation = LinearLayout.HORIZONTAL
+        row.setPadding(0, dp(9), 0, dp(9))
+        val left = LinearLayout(this)
+        left.orientation = LinearLayout.VERTICAL
+        left.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        val k = TextView(this)
+        k.text = label
+        k.textSize = fsRowLabel
+        k.setTextColor(col(R.color.text_secondary))
+        val s = TextView(this)
+        s.text = sub
+        s.textSize = fsRowLabel - 3.5f
+        s.setTextColor(col(R.color.text_muted))
+        left.addView(k)
+        left.addView(s)
+        val v = TextView(this)
+        v.text = value
+        v.textSize = fsRowValue
+        v.setTextColor(vColor)
+        v.setTypeface(null, Typeface.BOLD)
+        v.gravity = Gravity.END
+        row.addView(left)
+        row.addView(v)
+        parent.addView(row)
+    }
+
     /**
      * سطر الفرق: الجملة بلون ثانوي والرقم بس هو اللي بيتلوّن.
      * @param amount نفس نص المبلغ اللي جوه الجملة — بيتلوّن هو لوحده.
