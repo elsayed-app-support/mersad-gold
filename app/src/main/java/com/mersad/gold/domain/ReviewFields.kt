@@ -1,8 +1,6 @@
 package com.mersad.gold.domain
 
 import com.mersad.gold.ocr.InvoiceLineParser
-import org.json.JSONArray
-import org.json.JSONObject
 
 /**
  * حقول شاشة المراجعة: قايمة ثابتة بكل حقل ممكن يطلع من فاتورة.
@@ -80,70 +78,82 @@ object ReviewFields {
         items: List<InvoiceLineParser.DraftItem> = emptyList(),
         mode: String = "BUY"
     ): String {
-        val rows = JSONArray()
+        val rows = StringBuilder()
+        fun addRow(
+            name: String, karat: Int, grams: String, millis: String, price: String,
+            work: String, discount: String, stonesGrams: String, stonesMillis: String
+        ) {
+            if (rows.isNotEmpty()) rows.append(',')
+            rows.append('{')
+            rows.append("\"name\":").append(q(name)).append(',')
+            rows.append("\"karat\":").append(karat).append(',')
+            rows.append("\"grams\":").append(q(grams)).append(',')
+            rows.append("\"millis\":").append(q(millis)).append(',')
+            rows.append("\"count\":\"\",")
+            rows.append("\"price\":").append(q(price)).append(',')
+            rows.append("\"work\":").append(q(work)).append(',')
+            rows.append("\"discount\":").append(q(discount)).append(',')
+            rows.append("\"stonesGrams\":").append(q(stonesGrams)).append(',')
+            rows.append("\"stonesMillis\":").append(q(stonesMillis)).append(',')
+            rows.append("\"stonesKnown\":").append(stonesGrams.isNotBlank()).append(',')
+            rows.append("\"cashbackPackaging\":\"\"")
+            rows.append('}')
+        }
+
         if (items.isEmpty()) {
-            // مفيش أصناف متقسّمة: صف واحد باللي اتقرا من الوزن والعيار والسعر.
-            rows.put(rowJson(
-                name = valueOf(states, "workType").orEmpty(),
+            val weight = wholeAndMillis(valueOf(states, "grossWeight"))
+            val stones = wholeAndMillis(valueOf(states, "stoneWeight"))
+            addRow(
+                name = valueOf(states, "workType") ?: "",
                 karat = valueOf(states, "karat")?.toIntOrNull() ?: 21,
-                grams = wholeAndMillis(valueOf(states, "grossWeight")).first,
-                millis = wholeAndMillis(valueOf(states, "grossWeight")).second,
-                price = valueOf(states, "gramPrice").orEmpty(),
-                work = valueOf(states, "workmanshipTotal").orEmpty(),
-                discount = valueOf(states, "discount").orEmpty(),
-                stonesGrams = wholeAndMillis(valueOf(states, "stoneWeight")).first,
-                stonesMillis = wholeAndMillis(valueOf(states, "stoneWeight")).second
-            ))
+                grams = weight.first,
+                millis = weight.second,
+                price = valueOf(states, "gramPrice") ?: "",
+                work = valueOf(states, "workmanshipTotal") ?: "",
+                discount = valueOf(states, "discount") ?: "",
+                stonesGrams = stones.first,
+                stonesMillis = stones.second
+            )
         } else {
             items.forEach { d ->
                 val w = d.grossGrams?.toPlainString()
-                rows.put(rowJson(
+                val stones = wholeAndMillis(d.stonesGrams?.toPlainString())
+                addRow(
                     name = d.name,
                     karat = if (d.karat == 0) 21 else d.karat,
                     grams = wholeAndMillis(w).first,
                     millis = wholeAndMillis(w).second,
-                    price = d.gramPrice?.toPlainString().orEmpty(),
-                    work = d.workmanshipTotal?.toPlainString().orEmpty(),
+                    price = d.gramPrice?.toPlainString() ?: "",
+                    work = d.workmanshipTotal?.toPlainString() ?: "",
                     discount = "",
-                    stonesGrams = wholeAndMillis(d.stonesGrams?.toPlainString()).first,
-                    stonesMillis = wholeAndMillis(d.stonesGrams?.toPlainString()).second
-                ))
+                    stonesGrams = stones.first,
+                    stonesMillis = stones.second
+                )
             }
         }
-        return JSONObject().apply {
-            put("rows", rows)
-            put("stated", valueOf(states, "totalDue").orEmpty())
-            put("mode", mode)
-            put("metaMerchant", valueOf(states, "merchant").orEmpty())
-            put("metaInvoiceNo", valueOf(states, "invoiceNumber").orEmpty())
-            put("metaInvoiceDate", valueOf(states, "issuedAt").orEmpty())
-            put("metaNotes", "")
-        }.toString()
+
+        val out = StringBuilder()
+        out.append('{')
+        out.append("\"rows\":[").append(rows).append("],")
+        out.append("\"stated\":").append(q(valueOf(states, "totalDue") ?: "")).append(',')
+        out.append("\"mode\":").append(q(mode)).append(',')
+        out.append("\"metaMerchant\":").append(q(valueOf(states, "merchant") ?: "")).append(',')
+        out.append("\"metaInvoiceNo\":").append(q(valueOf(states, "invoiceNumber") ?: "")).append(',')
+        out.append("\"metaInvoiceDate\":").append(q(valueOf(states, "issuedAt") ?: "")).append(',')
+        out.append("\"metaNotes\":\"\"")
+        out.append('}')
+        return out.toString()
     }
 
-    private fun rowJson(
-        name: String,
-        karat: Int,
-        grams: String,
-        millis: String,
-        price: String,
-        work: String,
-        discount: String,
-        stonesGrams: String,
-        stonesMillis: String
-    ): JSONObject = JSONObject().apply {
-        put("name", name)
-        put("karat", karat)
-        put("grams", grams)
-        put("millis", millis)
-        put("count", "")
-        put("price", price)
-        put("work", work)
-        put("discount", discount)
-        put("stonesGrams", stonesGrams)
-        put("stonesMillis", stonesMillis)
-        put("stonesKnown", stonesGrams.isNotBlank())
-        put("cashbackPackaging", "")
+    /** اقتباس نص جوه JSON — الحقول اللي بيكتبها المستخدم ممكن يكون فيها علامات. */
+    private fun q(value: String): String {
+        val escaped = value
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+            .replace("\n", "\\n")
+            .replace("\r", "\\r")
+            .replace("\t", "\\t")
+        return "\"" + escaped + "\""
     }
 
     /** «12.345» → جرام «12» ومليجم «345» — نفس تقسيم المحلل. */

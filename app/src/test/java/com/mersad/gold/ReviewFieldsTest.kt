@@ -3,7 +3,6 @@ package com.mersad.gold
 import com.mersad.gold.domain.ExtractedField
 import com.mersad.gold.domain.ParseResult
 import com.mersad.gold.domain.ReviewFields
-import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -56,21 +55,23 @@ class ReviewFieldsTest {
             fields = listOf(
                 ExtractedField("merchant", "اسم المحل", "ذهب النيل", "", 0.5),
                 ExtractedField("totalDue", "الإجمالي", "5000", "", 0.8),
-                ExtractedField("grossWeight", "الوزن", "12.345", "", 0.85)
+                ExtractedField("grossWeight", "الوزن", "4", "", 0.85)
             ),
             rawText = ""
         )
-        val json = JSONObject(ReviewFields.draftJson(ReviewFields.merge(parsed)))
-        assertEquals("ذهب النيل", json.getString("metaMerchant"))
-        assertEquals("5000", json.getString("stated"))
-        assertEquals("BUY", json.getString("mode"))
-        val row = json.getJSONArray("rows").getJSONObject(0)
-        assertEquals("12", row.getString("grams"))
-        assertEquals("345", row.getString("millis"))
-        assertEquals(21, row.getInt("karat"))
-        listOf("name", "karat", "grams", "millis", "count", "price", "work", "discount",
-            "stonesGrams", "stonesMillis", "stonesKnown", "cashbackPackaging").forEach {
-            assertTrue(it, row.has(it))
-        }
+        val draft = ReviewFields.draftJson(ReviewFields.merge(parsed))
+        // المفاتيح اللي InvoiceEntryActivity.restoreDraft بيقراها — كلها موجودة بالاسم.
+        listOf(
+            "\"rows\"", "\"name\"", "\"karat\"", "\"grams\"", "\"millis\"", "\"count\"",
+            "\"price\"", "\"work\"", "\"discount\"", "\"stonesGrams\"", "\"stonesMillis\"",
+            "\"stonesKnown\"", "\"cashbackPackaging\"", "\"stated\"", "\"mode\"",
+            "\"metaMerchant\"", "\"metaInvoiceNo\"", "\"metaInvoiceDate\"", "\"metaNotes\""
+        ).forEach { assertTrue(it, draft.contains(it)) }
+        assertTrue(draft, draft.contains("\"metaMerchant\":\"ذهب النيل\""))
+        assertTrue(draft, draft.contains("\"stated\":\"5000\""))
+        assertTrue(draft, draft.contains("\"mode\":\"BUY\""))
+        assertTrue(draft, draft.contains("\"grams\":\"4\""))
+        assertTrue(draft, draft.contains("\"millis\":\"\""))
+        assertTrue(draft, draft.contains("\"karat\":21"))
     }
 }

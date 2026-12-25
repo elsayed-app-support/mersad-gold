@@ -82,15 +82,23 @@ class CaptureActivity : BaseActivity() {
 
     private val requestPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) bindCamera() else showNoPermissionScreen()
+            if (granted) {
+                setContentView(buildUi())
+                bindCamera()
+            } else {
+                showNoPermissionScreen()
+            }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(buildUi())
-        when {
-            hasPermission() -> bindCamera()
-            else -> requestPermission.launch(Manifest.permission.CAMERA)
+        // شاشة الإذن بتتعرض فورًا (مش بعد رد النظام) — والمستخدم ليه طريق بديل فيها.
+        if (hasPermission()) {
+            bindCamera()
+        } else {
+            showNoPermissionScreen()
+            requestPermission.launch(Manifest.permission.CAMERA)
         }
     }
 

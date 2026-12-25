@@ -11,6 +11,7 @@ import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -18,7 +19,6 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import com.mersad.gold.R
-import com.mersad.gold.domain.FieldStateRow
 import com.mersad.gold.domain.ReviewFields
 import com.mersad.gold.ocr.InvoiceTextParser
 import com.mersad.gold.prices.PriceStore
@@ -585,7 +585,7 @@ class ReviewActivity : BaseActivity() {
         keypadValue.text = typed.toString().ifEmpty { "—" }
     }
 
-    private fun buildKeypad(): View {
+    private fun buildKeypad(): LinearLayout {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(col(R.color.bg_base))
