@@ -217,7 +217,7 @@ class HomeActivity : BaseActivity() {
         circle.addView(icon, lpIcon)
         val lpCircle = FrameLayout.LayoutParams(dp(78), dp(78), Gravity.CENTER)
         ring.addView(circle, lpCircle)
-        ring.setOnClickListener { openCamera() }
+        ring.setOnClickListener { openCapture() }
         card.addView(ring, FrameLayout.LayoutParams(dp(94), dp(94)))
 
         val title = TextView(this)
@@ -251,7 +251,7 @@ class HomeActivity : BaseActivity() {
         shoot.isAllCaps = false
         shoot.setTextColor(col(R.color.on_gold))
         shoot.setBackgroundResource(R.drawable.bg_button_gold_ripple)
-        shoot.setOnClickListener { openCamera() }
+        shoot.setOnClickListener { openCapture() }
         buttons.addView(shoot, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.25f))
 
         val type = Button(this)
@@ -260,7 +260,7 @@ class HomeActivity : BaseActivity() {
         type.isAllCaps = false
         type.setTextColor(col(R.color.gold_100))
         type.setBackgroundResource(R.drawable.bg_button_outline)
-        type.setOnClickListener { startActivity(Intent(this, InvoiceEntryActivity::class.java)) }
+        type.setOnClickListener { openManualEntry() }
         val lpType = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
         lpType.marginStart = dp(9)
         buttons.addView(type, lpType)
@@ -275,7 +275,13 @@ class HomeActivity : BaseActivity() {
         card.addView(trust, lpTrust)
     }
 
-    private fun openCamera() {
+    /** «صوّر الفاتورة» بيفتح شاشة التصوير الجديدة (كاميرا داخل التطبيق + قراءة + مراجعة). */
+    private fun openCapture() {
+        startActivity(Intent(this, CaptureActivity::class.java))
+    }
+
+    /** المسار القديم: إدخال الأرقام بإيدك — لسه شغال زي ما هو. */
+    private fun openManualEntry() {
         startActivity(Intent(this, InvoiceEntryActivity::class.java))
     }
 
@@ -314,7 +320,7 @@ class HomeActivity : BaseActivity() {
         val card = addCard(bodyRef!!)
         if (record == null) {
             addParagraph(card, "لسه مفيش تحليل محفوظ.", col(R.color.text_secondary))
-            addButton(card, "صوّر أول فاتورة") { openCamera() }
+            addButton(card, "صوّر أول فاتورة") { openCapture() }
             return
         }
         val mode = if (record.mode == "BUY") "شراء" else "بيع"
