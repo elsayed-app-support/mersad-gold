@@ -148,7 +148,6 @@ class HomeActivity : BaseActivity() {
         addButton(body, "محلل الفواتير") { startActivity(Intent(this, InvoiceEntryActivity::class.java)) }
 
         addSection(body, "أدوات تانية")
-        addButton(body, "حذف كل بياناتي") { confirmDeleteAll() }
         addParagraph(body, "مابيتبعتش أي بيانات شخصية. صور الفواتير وبياناتك بتفضل على جهازك.")
         val src = TextView(this)
         val cached = PriceStore(this).load()
@@ -159,27 +158,4 @@ class HomeActivity : BaseActivity() {
         body.addView(src)
     }
 
-    private fun confirmDeleteAll() {
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setMessage(R.string.msg_confirm_delete)
-            .setNegativeButton("إلغاء", null)
-            .setPositiveButton("حذف") { _, _ ->
-                val db = AppDatabase.get(this)
-                // كل حاجة على الجهاز: الجداول + سجل التحليلات + إعدادات الأسعار والمحفظة والمسودة + صور الفواتير والكاميرا.
-                UserDataWipe.wipe(
-                    db,
-                    getSharedPreferences(UserDataWipe.PREFS_NAME, MODE_PRIVATE),
-                    filesDir,
-                    cacheDir,
-                    listOf(getSharedPreferences(com.mersad.gold.util.ThemePref.PREFS, MODE_PRIVATE))
-                )
-                // اختيار الوضع جزء من بياناتك، فرجوعه للافتراضي جزء من الحذف.
-                com.mersad.gold.util.ThemePref.apply(this)
-                AuditLogRepository(db).log("user", null, "DELETE_ALL", "حذف المستخدم لكل بياناته من الجهاز")
-                Session.reset()
-                toastMsg(getString(R.string.msg_deleted))
-                recreate()
-            }
-            .show()
-    }
 }

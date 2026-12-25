@@ -69,6 +69,8 @@ class NavigationTest {
         buttons.forEach { v ->
             val b = v as Button
             val label = b.text.toString()
+            // «حذف كل بياناتي» مش زرار تنقّل — بيفتح حوار تأكيد جوه نفس الشاشة.
+            if (label == "حذف كل بياناتي") return@forEach
             val target = targetOf(a, label) { b.performClick() }
             rows.add("$label -> $target")
             assertFalse("الزرار «$label» رجّع للرئيسية", target == "HomeActivity")

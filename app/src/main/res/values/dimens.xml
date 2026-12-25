@@ -48,6 +48,7 @@
     <dimen name="fab_protrude">24dp</dimen>
     <dimen name="fab_ring">5dp</dimen>
     <dimen name="bar_track_height">6dp</dimen>
+    <dimen name="keypad_key_height">52dp</dimen>
     <dimen name="bar_label_width">66dp</dimen>
     <dimen name="bar_value_width">26dp</dimen>
     <dimen name="content_max_width">560dp</dimen>
@@ -72,11 +73,4 @@
     <!-- أحجام نص الأزرار — كل زرار بياخد منها، مفيش رقم مكتوب جوه الستايل -->
     <dimen name="text_button">14.5sp</dimen>
     <dimen name="text_button_small">13sp</dimen>
-
-    <dimen name="home_section_title_gap">7dp</dimen>
-    <dimen name="dot_size">5dp</dimen>
-    <dimen name="icon_lock_size">11dp</dimen>
-    <dimen name="hero_glow_bottom_padding">38dp</dimen>
-    <dimen name="home_row_no_invoice_height">56dp</dimen>
-    <dimen name="price_chip_height">62dp</dimen>
 </resources>

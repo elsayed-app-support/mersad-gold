@@ -123,6 +123,32 @@ open class BaseActivity : AppCompatActivity() {
      * ملاحظة: من أندرويد ١١ التطبيقات اللي بتستهدف R+ مش مسموح لها Toast بتخطيط مخصص
      * (النظام بيرسم النص بنفسه)، فالمتاح هو النص والمدة.
      */
+    /**
+     * «حذف كل بياناتي» — إجراء تدميري، مكانه «المزيد» مش الرئيسية.
+     * بيمسح الجداول + سجل التحليلات + إعدادات الأسعار والمحفظة والمسودة + صور الفواتير.
+     */
+    protected fun confirmDeleteAll() {
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setMessage(R.string.msg_confirm_delete)
+            .setNegativeButton("إلغاء", null)
+            .setPositiveButton("حذف") { _, _ ->
+                val db = com.mersad.gold.data.AppDatabase.get(this)
+                com.mersad.gold.data.UserDataWipe.wipe(
+                    db,
+                    getSharedPreferences(com.mersad.gold.data.UserDataWipe.PREFS_NAME, MODE_PRIVATE),
+                    filesDir,
+                    cacheDir,
+                    listOf(getSharedPreferences(com.mersad.gold.util.ThemePref.PREFS, MODE_PRIVATE))
+                )
+                com.mersad.gold.util.ThemePref.apply(this)
+                com.mersad.gold.data.AuditLogRepository(db)
+                    .log("user", null, "DELETE_ALL", "حذف المستخدم لكل بياناته من الجهاز")
+                toastMsg(getString(R.string.msg_deleted))
+                recreate()
+            }
+            .show()
+    }
+
     protected fun toastMsg(msg: String, long: Boolean = false) {
         Toast.makeText(this, msg, if (long) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
     }

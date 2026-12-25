@@ -29,6 +29,11 @@
         <item name="colorOnBackground">@color/text_primary</item>
         <item name="colorOutline">@color/outline</item>
         <item name="colorOutlineVariant">@color/outline_variant</item>
+        <!--
+          مش موجودين في Material 1.11.0 (اتأكدت من attrs.xml على tag 1.11.0):
+          colorSurfaceTint · colorInverseSurface · colorOnInverseSurface · colorInversePrimary · colorScrim
+          مضافين هنا = البناء بيفشل. الألوان بتاعتهم موجودة في colors.xml وبتتستخدم لما نرقّي Material في خطوة منفصلة.
+        -->
         <item name="colorSurfaceContainerLowest">@color/surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/surface_container_low</item>
         <item name="colorSurfaceContainer">@color/surface_container</item>
@@ -173,6 +178,59 @@
         <item name="android:minHeight">@dimen/button_height</item>
         <item name="android:gravity">center</item>
         <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <!-- ============================================================
+         مدخلات وقوائم (v3.2) — للحوارات والشاشات اللي فيها إدخال
+         ============================================================ -->
+
+    <!-- حقل إدخال غامق: التلميح والحدود والمؤشر كلهم معرّفين -->
+    <style name="Widget.Mersad.TextField" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/btn_outline_stroke</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxBackgroundColor">@color/surface_container</item>
+        <item name="boxCornerRadiusTopStart">@dimen/radius_md</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/radius_md</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/radius_md</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/radius_md</item>
+        <item name="hintTextColor">@color/text_hint</item>
+        <item name="android:textColorHint">@color/text_hint</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="errorTextColor">@color/state_danger</item>
+        <item name="android:fontFamily">@font/plex_arabic</item>
+    </style>
+
+    <!-- الحقل نفسه جوه الـTextInputLayout -->
+    <style name="Widget.Mersad.TextField.Input" parent="Widget.Material3.TextInputEditText.OutlinedBox">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColorHint">@color/text_hint</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:fontFamily">@font/plex_arabic</item>
+    </style>
+
+    <!-- القائمة المنسدلة: بديل Spinner بتخطيط غامق -->
+    <style name="Widget.Mersad.AutoComplete" parent="Widget.Material3.AutoCompleteTextView.OutlinedBox">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColorHint">@color/text_hint</item>
+        <item name="android:fontFamily">@font/plex_arabic</item>
+    </style>
+
+    <!-- أزرار لوحة الأرقام في InvoiceEntryActivity (أزرار Button عادية، مش Material) -->
+    <style name="Button.Keypad" parent="android:Widget.Button">
+        <item name="android:background">@drawable/bg_keypad_key</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">@dimen/text_h2</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">@dimen/keypad_key_height</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:fontFamily">@font/plex_arabic</item>
+    </style>
+
+    <!-- زرار تأكيد داخل حوار (بديل زر Material الافتراضي) -->
+    <style name="Widget.Mersad.DialogButton" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/btn_outline_text</item>
+        <item name="android:textSize">@dimen/text_button_small</item>
+        <item name="android:fontFamily">@font/plex_arabic</item>
     </style>
 
 </resources>

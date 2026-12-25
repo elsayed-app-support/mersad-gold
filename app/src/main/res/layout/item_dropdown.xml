@@ -1,19 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  صف القائمة المنسدلة للـSpinner.
-  النظام بيرسم قائمته فاتحة، وده بيطلع أبيض على أبيض جوه ثيم غامق.
-  الشكل هنا من نفس tokens الحزمة: خلفية سطح غامقة ونص text_primary.
+  عنصر قائمة منسدلة على الغامق.
+  بيحل مكان android.R.layout.simple_spinner_dropdown_item (تخطيط نظام بيطلع فاتح).
+  الاستخدام: ArrayAdapter(this, R.layout.item_dropdown, items)
 -->
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/tvDropdownItem"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:minHeight="48dp"
     android:gravity="center_vertical|start"
-    android:paddingStart="12dp"
-    android:paddingEnd="12dp"
-    android:paddingTop="10dp"
-    android:paddingBottom="10dp"
-    android:textSize="15sp"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:textSize="@dimen/text_body"
     android:textColor="@color/text_primary"
-    android:background="@color/surface_row_top" />
+    android:background="@color/surface_container"
+    android:fontFamily="@font/plex_arabic" />

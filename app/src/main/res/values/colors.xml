@@ -67,6 +67,8 @@
     <color name="surface_container_highest">#FF1A1712</color>
     <color name="surface_bright">#FF1F1B14</color>
     <color name="surface_dim">#FF08080A</color>
+    <!-- مش مستخدمة في الثيم: أتربيوتسها مش موجودة في Material 1.11.0 (شوف tokens.md البند 12).
+         سايبينها معرّفة عشان لما نرقّي Material تبقى جاهزة. -->
     <color name="inverse_surface">#FFF4F1EA</color>
     <color name="inverse_on_surface">#FF08080A</color>
     <color name="inverse_primary">#FF8B6508</color>
