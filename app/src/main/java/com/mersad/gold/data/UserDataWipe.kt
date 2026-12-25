@@ -27,10 +27,12 @@ object UserDataWipe {
         extraPrefs: List<SharedPreferences> = emptyList()
     ) {
         val w = db.writableDatabase
+        // الفحص مؤجّل **قبل** ما نبدأ المعاملة — جوه المعاملة الـPRAGMA بيرمي استثناء
+        // وكان بيخلّي الحذف كله يتوقف من غير ما حد ياخد باله.
+        w.execSQL("PRAGMA defer_foreign_keys = ON")
         w.beginTransaction()
         try {
-            // ترتيب معاكس لتعريف الجداول لتقليل تعارض المفاتيح الأجنبية، والفحص مؤجّل لآخر المعاملة.
-            w.execSQL("PRAGMA defer_foreign_keys = ON")
+            // ترتيب معاكس لتعريف الجداول لتقليل تعارض المفاتيح الأجنبية.
             Schema.TABLE_NAMES.asReversed().forEach { table -> w.delete(table, null, null) }
             w.setTransactionSuccessful()
         } finally {
