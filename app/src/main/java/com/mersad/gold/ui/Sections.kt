@@ -171,12 +171,21 @@ class MoreActivity : BaseActivity() {
             "قبل الشراء" to BeforeBuyingActivity::class.java,
             "أسعار مرجعية تاريخية" to ReferencePricesActivity::class.java,
             "نسخة احتياطية" to BackupActivity::class.java,
-            "فحص الأزرار" to ButtonsCheckActivity::class.java,
             "الإعدادات" to SettingsActivity::class.java,
             "عن التطبيق" to AboutActivity::class.java,
             "سياسة الخصوصية" to PrivacyActivity::class.java
         )
         val c = addCard(body, "الأقسام")
+        // «فحص الأزرار» شاشة تطوير: بندخلها بالانعكاس عشان الكلاس نفسه
+        // موجود في source set الـdebug بس، فمش بيتحسب في نسخة المتجر.
+        if (com.mersad.gold.BuildConfig.DEBUG) {
+            runCatching {
+                val cls = Class.forName("com.mersad.gold.ui.ButtonsCheckActivity")
+                addButton(c, "فحص الأزرار") {
+                    startActivity(android.content.Intent(this, cls))
+                }
+            }
+        }
         items.forEach { (label, target) ->
             addButton(c, label) { startActivity(android.content.Intent(this, target)) }
         }

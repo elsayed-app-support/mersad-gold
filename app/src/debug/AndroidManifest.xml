@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  شاشة «فحص الأزرار» شاشة تطوير: بتتحسب في نسخة debug بس،
+  ومش موجودة خالص في نسخة release اللي بتروح المتجر.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name=".ui.ButtonsCheckActivity" android:exported="false" />
+    </application>
+</manifest>

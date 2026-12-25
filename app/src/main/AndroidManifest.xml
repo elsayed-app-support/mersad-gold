@@ -39,7 +39,6 @@
         <activity android:name=".ui.SettingsActivity" android:exported="false" />
         <activity android:name=".ui.AboutActivity" android:exported="false" />
         <activity android:name=".ui.PrivacyActivity" android:exported="false" />
-        <activity android:name=".ui.ButtonsCheckActivity" android:exported="false" />
         <activity android:name=".ui.BackupActivity" android:exported="false" />
 
         <activity android:name=".ui.ReferencePricesActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
