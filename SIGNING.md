@@ -1,31 +1,40 @@
-# توقيع الإصدار على GitHub Actions
+# توقيع الإصدار — مرصد الذهب
 
-الـworkflow `.github/workflows/release-apk.yml` بيبني APK موقّع من السورس وينشره على Release.
+التوقيع بيحصل **محليًا** على جهاز البناء، مش على GitHub Actions.
 
-## الأسرار المطلوبة (Settings → Secrets and variables → Actions)
+## المفتاح
 
-| السر | قيمته |
-|---|---|
-| `MERSAD_GOLD_KEYSTORE_BASE64` | ناتج `base64 -w0 mersad-gold-release.keystore` |
-| `MERSAD_GOLD_STORE_PASSWORD` | كلمة سر المفتاح (في الـvault) |
-| `MERSAD_GOLD_KEY_ALIAS` | `mersad-gold` |
-| `MERSAD_GOLD_KEY_PASSWORD` | نفس كلمة السر |
+- مفتاح إصدار RSA 4096، صالح لحد ٢٠٥٧-٠٢-٠١.
+- ملف المفتاح: `mersad-gold-release.keystore` — **خارج المستودع** (ملف محلي/نسخة احتياطية عند المالك). المستودع عام، ومفيش فيه أي مفتاح ولا كلمة سر.
+- كلمة السر: في الـvault باسم «مفتاح توقيع تطبيق مرصد الذهب — com.mersad.gold».
+- `keystore.properties` مستثنى من المستودع (`.gitignore`).
 
-من غير `MERSAD_GOLD_KEYSTORE_BASE64` الـworkflow بيفشل عمدًا، عشان مايطلعش APK غير موقّع بالغلط.
+بصمة الشهادة (SHA-256):
 
-## التشغيل
+```
+C7:EC:5B:36:82:8C:7F:03:81:AA:50:E1:0C:9C:90:CF:20:45:1C:58:85:D4:4B:D2:0F:8D:31:E8:2D:2E:10:3B
+```
 
-- دفع tag: `git tag v3.0.0 && git push origin v3.0.0`
-- أو يدوي: Actions → Release APK → Run workflow → اكتب `v3.0.0`
+## البناء والتوقيع
 
-## التحقق بعد التشغيل
+```bash
+./gradlew bundleRelease     # AAB موقّع (اللي بيترفع للمتجر)
+./gradlew assembleRelease   # APK موقّع (للتجربة)
+```
 
-الـworkflow بيطبع بنفسه:
-- `apksigner verify --print-certs` (بصمة الشهادة لازم تطلع `C7:EC:5B:...:10:3B`)
-- `aapt dump badging` (package `com.mersad.gold`، versionCode 11، versionName 3.0.0)
+المخرجات: `app/build/outputs/bundle/release/app-release.aab` و`app/build/outputs/apk/release/app-release.apk`.
 
-## ملاحظة مهمة عن التحميل
+## التحقق بعد البناء
 
-المستودع **خاص**، فأي ملف على Release فيه **بيحتاج تسجيل دخول** بحساب عنده صلاحية على المستودع.
-لو المطلوب لينك تحميل من غير تسجيل دخول، لازم نسخة من الـAPK تكون في مستودع عام
-(مستودع للتنزيل فقط، من غير سورس) أو على GitHub Pages من مستودع عام.
+```bash
+keytool -printcert -jarfile app-release.aab      # البصمة لازم تطابق اللي فوق
+jarsigner -verify app-release.aab
+```
+
+## النشر
+
+- المستودع **عام**: https://github.com/elsayed-app-support/mersad-gold
+- الإصدارات على https://github.com/elsayed-app-support/mersad-gold/releases — التحميل من غير تسجيل دخول.
+- كل إصدار: تاج `vX.Y.Z` + الأصول المرفقة + Release notes.
+
+> ⚠️ أي نسخة جديدة لازم تتوقّع بنفس المفتاح. الملف من غير كلمة السر مالوش فايدة، والكلمة من غير الملف كده.

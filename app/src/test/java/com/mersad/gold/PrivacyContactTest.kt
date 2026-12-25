@@ -49,11 +49,12 @@ class PrivacyContactTest {
     }
 
     @Test
-    fun the_contact_section_puts_the_email_first() {
-        val section = PrivacyText.sections().first { it.title.contains("التواصل") }
-        assertTrue("أول فقرة لازم يكون فيها البريد", section.paragraphs.first().contains(email))
-        assertTrue("القسم بيقول إن مفيش داعي تبعت صور الفواتير في الرسالة",
-            section.paragraphs.any { it.contains("صور الفواتير") })
+    fun the_bundled_copy_names_the_support_email() {
+        // السياسة الكاملة على الصفحة المنشورة؛ اللي في التطبيق ملخص احتياطي،
+        // والمطلوب إنه يذكر البريد عشان المستخدم يلاقي وسيلة تواصل حتى أوفلاين.
+        val all = PrivacyText.sections().joinToString("\n") { it.paragraphs.joinToString("\n") }
+        assertTrue("الملخص لازم يذكر بريد الدعم", all.contains(email))
+        assertTrue("الملخص لازم يوجّه للصفحة المنشورة", all.contains(PrivacyText.PUBLIC_URL))
     }
 
     @Test

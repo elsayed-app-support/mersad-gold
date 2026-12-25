@@ -1,13 +1,12 @@
 package com.mersad.gold
 
 import com.mersad.gold.domain.PrivacyText
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * C2 — نص سياسة الخصوصية لازم يطابق اللي التطبيق بيعمله فعلًا.
- * النص القديم كان بيقول «طلب واحد بس» وبيتكلم عن مسار احتياطي لخادم مرصد — الاتنين مابقوش صح.
+ * نص السياسة داخل التطبيق بقى **ملخص احتياطي قصير** بس.
+ * النسخة الكاملة على الصفحة المنشورة، والاختبار ده بيمنع رجوع النسخة المكرّرة.
  */
 class PrivacyTextTest {
 
@@ -16,36 +15,31 @@ class PrivacyTextTest {
     }
 
     @Test
+    fun the_bundled_copy_is_short_and_points_at_the_published_page() {
+        assertTrue("الملخص لازم يوجّه للصفحة المنشورة", all.contains(PrivacyText.PUBLIC_URL))
+        assertTrue("الملخص طويل أوي — شكله نسخة تانية من السياسة: " + all.length + " حرف", all.length < 1500)
+        assertTrue("أقسام كتير — دي مش نسخة مختصرة: " + PrivacyText.sections().size,
+            PrivacyText.sections().size <= 3)
+    }
+
+    @Test
+    fun the_bundled_copy_does_not_duplicate_the_full_policy() {
+        // الأقسام القانونية الكاملة مكانها الصفحة المنشورة بس.
+        listOf("PDPC", "151", "الأطفال", "المسؤولية والضمانات", "القانون والاختصاص", "نقل البيانات خارج مصر").forEach {
+            assertTrue("«$it» موجودة في التطبيق — دي نسخة مكرّرة من السياسة", !all.contains(it))
+        }
+    }
+
+    @Test
+    fun it_states_the_basic_facts() {
+        assertTrue("لازم يقول إن مفيش جمع بيانات", all.contains("مفيش جمع بيانات") || all.contains("مفيش حساب"))
+        assertTrue("لازم يقول إن البيانات على الجهاز", all.contains("على جهازك"))
+        assertTrue("لازم يذكر الإشعارات في الصلاحيات", all.contains("الإشعارات"))
+        assertTrue("لازم يذكر بريد التواصل", all.contains("elsayed.app.support@gmail.com"))
+    }
+
+    @Test
     fun it_does_not_claim_a_fallback_server_that_no_longer_exists() {
-        // النص الجديد بيقول الحقيقة: مفيش خادم احتياطي، ومفيش مسار تاني.
-        assertTrue(all.contains("مفيش خادم احتياطي"))
-        assertFalse(all.contains("مسار احتياطي"))
-    }
-
-    @Test
-    fun it_mentions_the_version_check_request_from_the_about_screen() {
-        assertTrue(all.contains("عن التطبيق"))
-        assertTrue(all.contains("GitHub"))
-    }
-
-    @Test
-    fun it_states_that_no_personal_data_or_account_is_collected() {
-        assertTrue(all.contains("مفيش حساب"))
-        assertTrue(all.contains("مش بنطلب اسمك"))
-    }
-
-    @Test
-    fun the_delete_section_matches_what_the_app_actually_clears() {
-        assertTrue(all.contains("سجل التحليلات"))
-        assertTrue(all.contains("جوازات الصفقة"))
-        assertTrue(all.contains("المحفظة"))
-        assertTrue(all.contains("المسودة"))
-        assertTrue(all.contains("كاش صور الكاميرا"))
-    }
-
-    @Test
-    fun the_sections_are_not_empty() {
-        assertTrue(PrivacyText.sections().size >= 4)
-        PrivacyText.sections().forEach { assertTrue(it.title.isNotBlank() && it.paragraphs.isNotEmpty()) }
+        assertTrue(!all.contains("خادم مرصد") && !all.contains("dahabalyoum"))
     }
 }

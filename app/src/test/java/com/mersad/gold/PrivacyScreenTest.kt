@@ -1,185 +1,87 @@
-
 package com.mersad.gold
 
-import android.content.Intent
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.WebView
+import android.widget.Button
 import android.widget.TextView
-import androidx.test.core.app.ApplicationProvider
-import com.mersad.gold.domain.PrivacyText
-import com.mersad.gold.ui.PrivacyActivity
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
+/**
+ * شاشة السياسة: بتعرض الصفحة المنشورة، والنسخة اللي جوه التطبيق ملخص احتياطي قصير بس.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class PrivacyScreenTest {
 
-    private fun buildActivity(): PrivacyActivity {
-        return Robolectric.buildActivity(PrivacyActivity::class.java)
-            .setup()
-            .get()
+    private fun build(): com.mersad.gold.ui.PrivacyActivity =
+        Robolectric.buildActivity(com.mersad.gold.ui.PrivacyActivity::class.java).setup().get()
+            .also { shadowOf(Looper.getMainLooper()).idle() }
+
+    private fun <T : View> collect(root: View, cls: Class<T>): List<T> {
+        val out = ArrayList<T>()
+        fun walk(v: View) {
+            if (cls.isInstance(v)) out.add(cls.cast(v)!!)
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(root)
+        return out
     }
 
-    private fun collectTexts(view: View): List<String> {
-        val result = mutableListOf<String>()
+    private fun texts(root: View): List<String> = collect(root, TextView::class.java).map { it.text?.toString() ?: "" }
 
-        if (view is TextView) {
-            result.add(view.text?.toString().orEmpty())
-        }
-
-        if (view is ViewGroup) {
-            for (index in 0 until view.childCount) {
-                result.addAll(collectTexts(view.getChildAt(index)))
-            }
-        }
-
-        return result
-    }
-
-    private fun findTextView(view: View, expected: String): TextView? {
-        if (view is TextView && view.text?.toString() == expected) {
-            return view
-        }
-
-        if (view is ViewGroup) {
-            for (index in 0 until view.childCount) {
-                val found = findTextView(view.getChildAt(index), expected)
-                if (found != null) return found
-            }
-        }
-
-        return null
+    @Test
+    fun the_published_page_is_what_the_screen_loads() {
+        val a = build()
+        val webs = collect(a.window.decorView, WebView::class.java)
+        assertTrue("مفيش WebView في الشاشة", webs.isNotEmpty())
+        val url = webs.first().url ?: webs.first().originalUrl
+        assertTrue("الصفحة المحمّلة مش السياسة المنشورة: $url",
+            url != null && url.contains("elsayed-app-support.github.io/policies/mersad-gold.html"))
     }
 
     @Test
-    fun allPrivacySectionTitlesAreVisibleOnRealScreen() {
-        val activity = buildActivity()
+    fun the_bundled_fallback_says_it_is_a_fallback() {
+        val a = build()
+        val t = texts(a.window.decorView)
+        assertTrue("الملخص مش مكتوب إنه احتياطي: $t", t.any { it.contains("نسخة مختصرة احتياطية") })
+        assertTrue("الملخص مش بيوجّه للصفحة", t.any { it.contains("elsayed-app-support.github.io/policies") })
+    }
 
-        val visibleTexts = collectTexts(activity.window.decorView)
-
-        PrivacyText.sections().forEach { section ->
-            assertTrue(
-                "Privacy section is missing from screen: ${section.title}",
-                visibleTexts.contains(section.title)
-            )
+    @Test
+    fun the_full_policy_is_not_duplicated_in_the_app() {
+        val a = build()
+        val t = texts(a.window.decorView).joinToString(" ")
+        listOf("المسؤولية والضمانات", "القانون والاختصاص", "الأطفال", "pdpc.gov.eg").forEach {
+            assertTrue("«$it» موجودة جوه التطبيق — دي نسخة مكرّرة من السياسة", !t.contains(it))
         }
     }
 
     @Test
-    fun publishedPolicyButtonOpensCorrectGitHubPagesUrl() {
-        val activity = buildActivity()
-
-        val button = findTextView(
-            activity.window.decorView,
-            "افتح النسخة المنشورة من السياسة"
-        )
-
-        assertNotNull("Published policy button was not found", button)
-
-        button!!.performClick()
-
-        val startedIntent = shadowOf(activity).nextStartedActivity
-
-        assertNotNull("No browser intent was started", startedIntent)
-
-        assertEquals(
-            "Published policy intent must use ACTION_VIEW",
-            Intent.ACTION_VIEW,
-            startedIntent.action
-        )
-
-        val actualUrl = startedIntent.data?.toString().orEmpty()
-
-        assertEquals(
-            "Published policy URL must be GitHub Pages, not Google Drive",
-            PrivacyActivity.PUBLIC_URL,
-            actualUrl
-        )
-
-        assertFalse(
-            "Google Drive must not be used as the published policy URL",
-            actualUrl.contains("drive.google.com", ignoreCase = true)
-        )
+    fun the_open_button_targets_the_published_url() {
+        val a = build()
+        val b = collect(a.window.decorView, Button::class.java)
+            .firstOrNull { it.text?.toString()?.contains("افتح النسخة المنشورة") == true }
+        assertNotNull("مفيش زرار لفتح الصفحة المنشورة", b)
+        b!!.performClick()
+        val next = shadowOf(a).nextStartedActivity
+        assertNotNull("الزرار مفتحش حاجة", next)
+        assertTrue("الزرار فتح: " + next!!.data, next.data.toString().contains("policies/mersad-gold.html"))
     }
 
     @Test
-    fun deletionInstructionsMustReferToMoreScreen() {
-        val deletionText = PrivacyText.sections()
-            .first { it.title.contains("حذف بياناتك") }
-            .paragraphs
-            .joinToString(" ")
-
-        assertTrue(
-            "Deletion instructions must mention the More screen",
-            deletionText.contains("شاشة «المزيد»")
-        )
-
-        assertFalse(
-            "Deletion instructions must not say the deletion is from the home screen",
-            deletionText.contains("الشاشة الرئيسية")
-        )
-    }
-
-    @Test
-    fun privacyPolicyMustNotContainArabicIndicDigits() {
-        val allPolicyText = buildString {
-            append(PrivacyText.LAST_UPDATED)
-            PrivacyText.sections().forEach { section ->
-                append(section.title)
-                section.paragraphs.forEach { append(it) }
-            }
-        }
-
-        val arabicIndicDigits = Regex("[٠١٢٣٤٥٦٧٨٩]")
-
-        assertFalse(
-            "Privacy policy must use Western digits only",
-            arabicIndicDigits.containsMatchIn(allPolicyText)
-        )
-    }
-
-    @Test
-    fun publishedUrlMustNotBeGoogleDrive() {
-        assertFalse(
-            "Google Drive URL is forbidden for the published policy",
-            PrivacyActivity.PUBLIC_URL.contains("drive.google.com")
-        )
-    }
-
-    @Test
-    fun policyMustHaveNonEmptyLegalSections() {
-        val sections = PrivacyText.sections()
-
-        assertTrue("Privacy policy must contain sections", sections.isNotEmpty())
-
-        sections.forEach { section ->
-            assertTrue(
-                "Section title must not be empty",
-                section.title.isNotBlank()
-            )
-
-            assertTrue(
-                "Section must contain at least one paragraph: ${section.title
-}",
-                section.paragraphs.isNotEmpty()
-            )
-
-            section.paragraphs.forEach {
-                assertTrue(
-                    "Privacy paragraph must not be empty",
-                    it.isNotBlank()
-                )
-            }
-        }
+    fun no_drive_link_and_no_arabic_indic_digits_in_the_bundled_copy() {
+        val a = build()
+        val t = texts(a.window.decorView).joinToString(" ")
+        assertTrue("فيه لينك Drive", !t.contains("drive.google.com", ignoreCase = true))
+        assertTrue("فيه أرقام هندية في نص السياسة", !Regex("[٠-٩]").containsMatchIn(t))
     }
 }
-

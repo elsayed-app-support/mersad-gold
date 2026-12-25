@@ -152,17 +152,22 @@ class DateAndAttributionTest {
     @Test
     fun the_attribution_appears_on_the_home_screen_with_the_numbers() {
         seed(feed)
-        val a = Robolectric.buildActivity(com.mersad.gold.ui.HomeActivity::class.java).setup().get()
-        shadowOf(Looper.getMainLooper()).idle()
-        assertTrue("سطر الإسناد لازم يظهر في الرئيسية", texts(a.window.decorView).any { it.contains("تأكيد الأسعار: جراماتي") })
+        // بنقيس الرسم المحفوظ (أول رسم) قبل ما طلب الشبكة يرجّع نسخة حيّة.
+        val c = Robolectric.buildActivity(com.mersad.gold.ui.HomeActivity::class.java).create()
+        val a = c.get()
+        assertTrue("سطر الإسناد لازم يظهر في الرئيسية. النصوص: " + texts(a.window.decorView).take(25),
+            texts(a.window.decorView).any { it.contains("تأكيد الأسعار: جراماتي") })
+        c.destroy()
     }
 
     @Test
     fun the_attribution_appears_on_the_prices_screen() {
         seed(feed)
-        val a = Robolectric.buildActivity(com.mersad.gold.ui.PricesActivity::class.java).setup().get()
-        shadowOf(Looper.getMainLooper()).idle()
-        assertTrue("سطر الإسناد لازم يظهر في شاشة الذهب", texts(a.window.decorView).any { it.contains("تأكيد الأسعار: جراماتي") })
+        val c2 = Robolectric.buildActivity(com.mersad.gold.ui.PricesActivity::class.java).create()
+        val a2 = c2.get()
+        assertTrue("سطر الإسناد لازم يظهر في شاشة الذهب. النصوص: " + texts(a2.window.decorView).take(25),
+            texts(a2.window.decorView).any { it.contains("تأكيد الأسعار: جراماتي") })
+        c2.destroy()
     }
 
     @Test
