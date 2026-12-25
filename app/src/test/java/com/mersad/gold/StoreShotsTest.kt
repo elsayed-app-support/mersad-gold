@@ -66,6 +66,21 @@ class StoreShotsTest {
     private fun findScroll(root: View): android.widget.ScrollView? =
         collect(root, android.widget.ScrollView::class.java).firstOrNull()
 
+    /** بيمرّر الشاشة لحد ما العنوان المطلوب يبقى على أول الشاشة (مفيش قطع في نص كلام). */
+    private fun scrollToTitle(a: Activity, title: String) {
+        val sv = findScroll(a.window.decorView) ?: return
+        val target = collect(a.window.decorView, TextView::class.java)
+            .firstOrNull { it.text?.toString() == title } ?: return
+        var y = 0
+        var v: View? = target
+        while (v != null && v !== sv) {
+            y += v.top
+            v = v.parent as? View
+        }
+        sv.scrollTo(0, y)
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
     private fun shot(activity: Activity, name: String) {
         val dm = activity.resources.displayMetrics
         val w = dm.widthPixels
@@ -89,8 +104,7 @@ class StoreShotsTest {
         seedPrices()
         val a = Robolectric.buildActivity(com.mersad.gold.ui.PricesActivity::class.java).setup().get()
         shadowOf(Looper.getMainLooper()).idle()
-        findScroll(a.window.decorView)?.scrollTo(0, 215)
-        shadowOf(Looper.getMainLooper()).idle()
+        scrollToTitle(a, "الأسعار")
         shot(a, "01-prices")
     }
 
@@ -136,6 +150,10 @@ class StoreShotsTest {
         collect(a.window.decorView, Button::class.java)
             .firstOrNull { it.text.toString().contains("قيّم") }?.performClick()
         shadowOf(Looper.getMainLooper()).idle()
+        // من غير مؤشر كتابة ولا كيبورد في اللقطة
+        collect(a.window.decorView, EditText::class.java).forEach { it.clearFocus() }
+        a.currentFocus?.clearFocus()
+        shadowOf(Looper.getMainLooper()).idle()
         shot(a, "03-before-buying")
     }
 
@@ -150,8 +168,14 @@ class StoreShotsTest {
             .firstOrNull { it.text.toString() == "فحص الأزرار" }
             ?.let { (it.parent as? ViewGroup)?.removeView(it) }
         shadowOf(Looper.getMainLooper()).idle()
-        findScroll(a.window.decorView)?.scrollTo(0, 260)
+        findScroll(a.window.decorView)?.scrollTo(0, 0)
         shadowOf(Looper.getMainLooper()).idle()
         shot(a, "04-more")
+        // لقطة خامسة: تحت خالص عشان «حذف كل بياناتي» تبان
+        findScroll(a.window.decorView)?.let {
+            it.scrollTo(0, it.getChildAt(0).height)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        shot(a, "05-more-delete-all")
     }
 }
