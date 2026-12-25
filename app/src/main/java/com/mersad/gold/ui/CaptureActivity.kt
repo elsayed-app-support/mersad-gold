@@ -8,427 +8,540 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
-import android.graphics.SurfaceTexture
 import android.graphics.Typeface
-import android.hardware.camera2.CameraCaptureSession
-import android.hardware.camera2.CameraCharacteristics
-import android.hardware.camera2.CameraDevice
-import android.hardware.camera2.CameraManager
-import android.hardware.camera2.CaptureRequest
-import android.hardware.camera2.params.StreamConfigurationMap
-import android.media.ImageReader
 import android.net.Uri
 import android.os.Bundle
-import android.os.Handler
-import android.os.HandlerThread
-import android.util.Size
+import android.provider.Settings
 import android.view.Gravity
-import android.view.Surface
-import android.view.TextureView
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageCapture
+import androidx.camera.core.ImageCaptureException
+import androidx.camera.core.Preview
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.mersad.gold.R
+import com.mersad.gold.ocr.OcrEngine
+import com.mersad.gold.ocr.TesseractOcrEngine
 import java.io.File
 
 /**
- * شاشة التصوير (المرحلة ٣): معاينة كاميرا جوه التطبيق + إطار + زرار تصوير + معرض + «اكتب الأرقام».
+ * شاشة الكاميرا (المرحلة ٣) — `capture-spec.md` §٢.
  *
- * مسار جديد بالكامل. مسار «صوّر الفاتورة» القديم في [InvoiceEntryActivity] زي ما هو،
- * ومحدش من ملفاته اتغيّر.
+ * مسار جديد مستقل: مسار «صوّر الفاتورة» القديم في [InvoiceEntryActivity] زي ما هو.
+ * الكاميرا CameraX (PreviewView + ImageCapture) زي ما المواصفة §١١-١ بتقول.
  *
- * الكاميرا هنا camera2 من النظام نفسه — مفيش مكتبة زيادة على الحزمة.
- * لو الجهاز مش بيدعم camera2، أو الإذن مرفوض، الشاشة بترجع لكاميرا النظام
- * (نفس اللي المسار القديم بيعمله) بدل ما تتوقف.
+ * القراءة بتحصل هنا قبل الانتقال: الغالق بيتعطّل والنص «بنقرا الفاتورة…» بيظهر،
+ * ولما القراءة تخلص شاشة المراجعة بتفتح بالنص المقروء.
+ * أي فشل في القراءة بينتهي عند شاشة مراجعة فاضية — مش رسالة خطأ مسدودة (§٣-ب).
  */
 class CaptureActivity : BaseActivity() {
 
     companion object {
-        /** مسار الصورة اللي شاشة المراجعة هتقراها. */
         const val EXTRA_IMAGE_URI = "image_uri"
+        const val EXTRA_RAW_TEXT = "raw_text"
+        const val EXTRA_READ_FAILED = "read_failed"
     }
 
-    private lateinit var previewHost: FrameLayout
-    private lateinit var preview: TextureView
-    private lateinit var hint: TextView
-    private lateinit var shutter: ImageButton
+    private lateinit var previewView: PreviewView
+    private lateinit var dimOverlay: DimOverlay
+    private lateinit var viewfinder: FrameLayout
+    private lateinit var shutter: FrameLayout
+    private lateinit var shutterIcon: ImageView
+    private lateinit var statusText: TextView
+    private lateinit var column: LinearLayout
+    private lateinit var topBar: LinearLayout
+    private lateinit var controlBar: LinearLayout
+    private lateinit var galleryButton: ImageButton
+    private lateinit var flipButton: ImageButton
+    private lateinit var flashLayer: View
 
-    private var cameraDevice: CameraDevice? = null
-    private var session: CameraCaptureSession? = null
-    private var reader: ImageReader? = null
-    private var thread: HandlerThread? = null
-    private var handler: Handler? = null
-    private var backCameraId: String? = null
-    private var jpegSize: Size = Size(1920, 1080)
-    private var pendingUri: Uri? = null
-    private var systemCameraUri: Uri? = null
-    private var cameraFailed = false
-    private var systemCameraLaunched = false
-
-    private val requestPermission =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) startCamera() else useSystemCamera()
-        }
-
-    private val systemCamera =
-        registerForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-            if (ok) systemCameraUri?.let { openReview(it) }
-        }
+    private val ocr: OcrEngine = TesseractOcrEngine()
+    private var imageCapture: ImageCapture? = null
+    private var provider: ProcessCameraProvider? = null
+    private var useFront = false
+    private var busy = false
+    private var lastFile: File? = null
 
     private val pickImage =
         registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-            uri?.let { openReview(it) }
+            uri?.let { openReview(it, null, false) }
+        }
+
+    private val requestPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) bindCamera() else showNoPermissionScreen()
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(buildUi())
-        if (hasCameraPermission()) startCamera() else requestPermission.launch(Manifest.permission.CAMERA)
+        when {
+            hasPermission() -> bindCamera()
+            else -> requestPermission.launch(Manifest.permission.CAMERA)
+        }
     }
 
     // ---------------- الواجهة ----------------
 
     private fun buildUi(): View {
         val root = FrameLayout(this)
-        root.setBackgroundColor(col(R.color.bg_base))
+        root.setBackgroundColor(col(R.color.camera_bg))
 
-        preview = TextureView(this)
-        previewHost = FrameLayout(this)
-        previewHost.addView(preview, FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
-        ))
-        root.addView(previewHost, FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
-        ))
-
-        // الإطار اللي الفاتورة بتتحط جواه.
-        root.addView(CaptureFrame(this), FrameLayout.LayoutParams(
+        previewView = PreviewView(this).apply {
+            scaleType = PreviewView.ScaleType.FILL_CENTER
+            implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+        }
+        root.addView(previewView, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         ))
 
-        // شريط علوي: إغلاق + عنوان.
-        val top = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(8), dp(8), dp(8), dp(8))
-        }
-        val close = ImageButton(this).apply {
-            setImageResource(R.drawable.chevron_right)
-            background = null
-            contentDescription = "رجوع"
-            setColorFilter(col(R.color.text_primary))
-            setOnClickListener { finish() }
-        }
-        top.addView(close, LinearLayout.LayoutParams(dp(44), dp(44)))
-        top.addView(TextView(this).apply {
-            text = "صوّر الفاتورة"
-            textSize = 17f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(col(R.color.text_primary))
-            setPadding(dp(8), 0, 0, 0)
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        root.addView(top, FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP
+        // تظليل بره الإطار (§٢-ب) — بيتحسب من مكان الإطار بعد الـlayout.
+        dimOverlay = DimOverlay(this)
+        root.addView(dimOverlay, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         ))
 
-        // الشريط السفلي: معرض · تصوير · اكتب الأرقام.
-        val bottom = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(16), dp(12), dp(16), dp(18))
-        }
+        root.addView(View(this).apply { setBackgroundResource(R.drawable.bg_scrim_top) },
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(120), Gravity.TOP))
+        root.addView(View(this).apply { setBackgroundResource(R.drawable.bg_scrim_bottom) },
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(170), Gravity.BOTTOM))
 
-        hint = TextView(this).apply {
-            text = "حطّ الفاتورة كاملة جوّا الإطار، والنور ما يكونش عاكس."
-            textSize = 12.5f
-            gravity = Gravity.CENTER
-            setTextColor(col(R.color.text_secondary))
-            setPadding(0, 0, 0, dp(10))
-        }
-        bottom.addView(hint, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(column, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         ))
 
-        val actions = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-
-        val gallery = ImageButton(this).apply {
-            setImageResource(R.drawable.file_text)
-            background = ContextCompat.getDrawable(this@CaptureActivity, R.drawable.bg_icon_button)
-            contentDescription = "اختيار صورة من الجهاز"
-            setColorFilter(col(R.color.gold_text))
-            setOnClickListener {
-                pickImage.launch(
-                    androidx.activity.result.PickVisualMediaRequest(
-                        ActivityResultContracts.PickVisualMedia.ImageOnly
-                    )
-                )
-            }
-        }
-        actions.addView(gallery, LinearLayout.LayoutParams(dp(48), dp(48)))
-
-        val shutterHost = FrameLayout(this)
-        shutter = ImageButton(this).apply {
-            setImageResource(R.drawable.camera)
-            background = ContextCompat.getDrawable(this@CaptureActivity, R.drawable.bg_scan_circle)
-            contentDescription = "تصوير"
-            setColorFilter(col(R.color.gold_100))
-            setOnClickListener { takePhoto() }
-        }
-        shutterHost.addView(shutter, FrameLayout.LayoutParams(
-            resources.getDimensionPixelSize(R.dimen.scan_circle),
-            resources.getDimensionPixelSize(R.dimen.scan_circle),
-            Gravity.CENTER
+        column.addView(buildTopBar())
+        column.addView(buildViewfinder(), LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
         ))
-        val ring = View(this).apply {
-            background = ContextCompat.getDrawable(this@CaptureActivity, R.drawable.bg_scan_ring_dashed)
+        column.addView(buildGuidance())
+        column.addView(buildTypePill())
+        column.addView(buildControlBar())
+
+        // فلاش الالتقاط الأبيض 120ms (§٢-هـ).
+        flashLayer = View(this).apply {
+            setBackgroundColor(Color.WHITE)
+            alpha = 0f
+            isClickable = false
         }
-        val ringInset = resources.getDimensionPixelSize(R.dimen.scan_ring_inset)
-        val ringSize = resources.getDimensionPixelSize(R.dimen.scan_circle) + ringInset * 2
-        shutterHost.addView(ring, FrameLayout.LayoutParams(ringSize, ringSize, Gravity.CENTER))
-        actions.addView(shutterHost, LinearLayout.LayoutParams(0, dp(96), 1f))
-
-        // مكان متماثل مع زرار المعرض عشان الدايرة تفضل في نص الشاشة بالظبط.
-        actions.addView(View(this), LinearLayout.LayoutParams(dp(48), dp(48)))
-
-        bottom.addView(actions, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ))
-
-        val type = Button(this).apply {
-            text = "اكتب الأرقام"
-            isAllCaps = false
-            textSize = 14.5f
-            setBackgroundResource(R.drawable.bg_button_outline)
-            setTextColor(col(R.color.text_secondary))
-            setOnClickListener { openReview(null) }
-        }
-        bottom.addView(type, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(46)
-        ).apply { topMargin = dp(12) })
-
-        root.addView(bottom, FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM
+        root.addView(flashLayer, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         ))
         return root
     }
 
-    /** إطار ذهبي متقطّع + علامات الأركان، جوّه الشاشة. */
-    private class CaptureFrame(context: Context) : View(context) {
-        private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = context.resources.displayMetrics.density * 1.5f
-            color = Color.parseColor("#4DE9C87F")
-            pathEffect = android.graphics.DashPathEffect(
-                floatArrayOf(context.resources.displayMetrics.density * 6f,
-                    context.resources.displayMetrics.density * 5f), 0f
-            )
+    private fun buildTopBar(): View {
+        topBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(18), dp(4), dp(18), dp(4))
         }
-        private val corner = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = context.resources.displayMetrics.density * 3f
-            strokeCap = Paint.Cap.ROUND
-            color = Color.parseColor("#FFE9C87F")
-        }
-        private val rect = RectF()
+        val height = resources.getDimensionPixelSize(R.dimen.header_height)
 
-        override fun onDraw(canvas: Canvas) {
-            super.onDraw(canvas)
-            val inset = width * 0.07f
-            rect.set(inset, height * 0.16f, width - inset, height * 0.80f)
-            val radius = resources.displayMetrics.density * 22f
-            canvas.drawRoundRect(rect, radius, radius, stroke)
-            val arm = resources.displayMetrics.density * 26f
-            fun tick(x: Float, y: Float, dx: Float, dy: Float) {
-                canvas.drawLine(x, y, x + dx, y, corner)
-                canvas.drawLine(x, y, x, y + dy, corner)
-            }
-            tick(rect.left, rect.top, arm, 0f); tick(rect.left, rect.top, 0f, arm)
-            tick(rect.right, rect.top, -arm, 0f); tick(rect.right, rect.top, 0f, arm)
-            tick(rect.left, rect.bottom, arm, 0f); tick(rect.left, rect.bottom, 0f, -arm)
-            tick(rect.right, rect.bottom, -arm, 0f); tick(rect.right, rect.bottom, 0f, -arm)
+        // الفلاش مش في المرحلة دي (§٢-أ): الزرار بيختفي، مش يبقى معطّل باهت.
+        topBar.addView(View(this), LinearLayout.LayoutParams(
+            resources.getDimensionPixelSize(R.dimen.camera_top_button),
+            resources.getDimensionPixelSize(R.dimen.camera_top_button)
+        ))
+
+        val titles = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
         }
+        titles.addView(TextView(this).apply {
+            text = "صوّر الفاتورة"
+            textSize = 15.5f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            setTextColor(col(R.color.gold_50))
+            gravity = Gravity.CENTER
+            setShadowLayer(4f, 0f, 0f, Color.parseColor("#CC000000"))
+        })
+        titles.addView(TextView(this).apply {
+            text = "الفاتورة كلها في الكادر"
+            textSize = 10.5f
+            setTextColor(col(R.color.text_secondary))
+            gravity = Gravity.CENTER
+            setShadowLayer(4f, 0f, 0f, Color.parseColor("#CC000000"))
+        })
+        topBar.addView(titles, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+        val back = glassButton(R.drawable.chevron_left, "رجوع") { finish() }
+        topBar.addView(back, LinearLayout.LayoutParams(
+            resources.getDimensionPixelSize(R.dimen.camera_top_button),
+            resources.getDimensionPixelSize(R.dimen.camera_top_button)
+        ))
+        topBar.minimumHeight = height
+        return topBar
     }
+
+    private fun buildViewfinder(): View {
+        viewfinder = FrameLayout(this)
+        val side = resources.getDimensionPixelSize(R.dimen.viewfinder_inset_h)
+        viewfinder.setPadding(side, dp(8), side, dp(8))
+        val corner = resources.getDimensionPixelSize(R.dimen.viewfinder_corner)
+        // الزاوية الأساسية = أعلى-يسار (0°) · أعلى-يمين 90 · أسفل-يمين 180 · أسفل-يسار 270
+        val specs = listOf(
+            Triple(Gravity.TOP or Gravity.LEFT, 0f, R.drawable.ic_corner_frame),
+            Triple(Gravity.TOP or Gravity.RIGHT, 90f, R.drawable.ic_corner_frame),
+            Triple(Gravity.BOTTOM or Gravity.RIGHT, 180f, R.drawable.ic_corner_frame),
+            Triple(Gravity.BOTTOM or Gravity.LEFT, 270f, R.drawable.ic_corner_frame)
+        )
+        specs.forEach { (gravity, rotation, icon) ->
+            viewfinder.addView(ImageView(this).apply {
+                setImageResource(icon)
+                this.rotation = rotation
+            }, FrameLayout.LayoutParams(corner, corner, gravity))
+        }
+        viewfinder.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            dimOverlay.frame = frameInRoot()
+        }
+        return viewfinder
+    }
+
+    private fun frameInRoot(): RectF {
+        val loc = IntArray(2)
+        viewfinder.getLocationInWindow(loc)
+        val rootLoc = IntArray(2)
+        (dimOverlay.parent as? View)?.getLocationInWindow(rootLoc)
+        return RectF(
+            (loc[0] - rootLoc[0]).toFloat(),
+            (loc[1] - rootLoc[1]).toFloat(),
+            (loc[0] - rootLoc[0] + viewfinder.width).toFloat(),
+            (loc[1] - rootLoc[1] + viewfinder.height).toFloat()
+        )
+    }
+
+    private fun buildGuidance(): View {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(24), dp(16), dp(24), 0)
+        }
+        box.addView(TextView(this).apply {
+            text = "خلّي الفاتورة مفرودة وكاملة في الكادر"
+            textSize = 11f
+            setTextColor(col(R.color.text_tertiary))
+            gravity = Gravity.CENTER
+        })
+        box.addView(TextView(this).apply {
+            text = "والنور على الورق، مش من ورا"
+            textSize = 11f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            setTextColor(col(R.color.text_secondary))
+            gravity = Gravity.CENTER
+        })
+        return box
+    }
+
+    private fun buildTypePill(): View {
+        val pill = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setBackgroundResource(R.drawable.bg_pill_glass)
+            setPadding(dp(16), dp(9), dp(16), dp(9))
+            isClickable = true
+            setOnClickListener { openReview(null, null, false) }
+        }
+        pill.addView(ImageView(this).apply {
+            setImageResource(R.drawable.list)
+            setColorFilter(col(R.color.gold_text))
+        }, LinearLayout.LayoutParams(dp(14), dp(14)).apply { marginEnd = dp(8) })
+        pill.addView(TextView(this).apply {
+            text = "اكتب الأرقام بدل الصورة"
+            textSize = 13f
+            setTextColor(col(R.color.gold_text))
+        })
+        val host = FrameLayout(this).apply {
+            setPadding(0, dp(34), 0, 0)
+            addView(pill, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER
+            ))
+        }
+        return host
+    }
+
+    private fun buildControlBar(): View {
+        controlBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(46), dp(18), dp(46), dp(44))
+        }
+        val side = resources.getDimensionPixelSize(R.dimen.capture_side_button)
+
+        galleryButton = glassButton(R.drawable.ic_image, "اختيار صورة من الجهاز") {
+            pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
+        controlBar.addView(galleryButton, LinearLayout.LayoutParams(side, side))
+
+        shutter = FrameLayout(this).apply {
+            setBackgroundResource(R.drawable.bg_shutter)
+            isClickable = true
+            contentDescription = "تصوير"
+            setOnClickListener { takePhoto() }
+        }
+        shutterIcon = ImageView(this).apply {
+            setImageResource(R.drawable.ic_scan_frame)
+        }
+        val inner = resources.getDimensionPixelSize(R.dimen.capture_inner)
+        shutter.addView(shutterIcon, FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
+        val shutterSize = resources.getDimensionPixelSize(R.dimen.capture_button)
+        controlBar.addView(shutter, LinearLayout.LayoutParams(shutterSize, shutterSize).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            marginStart = dp(16)
+            marginEnd = dp(16)
+        })
+
+        flipButton = glassButton(R.drawable.ic_flip_camera, "تبديل الكاميرا") {
+            useFront = !useFront
+            bindCamera()
+        }
+        controlBar.addView(flipButton, LinearLayout.LayoutParams(side, side))
+
+        statusText = TextView(this).apply {
+            text = ""
+            textSize = 11f
+            gravity = Gravity.CENTER
+            setTextColor(col(R.color.text_secondary))
+        }
+
+        val wrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        wrap.addView(controlBar)
+        wrap.addView(statusText, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(6) })
+        return wrap
+    }
+
+    private fun glassButton(icon: Int, description: String, onClick: () -> Unit): ImageButton =
+        ImageButton(this).apply {
+            setImageResource(icon)
+            background = ContextCompat.getDrawable(this@CaptureActivity, R.drawable.bg_glass_button)
+            contentDescription = description
+            setPadding(dp(9), dp(9), dp(9), dp(9))
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setOnClickListener { onClick() }
+        }
 
     // ---------------- الكاميرا ----------------
 
-    private fun hasCameraPermission(): Boolean =
+    private fun hasPermission(): Boolean =
         ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
-    private fun startCamera() {
-        if (cameraFailed) return
-        preview.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
-            override fun onSurfaceTextureAvailable(st: SurfaceTexture, w: Int, h: Int) = openCamera()
-            override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) {}
-            override fun onSurfaceTextureDestroyed(st: SurfaceTexture) = true
-            override fun onSurfaceTextureUpdated(st: SurfaceTexture) {}
-        }
-        if (preview.isAvailable) openCamera()
-    }
-
-    private fun openCamera() {
-        runCatching {
-            val manager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
-            backCameraId = manager.cameraIdList.firstOrNull { id ->
-                manager.getCameraCharacteristics(id)
-                    .get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK
-            } ?: manager.cameraIdList.firstOrNull()
-            val id = backCameraId ?: error("مفيش كاميرا")
-            val map = manager.getCameraCharacteristics(id)
-                .get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP) as StreamConfigurationMap
-            jpegSize = map.getOutputSizes(android.graphics.ImageFormat.JPEG)
-                ?.filter { it.width <= 4000 && it.height <= 4000 }
-                ?.maxByOrNull { it.width * it.height }
-                ?: Size(1920, 1080)
-
-            thread = HandlerThread("camera").also { it.start() }
-            handler = Handler(thread!!.looper)
-
-            manager.openCamera(id, object : CameraDevice.StateCallback() {
-                override fun onOpened(device: CameraDevice) {
-                    cameraDevice = device
-                    createPreview(device)
-                }
-
-                override fun onDisconnected(device: CameraDevice) {
-                    device.close()
-                    cameraDevice = null
-                }
-
-                override fun onError(device: CameraDevice, error: Int) {
-                    device.close()
-                    cameraDevice = null
-                    useSystemCamera()
-                }
-            }, handler)
-        }.onFailure {
-            cameraFailed = true
-            useSystemCamera()
-        }
-    }
-
-    private fun createPreview(device: CameraDevice) {
-        runCatching {
-            val texture = preview.surfaceTexture ?: return
-            texture.setDefaultBufferSize(jpegSize.width, jpegSize.height)
-            val surface = Surface(texture)
-            reader = ImageReader.newInstance(jpegSize.width, jpegSize.height, android.graphics.ImageFormat.JPEG, 2)
-            reader!!.setOnImageAvailableListener({ r ->
-                val image = r.acquireNextImage() ?: return@setOnImageAvailableListener
-                val uri = pendingUri
-                runCatching {
-                    val bytes = image.planes[0].buffer.let { buf ->
-                        ByteArray(buf.remaining()).also { buf.get(it) }
-                    }
-                    if (uri != null) {
-                        contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
-                    }
-                }
-                image.close()
-                pendingUri = null
-                if (uri != null) runOnUiThread { openReview(uri) }
-            }, handler)
-
-            val surfaces = listOf(surface, reader!!.surface)
-            @Suppress("DEPRECATION")
-            device.createCaptureSession(surfaces, object : CameraCaptureSession.StateCallback() {
-                override fun onConfigured(s: CameraCaptureSession) {
-                    session = s
-                    val request = device.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW).apply {
-                        addTarget(surface)
-                        set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE)
-                    }.build()
-                    runCatching { s.setRepeatingRequest(request, null, handler) }
-                }
-
-                override fun onConfigureFailed(s: CameraCaptureSession) = useSystemCamera()
-            }, handler)
-        }.onFailure { useSystemCamera() }
+    private fun bindCamera() {
+        val future = ProcessCameraProvider.getInstance(this)
+        future.addListener({
+            runCatching {
+                val p = future.get()
+                provider = p
+                val preview = Preview.Builder().build().also { it.surfaceProvider = previewView.surfaceProvider }
+                val capture = ImageCapture.Builder()
+                    .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
+                    .build()
+                imageCapture = capture
+                val selector = if (useFront) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
+                p.unbindAll()
+                p.bindToLifecycle(this, selector, preview, capture)
+            }.onFailure { showNoCameraScreen() }
+        }, ContextCompat.getMainExecutor(this))
     }
 
     private fun takePhoto() {
-        val device = cameraDevice
-        val s = session
-        if (device == null || s == null) {
-            useSystemCamera()
-            return
-        }
-        runCatching {
-            val dir = File(cacheDir, "camera").apply { mkdirs() }
-            val file = File(dir, "invoice_" + System.currentTimeMillis() + ".jpg")
-            val uri = FileProvider.getUriForFile(this, packageName + ".fileprovider", file)
-            pendingUri = uri
-            val surface = reader!!.surface
-            val request = device.createCaptureRequest(CameraDevice.TEMPLATE_STILL_CAPTURE).apply {
-                addTarget(surface)
-                set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE)
-                set(CaptureRequest.JPEG_ORIENTATION, jpegOrientation())
-            }.build()
-            s.capture(request, null, handler)
-        }.onFailure {
-            pendingUri = null
-            useSystemCamera()
-        }
-    }
+        if (busy) return
+        val capture = imageCapture ?: run { showNoCameraScreen(); return }
+        busy = true
+        shutter.isEnabled = false
+        shutter.alpha = 0.5f
+        statusText.text = "بنقرا الفاتورة…"
+        shutter.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+        flashLayer.animate().alpha(0.9f).setDuration(60).withEndAction {
+            flashLayer.animate().alpha(0f).setDuration(60).start()
+        }.start()
 
-    private fun jpegOrientation(): Int {
-        val rotation = @Suppress("DEPRECATION") windowManager.defaultDisplay.rotation
-        return when (rotation) {
-            Surface.ROTATION_90 -> 90
-            Surface.ROTATION_180 -> 180
-            Surface.ROTATION_270 -> 270
-            else -> 0
-        }
-    }
-
-    /** كاميرا النظام — نفس اللي المسار القديم بيعمله، من غير إذن كاميرا. */
-    private fun useSystemCamera() {
-        // النداء ممكن يجي من خيط الكاميرا؛ تشغيل النشاط لازم من الخيط الرئيسي.
-        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
-            runOnUiThread { useSystemCamera() }
-            return
-        }
-        if (systemCameraLaunched) return
-        systemCameraLaunched = true
-        hint.text = "معاينة الكاميرا مش متاحة على الجهاز ده — بنفتح كاميرا النظام."
-        val dir = File(cacheDir, "camera").apply { mkdirs() }
+        val dir = File(filesDir, "invoices").apply { mkdirs() }
         val file = File(dir, "invoice_" + System.currentTimeMillis() + ".jpg")
-        val uri = FileProvider.getUriForFile(this, packageName + ".fileprovider", file)
-        systemCameraUri = uri
-        runCatching { systemCamera.launch(uri) }.onFailure {
-            toastMsg("مفيش كاميرا متاحة — اختار صورة من الجهاز أو اكتب الأرقام.")
+        lastFile = file
+        val options = ImageCapture.OutputFileOptions.Builder(file).build()
+        capture.takePicture(options, ContextCompat.getMainExecutor(this),
+            object : ImageCapture.OnImageSavedCallback {
+                override fun onImageSaved(output: ImageCapture.OutputFileResults) {
+                    val uri = FileProvider.getUriForFile(
+                        this@CaptureActivity, packageName + ".fileprovider", file
+                    )
+                    readAndOpen(uri)
+                }
+
+                override fun onError(exception: ImageCaptureException) {
+                    resetShutter()
+                    toastMsg("الصورة مش واضحة. جرّب تبعد شوية وتصوّر تاني")
+                }
+            })
+    }
+
+    /** القراءة قبل الانتقال — الغالق فاضل متعطّل لحد ما نخلص (§٢-هـ). */
+    private fun readAndOpen(uri: Uri) {
+        ocr.recognizeText(this, uri) { outcome ->
+            outcome.fold(
+                onSuccess = { text ->
+                    if (text.isBlank()) openReview(uri, null, true) else openReview(uri, text, false)
+                },
+                onFailure = { openReview(uri, null, true) }
+            )
         }
     }
 
-    private fun openReview(uri: Uri?) {
+    private fun openReview(uri: Uri?, rawText: String?, failed: Boolean) {
         val intent = Intent(this, ReviewActivity::class.java)
         uri?.let { intent.putExtra(EXTRA_IMAGE_URI, it.toString()) }
+        rawText?.let { intent.putExtra(EXTRA_RAW_TEXT, it) }
+        if (failed) intent.putExtra(EXTRA_READ_FAILED, true)
         startActivity(intent)
+        resetShutter()
     }
 
-    override fun onPause() {
-        super.onPause()
-        runCatching { session?.close() }
-        session = null
-        runCatching { cameraDevice?.close() }
-        cameraDevice = null
+    private fun resetShutter() {
+        busy = false
+        shutter.isEnabled = true
+        shutter.alpha = 1f
+        statusText.text = ""
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        runCatching { reader?.close() }
-        reader = null
-        thread?.quitSafely()
-        thread = null
-        handler = null
+    override fun onResume() {
+        super.onResume()
+        resetShutter()
+    }
+
+    // ---------------- الأذونات والفشل (§٣) ----------------
+
+    private fun showNoPermissionScreen() {
+        showMessageScreen(
+            icon = R.drawable.camera,
+            title = "الكاميرا مقفولة",
+            body = "عشان نقرا الفاتورة محتاجين إذن الكاميرا. الصورة بتفضل على جهازك.",
+            withSettings = true
+        )
+    }
+
+    private fun showNoCameraScreen() {
+        showMessageScreen(
+            icon = R.drawable.camera,
+            title = "مفيش كاميرا على الجهاز",
+            body = "تقدر تختار صورة من المعرض أو تكتب الأرقام بنفسك.",
+            withSettings = false
+        )
+    }
+
+    private fun showMessageScreen(icon: Int, title: String, body: String, withSettings: Boolean) {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(col(R.color.bg_base))
+            setPadding(dp(24), dp(24), dp(24), dp(24))
+        }
+
+        val circle = FrameLayout(this).apply {
+            setBackgroundResource(R.drawable.bg_scan_circle)
+        }
+        circle.addView(ImageView(this).apply {
+            setImageResource(icon)
+            setColorFilter(col(R.color.gold_muted))
+        }, FrameLayout.LayoutParams(dp(40), dp(40), Gravity.CENTER))
+        root.addView(circle, LinearLayout.LayoutParams(dp(72), dp(72)).apply {
+            gravity = Gravity.CENTER
+        })
+
+        root.addView(TextView(this).apply {
+            text = title
+            textSize = 18f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            setTextColor(col(R.color.gold_100))
+            gravity = Gravity.CENTER
+            setPadding(0, dp(18), 0, dp(8))
+        })
+        root.addView(TextView(this).apply {
+            text = body
+            textSize = 12f
+            setTextColor(col(R.color.text_secondary))
+            gravity = Gravity.CENTER
+            setLineSpacing(dp(4).toFloat(), 1f)
+        })
+
+        if (withSettings) {
+            root.addView(goldButton("افتح الإعدادات") {
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", packageName, null)))
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)).apply {
+                topMargin = dp(20)
+            })
+        }
+
+        root.addView(outlineButton("اختار صورة من المعرض") {
+            pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)).apply {
+            topMargin = dp(10)
+        })
+
+        root.addView(TextView(this).apply {
+            text = "اكتب الأرقام بنفسك"
+            textSize = 13f
+            setTextColor(col(R.color.gold_text))
+            gravity = Gravity.CENTER
+            setPadding(0, dp(16), 0, 0)
+            isClickable = true
+            setOnClickListener { openReview(null, null, false) }
+        })
+
+        setContentView(root)
+    }
+
+    private fun goldButton(text: String, onClick: () -> Unit): Button = Button(this).apply {
+        this.text = text
+        isAllCaps = false
+        textSize = 14.5f
+        setBackgroundResource(R.drawable.bg_button_gold)
+        setTextColor(col(R.color.on_gold))
+        setTypeface(null, Typeface.BOLD)
+        setOnClickListener { onClick() }
+    }
+
+    private fun outlineButton(text: String, onClick: () -> Unit): Button = Button(this).apply {
+        this.text = text
+        isAllCaps = false
+        textSize = 14.5f
+        setBackgroundResource(R.drawable.bg_button_outline)
+        setTextColor(col(R.color.btn_outline_text))
+        setOnClickListener { onClick() }
+    }
+
+    /** التظليل بره إطار المشاهدة — تركيز على الورق (§٢-ب). */
+    private class DimOverlay(context: Context) : View(context) {
+        var frame: RectF? = null
+        private val paint = Paint().apply { color = Color.parseColor("#8C000000") }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val f = frame
+            if (f == null) {
+                canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
+                return
+            }
+            canvas.drawRect(0f, 0f, width.toFloat(), f.top, paint)
+            canvas.drawRect(0f, f.bottom, width.toFloat(), height.toFloat(), paint)
+            canvas.drawRect(0f, f.top, f.left, f.bottom, paint)
+            canvas.drawRect(f.right, f.top, width.toFloat(), f.bottom, paint)
+        }
     }
 }

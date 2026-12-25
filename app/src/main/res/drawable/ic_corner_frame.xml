@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- زاوية إطار المشاهدة. واحد بس، وبيتلف في الـlayout:
+     أعلى-يمين 90° · أسفل-يمين 180° · أسفل-يسار 270° -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="@dimen/viewfinder_corner"
+    android:height="@dimen/viewfinder_corner"
+    android:viewportWidth="42"
+    android:viewportHeight="42">
+    <path
+        android:pathData="M4,24 L4,14 A10,10 0 0 1 14,4 L24,4"
+        android:strokeColor="@color/gold_200"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

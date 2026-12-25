@@ -1,203 +1,794 @@
 package com.mersad.gold.ui
 
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
+import android.view.ScaleGestureDetector
+import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AlertDialog
 import com.mersad.gold.R
-import com.mersad.gold.domain.ParseResult
+import com.mersad.gold.domain.FieldStateRow
 import com.mersad.gold.domain.ReviewFields
-import com.mersad.gold.ocr.InvoiceLineParser
-import com.mersad.gold.ocr.OcrEngine
-import com.mersad.gold.ocr.TesseractOcrEngine
+import com.mersad.gold.ocr.InvoiceTextParser
 import com.mersad.gold.prices.PriceStore
+import com.mersad.gold.prices.PricesRepository
+import com.mersad.gold.prices.Snapshot
+import java.math.BigDecimal
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
+import java.util.Locale
 
 /**
- * شاشة المراجعة (المرحلة ٣): كل حقل مقروء من الصورة، قابل للتعديل، واللي مش مقروء «—».
+ * شاشة المراجعة (المرحلة ٣) — `capture-spec.md` §٤ و§٥ و§٧.
  *
- * القراءة بنفس المحرك اللي المحلل بيستخدمه ([TesseractOcrEngine] — tess-two على الجهاز)،
- * ومفيش أي شبكة ولا رقم محسوب: اللي مش في الصورة بيفضل «—» لحد ما المستخدم يكتبه.
+ * ست صفوف من الفاتورة (الصنف · العيار · الوزن · المصنعية · الدمغة · الضريبة)،
+ * وصفين من التطبيق مقفولين (سعر الجرام · الإجمالي المطلوب للمقارنة).
  *
- * التسليم للمحلل بيتم بمسودة بنفس صيغة `invoice_draft` اللي [InvoiceEntryActivity] بيقراها،
- * فالمحلل نفسه ما اتغيّرش ولا سطر.
+ * القواعد: القراءة أولية دايمًا (البانر مش بيتقفل) · اللي مش مقروء «—» مش صفر ·
+ * لوحة أرقام جوه الشاشة مش كيبورد نظام · «كمّل التحليل» معطّل بسبب مكتوب.
  */
 class ReviewActivity : BaseActivity() {
 
-    private lateinit var fieldsHost: LinearLayout
-    private lateinit var statusCard: LinearLayout
-    private val states = LinkedHashMap<String, ReviewFields.FieldState>()
-    private var rawText: String = ""
-    private var parsedItems: List<InvoiceLineParser.DraftItem> = emptyList()
-    private val ocr: OcrEngine = TesseractOcrEngine()
-    private var reading = false
+    companion object {
+        /** العيارات المدعومة — 24 · 21 · 18 بس (STATE.md §٦-١). */
+        val KARATS = listOf(24, 21, 18)
+    }
+
+    private class Row(val key: String, val label: String, val sub: String)
+
+    private val rows = listOf(
+        Row("item", "الصنف", "اختياري"),
+        Row("karat", "العيار", ""),
+        Row("weight", "الوزن", "بالجرام"),
+        Row("workmanship", "المصنعية", "الإجمالي بالجنيه"),
+        Row("stamp", "الدمغة", ""),
+        Row("tax", "الضريبة", "")
+    )
+
+    private val values = LinkedHashMap<String, String?>()
+    private val rowViews = LinkedHashMap<String, View>()
+    private val money: DecimalFormat by lazy {
+        DecimalFormat("#,##0.00", DecimalFormatSymbols(Locale.US))
+    }
+
+    private lateinit var body: LinearLayout
+    private lateinit var sectionHeaderLeft: TextView
+    private lateinit var card: LinearLayout
+    private lateinit var appCard: LinearLayout
+    private lateinit var primary: Button
+    private lateinit var reason: TextView
+    private lateinit var footer: LinearLayout
+    private lateinit var keypad: LinearLayout
+    private lateinit var keypadValue: TextView
+    private lateinit var keypadTitle: TextView
+    private lateinit var keypadUnit: TextView
+
+    private var imageUri: Uri? = null
+    private var edits = false
+    private var activeKey: String? = null
+    private var typed = StringBuilder()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val body = scrollRoot()
-        addTitle(body, "راجع الأرقام")
-        addParagraph(body, "دي قراءة أولية من الصورة، مش أرقام مؤكدة. عدّل اللي محتاج تعديل، واللي مش مقروء سايبه «—».")
+        rows.forEach { values[it.key] = null }
 
-        statusCard = addCard(body, "حالة القراءة")
-        fieldsHost = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        body.addView(fieldsHost, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ))
-
-        val uri = intent.getStringExtra(CaptureActivity.EXTRA_IMAGE_URI)?.let { runCatching { Uri.parse(it) }.getOrNull() }
-        ReviewFields.merge(null).forEach { states[it.spec.key] = it }
-        renderFields()
-
-        if (uri != null) {
-            readImage(uri)
-        } else {
-            statusCard.removeAllViews()
-            addParagraph(statusCard, "مفيش صورة — اكتب الأرقام من الفاتورة باللوحة. اللي مش هتكتبه هيفضل «—».",
-                col(R.color.text_secondary))
+        imageUri = intent.getStringExtra(CaptureActivity.EXTRA_IMAGE_URI)?.let {
+            runCatching { Uri.parse(it) }.getOrNull()
         }
+        val rawText = intent.getStringExtra(CaptureActivity.EXTRA_RAW_TEXT)
+        if (rawText != null) fillFrom(rawText)
 
-        addButton(body, "كمّل في المحلل", primary = true) { handOff() }
-        addButton(body, "صورة تانية") { finish() }
+        setContentView(buildRoot())
+        renderAll()
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                when {
+                    keypad.visibility == View.VISIBLE -> closeKeypad()
+                    edits -> confirmLeave()
+                    else -> finish()
+                }
+            }
+        })
+
+        if (intent.getBooleanExtra(CaptureActivity.EXTRA_READ_FAILED, false)) {
+            toastMsg("مقدرناش نقرا الفاتورة. اكتب الأرقام أو جرّب صورة تانية.")
+        }
     }
 
     // ---------------- القراءة ----------------
 
-    private fun readImage(uri: Uri) {
-        if (reading) return
-        reading = true
-        statusCard.removeAllViews()
-        addParagraph(statusCard, getString(R.string.capture_reading), col(R.color.text_secondary))
-
-        ocr.recognize(this, uri) { outcome ->
-            reading = false
-            statusCard.removeAllViews()
-            outcome.fold(
-                onSuccess = { result: ParseResult ->
-                    rawText = result.rawText
-                    parsedItems = runCatching { InvoiceLineParser.parseLines(result.rawText) }
-                        .getOrDefault(emptyList())
-                    ReviewFields.merge(result).forEach { states[it.spec.key] = it }
-                    val missing = ReviewFields.missingCount(states.values.toList())
-                    addParagraph(
-                        statusCard,
-                        "قُرئ " + (states.size - missing) + " من " + states.size + " حقل. " +
-                            "الباقي «—» ومحتاج كتابة.",
-                        col(if (missing == 0) R.color.text_secondary else R.color.warn_text)
-                    )
-                    result.warnings.forEach { w ->
-                        addParagraph(statusCard, "• " + w, col(R.color.danger))
-                    }
-                    renderFields()
-                    addRawText(result.rawText)
-                },
-                onFailure = { error: Throwable ->
-                    addParagraph(
-                        statusCard,
-                        "تعذّرت قراءة الصورة: " + (error.message ?: "خطأ غير معروف"),
-                        col(R.color.danger)
-                    )
-                    addParagraph(
-                        statusCard,
-                        "اكتب الأرقام من الفاتورة باللوحة — مفيش أي رقم بيتخمّن.",
-                        col(R.color.text_secondary)
-                    )
-                    renderFields()
-                }
-            )
-        }
+    private fun fillFrom(rawText: String) {
+        val parsed = runCatching { InvoiceTextParser.parse(rawText) }.getOrNull() ?: return
+        values["item"] = parsed.value("workType") ?: parsed.value("merchant")
+        values["karat"] = parsed.value("karat")
+        values["weight"] = parsed.value("grossWeight") ?: parsed.value("netWeight")
+        values["workmanship"] = parsed.value("workmanshipTotal") ?: parsed.value("workmanshipPerGram")
+        values["stamp"] = parsed.value("stamp")
+        values["tax"] = parsed.value("tax")
     }
 
-    private fun addRawText(text: String) {
-        if (text.isBlank()) return
-        val card = addCard(fieldsHost, "النص اللي اتقرا من الصورة")
-        val tv = TextView(this).apply {
-            this.text = text.trim()
-            textSize = 11.5f
+    // ---------------- الواجهة ----------------
+
+    private fun buildRoot(): View {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(col(R.color.bg_base))
+        }
+        root.addView(buildHeader())
+
+        val scroll = ScrollView(this)
+        body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), 0, dp(18), dp(16))
+        }
+        scroll.addView(body)
+        root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+
+        body.addView(buildBanner())
+        body.addView(buildSectionHeader(
+            "من الفاتورة",
+            if (imageUri != null) "افتح الصورة ←" else null,
+            null
+        ) { if (imageUri != null) openImage() })
+        card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_card)
+            setPadding(dp(14), dp(2), dp(14), dp(2))
+        }
+        body.addView(card, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(7) })
+
+        body.addView(buildSectionHeader("من التطبيق", null, "ثابت · مش بيتعدّل") { })
+        appCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_card)
+            setPadding(dp(14), dp(2), dp(14), dp(2))
+        }
+        body.addView(appCard, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(7) })
+
+        body.addView(TextView(this).apply {
+            text = "صوّر تاني"
+            textSize = 12f
+            setTextColor(col(R.color.gold_text))
+            gravity = Gravity.CENTER
+            setPadding(0, dp(22), 0, dp(10))
+            isClickable = true
+            setOnClickListener { retake() }
+        })
+        body.addView(TextView(this).apply {
+            text = "الصورة والتحليل بيتحفظوا على جهازك، مفيش حاجة بتترفع"
+            textSize = 9.5f
+            setTextColor(Color.parseColor("#FF6F695E"))
+            gravity = Gravity.CENTER
+        })
+
+        keypad = buildKeypad()
+        keypad.visibility = View.GONE
+        root.addView(keypad, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+
+        root.addView(buildFooter())
+        return root
+    }
+
+    private fun buildHeader(): View {
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(18), dp(6), dp(18), dp(6))
+            minimumHeight = resources.getDimensionPixelSize(R.dimen.header_height)
+        }
+        val info = ImageButton(this).apply {
+            setImageResource(R.drawable.info)
+            background = drawable(R.drawable.bg_icon_button)
+            setColorFilter(col(R.color.text_secondary))
+            contentDescription = "معلومات"
+            setPadding(dp(9), dp(9), dp(9), dp(9))
+            setOnClickListener { showInfo() }
+        }
+        header.addView(info, LinearLayout.LayoutParams(dp(34), dp(34)))
+
+        val titles = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+        titles.addView(TextView(this).apply {
+            text = "راجع القراءة"
+            textSize = 15.5f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            setTextColor(col(R.color.text_primary))
+            gravity = Gravity.CENTER
+        })
+        titles.addView(TextView(this).apply {
+            text = "قراءة أولية · عدّل اللي ناقص"
+            textSize = 10.5f
             setTextColor(col(R.color.text_tertiary))
-            setPadding(0, dp(4), 0, dp(4))
+            gravity = Gravity.CENTER
+        })
+        header.addView(titles, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+        val back = ImageButton(this).apply {
+            setImageResource(R.drawable.chevron_left)
+            background = drawable(R.drawable.bg_icon_button)
+            setColorFilter(col(R.color.text_primary))
+            contentDescription = "رجوع"
+            setPadding(dp(9), dp(9), dp(9), dp(9))
+            setOnClickListener { if (edits) confirmLeave() else finish() }
         }
-        card.addView(tv)
+        header.addView(back, LinearLayout.LayoutParams(dp(34), dp(34)))
+        return header
     }
 
-    // ---------------- الحقول ----------------
-
-    private fun renderFields() {
-        fieldsHost.removeAllViews()
-        val card = addCard(fieldsHost, getString(R.string.review_fields_title))
-        addParagraph(card, getString(R.string.review_fields_hint), col(R.color.text_secondary))
-
-        states.values.forEach { state ->
-            card.addView(rowView(state))
+    private fun buildBanner(): View {
+        val banner = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundResource(R.drawable.bg_banner_warn)
+            setPadding(dp(13), dp(11), dp(13), dp(11))
+        }
+        banner.addView(ImageView(this).apply {
+            setImageResource(R.drawable.triangle_exclamation_point)
+            setColorFilter(col(R.color.state_warn))
+        }, LinearLayout.LayoutParams(dp(15), dp(15)).apply { marginEnd = dp(8) })
+        val text = android.text.SpannableString("قراءة أولية من الصورة. راجع الأرقام قبل ما تكمّل.")
+        text.setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, 24,
+            android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        banner.addView(TextView(this).apply {
+            this.text = text
+            textSize = 11.5f
+            setTextColor(Color.parseColor("#FFE9D2A6"))
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        return banner.also {
+            it.layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(14) }
         }
     }
 
-    private fun rowView(state: ReviewFields.FieldState): ViewGroup {
+    private fun buildSectionHeader(
+        title: String,
+        link: String?,
+        staticNote: String?,
+        onLink: () -> Unit
+    ): View {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(11), 0, dp(11))
-            isClickable = true
-            setOnClickListener { edit(state) }
+            setPadding(dp(2), dp(16), dp(2), 0)
         }
-        val label = TextView(this).apply {
-            text = state.spec.label
-            textSize = fsRowLabel
-            setTextColor(col(R.color.text_secondary))
-        }
-        row.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(TextView(this).apply {
+            text = title
+            textSize = 13f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            setTextColor(col(R.color.text_on_card))
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
-        val value = TextView(this).apply {
-            text = state.display
-            textSize = fsRowValue
-            setTypeface(null, Typeface.BOLD)
+        val left = TextView(this).apply {
+            text = staticNote ?: link.orEmpty()
+            textSize = 10.5f
+            setTextColor(col(R.color.text_tertiary))
             gravity = Gravity.END
-            setTextColor(
-                when {
-                    state.isMissing -> col(R.color.text_disabled)
-                    state.needsReview -> col(R.color.warn_text)
-                    else -> col(R.color.text_primary)
-                }
-            )
+            if (link != null) {
+                setTextColor(col(R.color.gold_text))
+                isClickable = true
+                setOnClickListener { onLink() }
+            }
         }
-        row.addView(value)
+        if (title == "من الفاتورة") sectionHeaderLeft = left
+        row.addView(left)
         return row
     }
 
-    private fun edit(state: ReviewFields.FieldState) {
-        val current = state.value.orEmpty()
-        if (state.spec.kind == ReviewFields.Kind.NUMBER) {
-            KeypadDialog.show(this, state.spec.label, current) { entered ->
-                applyValue(state.spec.key, entered)
-            }
-        } else {
-            KeypadDialog.showText(this, state.spec.label, current) { entered ->
-                applyValue(state.spec.key, entered)
-            }
+    private fun renderAll() {
+        renderRows()
+        renderAppSection()
+        renderFooterState()
+        renderCounter()
+    }
+
+    private fun renderCounter() {
+        if (!::sectionHeaderLeft.isInitialized) return
+        if (imageUri == null) {
+            sectionHeaderLeft.text = ""
+            return
+        }
+        val missing = rows.count { values[it.key].isNullOrBlank() }
+        sectionHeaderLeft.text = when {
+            missing == 0 -> "افتح الصورة ←"
+            else -> "افتح الصورة ← · $missing من ${rows.size} ناقصة"
         }
     }
 
-    /** تعديل قيمة حقل — بيستخدمه الزرار، وبيستخدمه الاختبار كذلك. */
+    private fun renderRows() {
+        card.removeAllViews()
+        rowViews.clear()
+        rows.forEachIndexed { index, row ->
+            if (index > 0) card.addView(View(this).apply {
+                setBackgroundColor(col(R.color.outline_variant))
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
+            card.addView(rowView(row))
+        }
+    }
+
+    private fun rowView(row: Row): View {
+        val holder = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, resources.getDimensionPixelSize(R.dimen.review_row_padding_v), 0,
+                resources.getDimensionPixelSize(R.dimen.review_row_padding_v))
+            isClickable = true
+            setOnClickListener { openEditor(row.key) }
+        }
+        if (activeKey == row.key) holder.setBackgroundColor(col(R.color.row_focus))
+
+        val labelBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        labelBox.addView(TextView(this).apply {
+            text = row.label
+            textSize = 12.5f
+            setTextColor(col(R.color.text_secondary))
+        })
+        if (row.sub.isNotEmpty()) {
+            labelBox.addView(TextView(this).apply {
+                text = row.sub
+                textSize = 9.5f
+                setTextColor(col(R.color.text_tertiary))
+            })
+        }
+        holder.addView(labelBox, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+        val value = TextView(this).apply {
+            text = displayValue(row.key)
+            textSize = 14.5f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            gravity = Gravity.END
+            setTextColor(
+                when {
+                    values[row.key].isNullOrBlank() -> col(R.color.state_warn)
+                    activeKey == row.key -> col(R.color.gold_100)
+                    else -> col(R.color.text_on_card)
+                }
+            )
+        }
+        holder.addView(value)
+        rowViews[row.key] = holder
+        return holder
+    }
+
+    private fun displayValue(key: String): String {
+        val raw = values[key]?.takeIf { it.isNotBlank() } ?: return "—"
+        return when (key) {
+            "karat" -> "عيار $raw"
+            "weight" -> "${trimZeros(raw)} جم"
+            "item" -> raw
+            else -> moneyOrRaw(raw)
+        }
+    }
+
+    private fun renderAppSection() {
+        appCard.removeAllViews()
+        val karat = values["karat"]?.toIntOrNull()
+        val price = gramPrice(karat)
+
+        appCard.addView(appRow(
+            label = "سعر الجرام",
+            sub = if (karat != null && price != null) "عيار $karat · آخر تحديث ${updatedLabel()}" else "مش متاح دلوقتي",
+            value = price?.let { money.format(it) } ?: "—",
+            big = false,
+            locked = true
+        ))
+        appCard.addView(View(this).apply {
+            setBackgroundColor(col(R.color.outline_variant))
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
+
+        val total = computedTotal(price)
+        appCard.addView(appRow(
+            label = "الإجمالي المطلوب للمقارنة",
+            sub = "سعر الجرام × الوزن + المصنعية + الدمغة + الضريبة",
+            value = total?.let { money.format(it) } ?: "—",
+            big = true,
+            locked = true
+        ))
+    }
+
+    private fun appRow(label: String, sub: String, value: String, big: Boolean, locked: Boolean): View {
+        val holder = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, resources.getDimensionPixelSize(R.dimen.review_row_padding_v), 0,
+                resources.getDimensionPixelSize(R.dimen.review_row_padding_v))
+        }
+        val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        left.addView(TextView(this).apply {
+            text = label
+            textSize = if (big) 13f else 12.5f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            setTextColor(col(R.color.text_on_card))
+        })
+        left.addView(TextView(this).apply {
+            text = sub
+            textSize = 9.5f
+            setTextColor(col(R.color.text_tertiary))
+        })
+        holder.addView(left, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+        val valueBox = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        if (locked) {
+            valueBox.addView(ImageView(this).apply {
+                setImageResource(R.drawable.lock)
+                setColorFilter(col(R.color.text_tertiary))
+            }, LinearLayout.LayoutParams(dp(13), dp(13)).apply { marginEnd = dp(6) })
+        }
+        valueBox.addView(TextView(this).apply {
+            text = value
+            textSize = if (big) 16f else 14.5f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            setTextColor(if (big) col(R.color.gold_100) else col(R.color.text_secondary))
+        })
+        holder.addView(valueBox)
+        return holder
+    }
+
+    private fun buildFooter(): View {
+        footer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(8), dp(18), dp(16))
+        }
+        reason = TextView(this).apply {
+            textSize = 10.5f
+            setTextColor(col(R.color.text_tertiary))
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, dp(8))
+            visibility = View.GONE
+        }
+        footer.addView(reason)
+        primary = Button(this).apply {
+            text = "كمّل التحليل"
+            isAllCaps = false
+            textSize = 14.5f
+            setTypeface(null, Typeface.BOLD)
+            setOnClickListener { handOff() }
+        }
+        footer.addView(primary, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(48)
+        ))
+        return footer
+    }
+
+    private fun renderFooterState() {
+        val karat = values["karat"]?.toIntOrNull()
+        val weight = decimal(values["weight"])
+        val price = gramPrice(karat)
+        val why = when {
+            karat == null -> "اختار العيار الأول"
+            weight == null || weight.signum() <= 0 -> "كمّل الوزن والعيار"
+            price == null -> "مستنيين سعر العيار ده"
+            else -> null
+        }
+        primary.isEnabled = why == null
+        primary.setTextColor(col(if (why == null) R.color.on_gold else R.color.state_disabled_text))
+        primary.setBackgroundResource(if (why == null) R.drawable.bg_button_gold else R.drawable.bg_card)
+        primary.alpha = if (why == null) 1f else 0.7f
+        reason.text = why.orEmpty()
+        reason.visibility = if (why == null) View.GONE else View.VISIBLE
+    }
+
+    // ---------------- الحساب ----------------
+
+    private fun decimal(raw: String?): BigDecimal? =
+        raw?.takeIf { it.isNotBlank() }?.let {
+            runCatching { com.mersad.gold.ocr.ArabicNumbers.value(it) }.getOrNull()
+        }
+
+    private fun gramPrice(karat: Int?): BigDecimal? {
+        if (karat == null) return null
+        val snap: Snapshot = runCatching { PricesRepository(this).cached() }.getOrNull() ?: return null
+        return snap.gold(karat.toString())
+    }
+
+    private fun updatedLabel(): String =
+        runCatching { PricesRepository(this).cached()?.updatedLabel }.getOrNull() ?: "—"
+
+    private fun computedTotal(price: BigDecimal?): BigDecimal? {
+        val weight = decimal(values["weight"]) ?: return null
+        if (price == null || weight.signum() <= 0) return null
+        var total = price.multiply(weight)
+        listOf("workmanship", "stamp", "tax").forEach { key ->
+            decimal(values[key])?.let { total = total.add(it) }
+        }
+        return total
+    }
+
+    // ---------------- التعديل ----------------
+
     fun applyValue(key: String, entered: String) {
-        val spec = ReviewFields.spec(key) ?: return
         val clean = entered.trim()
-        states[key] = ReviewFields.FieldState(
-            spec = spec,
-            value = clean.takeIf { it.isNotEmpty() },
-            confidence = 1.0,
-            rawLine = states[key]?.rawLine.orEmpty()
-        )
-        renderFields()
+        values[key] = clean.takeIf { it.isNotEmpty() }
+        edits = true
+        renderAll()
+    }
+
+    private fun openEditor(key: String) {
+        val row = rows.firstOrNull { it.key == key } ?: return
+        if (key == "karat") {
+            showKaratSheet()
+            return
+        }
+        activeKey = key
+        typed = StringBuilder(values[key].orEmpty())
+        keypadTitle.text = "بتعدّل ${row.label}"
+        keypadUnit.text = if (row.sub.isEmpty()) "" else " · ${row.sub}"
+        updateKeypadValue()
+        keypad.visibility = View.VISIBLE
+        footer.visibility = View.INVISIBLE
+        renderRows()
+    }
+
+    private fun closeKeypad() {
+        keypad.visibility = View.GONE
+        footer.visibility = View.VISIBLE
+        activeKey = null
+        renderRows()
+    }
+
+    private fun commitKeypad() {
+        val key = activeKey ?: return
+        val text = typed.toString()
+        val ok = if (text.isEmpty()) {
+            values[key] = null
+            true
+        } else {
+            validate(key, text)
+        }
+        if (ok) {
+            values[key] = text.takeIf { it.isNotEmpty() }
+            edits = true
+            closeKeypad()
+            renderAll()
+        } else {
+            toastMsg("القيمة مش مقبولة — رجّعناها زي ما كانت")
+            closeKeypad()
+        }
+    }
+
+    /** §٧-ب: الوزن ≥ 0.1 · الباقي 0 مسموح · منزلتين عشريتين. */
+    private fun validate(key: String, text: String): Boolean {
+        val decimals = text.substringAfter('.', "").length
+        if (decimals > 2) return false
+        if (!Regex("^[0-9]+(\\.[0-9]{1,2})?$").matches(text)) return false
+        val value = text.toBigDecimalOrNull() ?: return false
+        return when (key) {
+            "weight" -> value >= BigDecimal("0.1")
+            else -> value.signum() >= 0
+        }
+    }
+
+    private fun updateKeypadValue() {
+        keypadValue.text = typed.toString().ifEmpty { "—" }
+    }
+
+    private fun buildKeypad(): View {
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(col(R.color.bg_base))
+            setPadding(dp(18), dp(10), dp(18), dp(18))
+        }
+        val head = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, dp(8))
+        }
+        val titleBox = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        titleBox.addView(TextView(this).apply {
+            textSize = 11f
+            setTextColor(col(R.color.text_tertiary))
+            text = "بتعدّل "
+        })
+        keypadTitle = TextView(this).apply {
+            textSize = 15f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            setTextColor(col(R.color.gold_100))
+        }
+        titleBox.addView(keypadTitle)
+        keypadUnit = TextView(this).apply {
+            textSize = 11f
+            setTextColor(col(R.color.text_tertiary))
+        }
+        titleBox.addView(keypadUnit)
+        head.addView(titleBox, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+        head.addView(TextView(this).apply {
+            text = "إلغاء"
+            textSize = 13f
+            setTextColor(col(R.color.text_tertiary))
+            setPadding(dp(10), dp(6), dp(10), dp(6))
+            isClickable = true
+            setOnClickListener { closeKeypad() }
+        })
+        head.addView(TextView(this).apply {
+            text = "تم"
+            textSize = 13f
+            setTextColor(col(R.color.gold_text))
+            setPadding(dp(10), dp(6), dp(10), dp(6))
+            isClickable = true
+            setOnClickListener { commitKeypad() }
+        })
+        panel.addView(head)
+
+        keypadValue = TextView(this).apply {
+            textSize = 26f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            setTextColor(col(R.color.gold_100))
+            gravity = Gravity.START
+            setPadding(0, dp(2), 0, dp(10))
+        }
+        panel.addView(keypadValue)
+
+        val grid = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+        }
+        listOf(
+            listOf("1", "2", "3"),
+            listOf("4", "5", "6"),
+            listOf("7", "8", "9"),
+            listOf(".", "0", "⌫")
+        ).forEach { line ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutDirection = View.LAYOUT_DIRECTION_LTR
+            }
+            line.forEach { key ->
+                row.addView(keyView(key), LinearLayout.LayoutParams(0, dp(52), 1f).apply {
+                    val gap = resources.getDimensionPixelSize(R.dimen.keypad_gap) / 2
+                    setMargins(gap, gap, gap, gap)
+                })
+            }
+            grid.addView(row)
+        }
+        panel.addView(grid)
+        return panel
+    }
+
+    private fun keyView(key: String): View = TextView(this).apply {
+        text = key
+        textSize = if (key == "." || key == "⌫") 17f else 20f
+        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        gravity = Gravity.CENTER
+        setBackgroundResource(R.drawable.bg_keypad_key)
+        setTextColor(if (key == "." || key == "⌫") col(R.color.gold_text) else col(R.color.text_primary))
+        isClickable = true
+        setOnClickListener {
+            when (key) {
+                "⌫" -> if (typed.isNotEmpty()) typed.deleteCharAt(typed.length - 1)
+                "." -> if (!typed.contains(".")) typed.append('.')
+                else -> if (typed.length < 9) typed.append(key)
+            }
+            updateKeypadValue()
+        }
+    }
+
+    private fun showKaratSheet() {
+        val options = KARATS.map { "عيار $it" }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("العيار")
+            .setItems(options) { _, which ->
+                values["karat"] = KARATS[which].toString()
+                edits = true
+                renderAll()
+            }
+            .show()
+    }
+
+    private fun showInfo() {
+        AlertDialog.Builder(this)
+            .setTitle("إيه اللي بيتقرا وإيه اللي بيتحسب")
+            .setMessage(
+                "القراءة من الصورة على الجهاز بس، ومفيش حاجة بتترفع.\n\n" +
+                    "الأرقام دي قراءة أولية: إنت اللي بتعتمدها.\n" +
+                    "سعر الجرام من بيانات التطبيق لنفس العيار، والإجمالي المطلوب للمقارنة " +
+                    "= سعر الجرام × الوزن + المصنعية + الدمغة + الضريبة.\n\n" +
+                    "التحليل استرشادي ومش إثبات غلط على التاجر."
+            )
+            .setPositiveButton("تمام", null)
+            .show()
+    }
+
+    private fun openImage() {
+        val uri = imageUri ?: return
+        val image = ImageView(this).apply {
+            setImageURI(uri)
+            scaleType = ImageView.ScaleType.MATRIX
+        }
+        val matrix = Matrix()
+        image.imageMatrix = matrix
+        var scale = 1f
+        val detector = ScaleGestureDetector(this, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScale(d: ScaleGestureDetector): Boolean {
+                scale = (scale * d.scaleFactor).coerceIn(1f, 5f)
+                matrix.setScale(scale, scale)
+                image.imageMatrix = matrix
+                return true
+            }
+        })
+        image.setOnTouchListener { v, event ->
+            detector.onTouchEvent(event)
+            v.performClick()
+            true
+        }
+        AlertDialog.Builder(this)
+            .setTitle("الصورة اللي قريت منها")
+            .setView(image)
+            .setPositiveButton("قفل", null)
+            .show()
+    }
+
+    private fun retake() {
+        if (edits) {
+            AlertDialog.Builder(this)
+                .setMessage("القراءة الجديدة هتمسح اللي عدّلته. تكمّل؟")
+                .setNegativeButton("لأ", null)
+                .setPositiveButton("أيوه") { _, _ -> finish() }
+                .show()
+        } else {
+            finish()
+        }
+    }
+
+    private fun confirmLeave() {
+        AlertDialog.Builder(this)
+            .setMessage("تسيب التحليل؟")
+            .setNegativeButton("لأ", null)
+            .setPositiveButton("سيب") { _, _ -> finish() }
+            .show()
     }
 
     // ---------------- التسليم ----------------
 
     private fun handOff() {
-        val draft = ReviewFields.draftJson(states.values.toList(), parsedItems)
-        PriceStore(this).putString("invoice_draft", draft)
-        toastMsg("البيانات اتسلّمت للمحلل")
+        val states = listOf(
+            "workType" to "item",
+            "karat" to "karat",
+            "grossWeight" to "weight",
+            "workmanshipTotal" to "workmanship",
+            "stamp" to "stamp",
+            "tax" to "tax"
+        ).mapNotNull { (parserKey, uiKey) ->
+            val spec = ReviewFields.spec(parserKey) ?: return@mapNotNull null
+            ReviewFields.FieldState(spec, values[uiKey], 1.0, "")
+        }
+        PriceStore(this).putString("invoice_draft", ReviewFields.draftJson(states))
         startActivity(Intent(this, InvoiceEntryActivity::class.java))
     }
+
+    // ---------------- أدوات ----------------
+
+    private fun trimZeros(raw: String): String =
+        if (raw.contains('.')) raw.trimEnd('0').trimEnd('.') else raw
+
+    private fun moneyOrRaw(raw: String): String {
+        val d = decimal(raw) ?: return raw
+        return money.format(d)
+    }
+
+    private fun drawable(id: Int) =
+        androidx.core.content.ContextCompat.getDrawable(this, id)
 }

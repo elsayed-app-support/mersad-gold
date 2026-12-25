@@ -103,4 +103,18 @@
     <color name="surface">@color/surface_card_top</color>
     <color name="surface_alt">@color/surface_row_top</color>
     <color name="divider">@color/border_hair</color>
+
+    <color name="banner_warn_stroke">#42E0A93B</color>
+
+    <color name="camera_bg">#FF0A0C0D</color>
+
+    <color name="glass_scrim">#9E0C0C0E</color>
+
+    <color name="glass_stroke">#24FFFFFF</color>
+
+    <color name="row_focus">#0FE9C87F</color>
+
+    <color name="scrim_top">#D908080A</color>
+
+    <color name="scrim_bottom">#F508080A</color>
 </resources>

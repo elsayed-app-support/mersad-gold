@@ -80,6 +80,13 @@ dependencies {
     implementation("com.google.android.material:material:1.11.0")
     implementation("com.rmtheis:tess-two:9.1.0")
 
+    // شاشة التصوير (المرحلة ٣): CameraX — مواصفة capture-spec §11-١ بتقول PreviewView + ImageCapture
+    // وممنوع camera2 خام.
+    implementation("androidx.camera:camera-core:1.4.2")
+    implementation("androidx.camera:camera-camera2:1.4.2")
+    implementation("androidx.camera:camera-lifecycle:1.4.2")
+    implementation("androidx.camera:camera-view:1.4.2")
+
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.12.2")
     testImplementation("androidx.test:core:1.5.0")
