@@ -122,6 +122,20 @@ class ReviewScreenTest {
         assertTrue(texts.toString(), texts.any { it.contains("600") })
     }
 
+    @Test
+    fun `المحلل بيقف لو العيار مش محدد بدل ما يفترض 21`() {
+        val draft = "{\"rows\":[{\"name\":\"\",\"karat\":0,\"grams\":\"4\",\"millis\":\"\"," +
+            "\"count\":\"\",\"price\":\"\",\"work\":\"\",\"discount\":\"\",\"stonesGrams\":\"\"," +
+            "\"stonesMillis\":\"\",\"stonesKnown\":false,\"cashbackPackaging\":\"\"}]," +
+            "\"stated\":\"\",\"mode\":\"BUY\",\"metaMerchant\":\"\",\"metaInvoiceNo\":\"\"," +
+            "\"metaInvoiceDate\":\"\",\"metaNotes\":\"\"}"
+        val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        PriceStore(app).putString("invoice_draft", draft)
+        val entry = Robolectric.buildActivity(InvoiceEntryActivity::class.java).setup().get()
+        val texts = texts(entry.window.decorView.findViewById(android.R.id.content))
+        assertTrue(texts.toString(), texts.any { it.contains("حدّد العيار") })
+    }
+
     private fun findText(view: View, label: String): View? {
         if (view is TextView && view.text?.toString() == label) return view
         if (view is ViewGroup) {

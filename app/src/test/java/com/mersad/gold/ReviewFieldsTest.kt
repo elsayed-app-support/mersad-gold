@@ -50,6 +50,17 @@ class ReviewFieldsTest {
     }
 
     @Test
+    fun `العيار اللي مش مقروء بيفضل صفر ومش 21 مخترع`() {
+        val parsed = ParseResult(
+            fields = listOf(ExtractedField("grossWeight", "الوزن", "4", "", 0.85)),
+            rawText = ""
+        )
+        val draft = ReviewFields.draftJson(ReviewFields.merge(parsed))
+        assertTrue(draft, draft.contains("\"karat\":0"))
+        assertFalse(draft, draft.contains("\"karat\":21"))
+    }
+
+    @Test
     fun `المسودة بنفس مفاتيح محلل الفواتير`() {
         val parsed = ParseResult(
             fields = listOf(
@@ -72,6 +83,6 @@ class ReviewFieldsTest {
         assertTrue(draft, draft.contains("\"mode\":\"BUY\""))
         assertTrue(draft, draft.contains("\"grams\":\"4\""))
         assertTrue(draft, draft.contains("\"millis\":\"\""))
-        assertTrue(draft, draft.contains("\"karat\":21"))
+        assertTrue(draft, draft.contains("\"karat\":0"))
     }
 }

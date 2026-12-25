@@ -105,7 +105,7 @@ object ReviewFields {
             val stones = wholeAndMillis(valueOf(states, "stoneWeight"))
             addRow(
                 name = valueOf(states, "workType") ?: "",
-                karat = valueOf(states, "karat")?.toIntOrNull() ?: 21,
+                karat = valueOf(states, "karat")?.toIntOrNull() ?: 0,
                 grams = weight.first,
                 millis = weight.second,
                 price = valueOf(states, "gramPrice") ?: "",
@@ -120,7 +120,7 @@ object ReviewFields {
                 val stones = wholeAndMillis(d.stonesGrams?.toPlainString())
                 addRow(
                     name = d.name,
-                    karat = if (d.karat == 0) 21 else d.karat,
+                    karat = d.karat,
                     grams = wholeAndMillis(w).first,
                     millis = wholeAndMillis(w).second,
                     price = d.gramPrice?.toPlainString() ?: "",

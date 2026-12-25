@@ -163,7 +163,7 @@ class ReviewActivity : BaseActivity() {
 
         body.addView(TextView(this).apply {
             text = "صوّر تاني"
-            textSize = 12f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_body_sm))
             setTextColor(col(R.color.gold_text))
             gravity = Gravity.CENTER
             setPadding(0, dp(22), 0, dp(10))
@@ -172,7 +172,7 @@ class ReviewActivity : BaseActivity() {
         })
         body.addView(TextView(this).apply {
             text = "الصورة والتحليل بيتحفظوا على جهازك، مفيش حاجة بتترفع"
-            textSize = 9.5f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_nano))
             setTextColor(Color.parseColor("#FF6F695E"))
             gravity = Gravity.CENTER
         })
@@ -210,14 +210,14 @@ class ReviewActivity : BaseActivity() {
         }
         titles.addView(TextView(this).apply {
             text = "راجع القراءة"
-            textSize = 15.5f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_h2))
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             setTextColor(col(R.color.text_primary))
             gravity = Gravity.CENTER
         })
         titles.addView(TextView(this).apply {
             text = "قراءة أولية · عدّل اللي ناقص"
-            textSize = 10.5f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_caption))
             setTextColor(col(R.color.text_tertiary))
             gravity = Gravity.CENTER
         })
@@ -251,7 +251,7 @@ class ReviewActivity : BaseActivity() {
             android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
         banner.addView(TextView(this).apply {
             this.text = text
-            textSize = 11.5f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_label))
             setTextColor(Color.parseColor("#FFE9D2A6"))
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         return banner.also {
@@ -274,14 +274,14 @@ class ReviewActivity : BaseActivity() {
         }
         row.addView(TextView(this).apply {
             text = title
-            textSize = 13f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_button_small))
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             setTextColor(col(R.color.text_on_card))
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
         val left = TextView(this).apply {
             text = staticNote ?: link.orEmpty()
-            textSize = 10.5f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_caption))
             setTextColor(col(R.color.text_tertiary))
             gravity = Gravity.END
             if (link != null) {
@@ -340,13 +340,13 @@ class ReviewActivity : BaseActivity() {
         val labelBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         labelBox.addView(TextView(this).apply {
             text = row.label
-            textSize = 12.5f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_body))
             setTextColor(col(R.color.text_secondary))
         })
         if (row.sub.isNotEmpty()) {
             labelBox.addView(TextView(this).apply {
                 text = row.sub
-                textSize = 9.5f
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_nano))
                 setTextColor(col(R.color.text_tertiary))
             })
         }
@@ -354,7 +354,7 @@ class ReviewActivity : BaseActivity() {
 
         val value = TextView(this).apply {
             text = displayValue(row.key)
-            textSize = 14.5f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_button))
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             gravity = Gravity.END
             setTextColor(
@@ -422,7 +422,7 @@ class ReviewActivity : BaseActivity() {
         })
         left.addView(TextView(this).apply {
             text = sub
-            textSize = 9.5f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_nano))
             setTextColor(col(R.color.text_tertiary))
         })
         holder.addView(left, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -453,7 +453,7 @@ class ReviewActivity : BaseActivity() {
             setPadding(dp(18), dp(8), dp(18), dp(16))
         }
         reason = TextView(this).apply {
-            textSize = 10.5f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_caption))
             setTextColor(col(R.color.text_tertiary))
             gravity = Gravity.CENTER
             setPadding(0, 0, 0, dp(8))
@@ -463,7 +463,7 @@ class ReviewActivity : BaseActivity() {
         primary = Button(this).apply {
             text = "كمّل التحليل"
             isAllCaps = false
-            textSize = 14.5f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_button))
             setTypeface(null, Typeface.BOLD)
             setOnClickListener { handOff() }
         }
@@ -598,18 +598,18 @@ class ReviewActivity : BaseActivity() {
         }
         val titleBox = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         titleBox.addView(TextView(this).apply {
-            textSize = 11f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_label))
             setTextColor(col(R.color.text_tertiary))
             text = "بتعدّل "
         })
         keypadTitle = TextView(this).apply {
-            textSize = 15f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_h2))
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             setTextColor(col(R.color.gold_100))
         }
         titleBox.addView(keypadTitle)
         keypadUnit = TextView(this).apply {
-            textSize = 11f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_label))
             setTextColor(col(R.color.text_tertiary))
         }
         titleBox.addView(keypadUnit)
@@ -617,7 +617,7 @@ class ReviewActivity : BaseActivity() {
 
         head.addView(TextView(this).apply {
             text = "إلغاء"
-            textSize = 13f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_button_small))
             setTextColor(col(R.color.text_tertiary))
             setPadding(dp(10), dp(6), dp(10), dp(6))
             isClickable = true
@@ -625,7 +625,7 @@ class ReviewActivity : BaseActivity() {
         })
         head.addView(TextView(this).apply {
             text = "تم"
-            textSize = 13f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_button_small))
             setTextColor(col(R.color.gold_text))
             setPadding(dp(10), dp(6), dp(10), dp(6))
             isClickable = true
@@ -634,7 +634,7 @@ class ReviewActivity : BaseActivity() {
         panel.addView(head)
 
         keypadValue = TextView(this).apply {
-            textSize = 26f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_h1))
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             setTextColor(col(R.color.gold_100))
             gravity = Gravity.START
@@ -791,4 +791,6 @@ class ReviewActivity : BaseActivity() {
 
     private fun drawable(id: Int) =
         androidx.core.content.ContextCompat.getDrawable(this, id)
+
+    private fun size(dimen: Int): Float = resources.getDimension(dimen)
 }

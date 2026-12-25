@@ -172,7 +172,7 @@ class CaptureActivity : BaseActivity() {
         }
         titles.addView(TextView(this).apply {
             text = "صوّر الفاتورة"
-            textSize = 15.5f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_h2))
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             setTextColor(col(R.color.gold_50))
             gravity = Gravity.CENTER
@@ -180,7 +180,7 @@ class CaptureActivity : BaseActivity() {
         })
         titles.addView(TextView(this).apply {
             text = "الفاتورة كلها في الكادر"
-            textSize = 10.5f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_caption))
             setTextColor(col(R.color.text_secondary))
             gravity = Gravity.CENTER
             setShadowLayer(4f, 0f, 0f, Color.parseColor("#CC000000"))
@@ -203,10 +203,10 @@ class CaptureActivity : BaseActivity() {
         val corner = resources.getDimensionPixelSize(R.dimen.viewfinder_corner)
         // الزاوية الأساسية = أعلى-يسار (0°) · أعلى-يمين 90 · أسفل-يمين 180 · أسفل-يسار 270
         val specs = listOf(
-            Triple(Gravity.TOP or Gravity.LEFT, 0f, R.drawable.ic_corner_frame),
-            Triple(Gravity.TOP or Gravity.RIGHT, 90f, R.drawable.ic_corner_frame),
-            Triple(Gravity.BOTTOM or Gravity.RIGHT, 180f, R.drawable.ic_corner_frame),
-            Triple(Gravity.BOTTOM or Gravity.LEFT, 270f, R.drawable.ic_corner_frame)
+            Triple(Gravity.TOP or Gravity.START, 0f, R.drawable.ic_corner_frame),
+            Triple(Gravity.TOP or Gravity.END, 90f, R.drawable.ic_corner_frame),
+            Triple(Gravity.BOTTOM or Gravity.END, 180f, R.drawable.ic_corner_frame),
+            Triple(Gravity.BOTTOM or Gravity.START, 270f, R.drawable.ic_corner_frame)
         )
         specs.forEach { (gravity, rotation, icon) ->
             viewfinder.addView(ImageView(this).apply {
@@ -241,13 +241,13 @@ class CaptureActivity : BaseActivity() {
         }
         box.addView(TextView(this).apply {
             text = "خلّي الفاتورة مفرودة وكاملة في الكادر"
-            textSize = 11f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_label))
             setTextColor(col(R.color.text_tertiary))
             gravity = Gravity.CENTER
         })
         box.addView(TextView(this).apply {
             text = "والنور على الورق، مش من ورا"
-            textSize = 11f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_label))
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             setTextColor(col(R.color.text_secondary))
             gravity = Gravity.CENTER
@@ -270,7 +270,7 @@ class CaptureActivity : BaseActivity() {
         }, LinearLayout.LayoutParams(dp(14), dp(14)).apply { marginEnd = dp(8) })
         pill.addView(TextView(this).apply {
             text = "اكتب الأرقام بدل الصورة"
-            textSize = 13f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_button_small))
             setTextColor(col(R.color.gold_text))
         })
         val host = FrameLayout(this).apply {
@@ -321,7 +321,7 @@ class CaptureActivity : BaseActivity() {
 
         statusText = TextView(this).apply {
             text = ""
-            textSize = 11f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_label))
             gravity = Gravity.CENTER
             setTextColor(col(R.color.text_secondary))
         }
@@ -473,7 +473,7 @@ class CaptureActivity : BaseActivity() {
 
         root.addView(TextView(this).apply {
             text = title
-            textSize = 18f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_h3))
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             setTextColor(col(R.color.gold_100))
             gravity = Gravity.CENTER
@@ -481,7 +481,7 @@ class CaptureActivity : BaseActivity() {
         })
         root.addView(TextView(this).apply {
             text = body
-            textSize = 12f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_body_sm))
             setTextColor(col(R.color.text_secondary))
             gravity = Gravity.CENTER
             setLineSpacing(dp(4).toFloat(), 1f)
@@ -504,7 +504,7 @@ class CaptureActivity : BaseActivity() {
 
         root.addView(TextView(this).apply {
             text = "اكتب الأرقام بنفسك"
-            textSize = 13f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_button_small))
             setTextColor(col(R.color.gold_text))
             gravity = Gravity.CENTER
             setPadding(0, dp(16), 0, 0)
@@ -518,7 +518,7 @@ class CaptureActivity : BaseActivity() {
     private fun goldButton(text: String, onClick: () -> Unit): Button = Button(this).apply {
         this.text = text
         isAllCaps = false
-        textSize = 14.5f
+        setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_button))
         setBackgroundResource(R.drawable.bg_button_gold)
         setTextColor(col(R.color.on_gold))
         setTypeface(null, Typeface.BOLD)
@@ -528,7 +528,7 @@ class CaptureActivity : BaseActivity() {
     private fun outlineButton(text: String, onClick: () -> Unit): Button = Button(this).apply {
         this.text = text
         isAllCaps = false
-        textSize = 14.5f
+        setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size(R.dimen.text_button))
         setBackgroundResource(R.drawable.bg_button_outline)
         setTextColor(col(R.color.btn_outline_text))
         setOnClickListener { onClick() }
@@ -552,4 +552,6 @@ class CaptureActivity : BaseActivity() {
             canvas.drawRect(f.right, f.top, width.toFloat(), f.bottom, paint)
         }
     }
+
+    private fun size(dimen: Int): Float = resources.getDimension(dimen)
 }
