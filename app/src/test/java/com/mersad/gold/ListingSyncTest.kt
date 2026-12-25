@@ -22,10 +22,9 @@ class ListingSyncTest {
 
     @Test
     fun every_about_us_line_is_in_the_store_listing() {
-        val text = listing() ?: run {
-            println("LISTING NOT FOUND — skipped")
-            return
-        }
+        val found = listing()
+        org.junit.Assert.assertNotNull("ملف الليستنج مش موجود في store/listing-ar.md — الاختبار مش هيتخطى", found)
+        val text = found!!
         val norm = { s: String -> s.replace("\u00A0", " ").replace("•", " ").replace("**", "").replace(Regex("\\s+"), " ").trim() }
         val flat = norm(text)
         assertTrue("الجملة الافتتاحية مش في الليستنج", flat.contains(norm(AboutUsText.LEAD)))
@@ -41,7 +40,9 @@ class ListingSyncTest {
 
     @Test
     fun the_listing_respects_the_store_limits() {
-        val text = listing() ?: return
+        val found = listing()
+        org.junit.Assert.assertNotNull("ملف الليستنج مش موجود في store/listing-ar.md — الاختبار مش هيتخطى", found)
+        val text = found!!
         val title = Regex("## اسم التطبيق[^\\n]*\\n+([^\\n]+)").find(text)?.groupValues?.get(1)?.trim().orEmpty()
         val short = Regex("## الوصف القصير[^\\n]*\\n+([^\\n]+)").find(text)?.groupValues?.get(1)?.trim().orEmpty()
         val full = Regex("## الوصف الكامل[^\\n]*\\n+([\\s\\S]*?)\\n\\n_\\(الطول").find(text)?.groupValues?.get(1)?.trim().orEmpty()

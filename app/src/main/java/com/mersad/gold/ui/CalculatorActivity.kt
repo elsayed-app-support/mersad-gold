@@ -48,7 +48,7 @@ class CalculatorActivity : BaseActivity() {
             }
             if (price == null) {
                 addParagraph(out, "السعر مش متاح دلوقتي لعيار $karat — مفيش حساب برقم تقديري.", col(R.color.danger))
-                addParagraph(out, "افتح شاشة أسعار الذهب عشان السعر يتسجل، وبعدها الحاسبة تشتغل.")
+                addParagraph(out, "افتح شاشة الأسعار عشان السعر يتسجل، وبعدها الحاسبة تشتغل.")
                 return@addButton
             }
             val goldValue = g.multiply(price).setScale(2, RoundingMode.HALF_UP)
@@ -67,7 +67,7 @@ class CalculatorActivity : BaseActivity() {
         }
 
         if (snap == null) {
-            addParagraph(body, "السعر مش متاح دلوقتي: مفيش سعر محفوظ من «الذهب اليوم» على الجهاز. افتح شاشة أسعار الذهب مرة، وبعدها الحاسبة تشتغل.", col(R.color.danger))
+            addParagraph(body, "السعر مش متاح دلوقتي: مفيش سعر محفوظ من ملف الأسعار الموحّد على الجهاز. افتح شاشة أسعار الذهب مرة، وبعدها الحاسبة تشتغل.", col(R.color.danger))
         }
     }
 

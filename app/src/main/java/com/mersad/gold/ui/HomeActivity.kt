@@ -85,7 +85,9 @@ class HomeActivity : BaseActivity() {
     private fun refreshUpdate() {
         val checker = com.mersad.gold.update.UpdateChecker(this)
         if (!checker.shouldCheck()) {
-            checker.newerThanInstalled()?.let { if (checker.canNotify()) checker.postBadge(it) }
+            val newer = checker.newerThanInstalled()
+            if (newer == null) checker.clearBadge()
+            else if (checker.canNotify()) checker.postBadge(newer)
             return
         }
         Thread {
@@ -93,6 +95,9 @@ class HomeActivity : BaseActivity() {
             if (com.mersad.gold.update.UpdateChecker.compare(com.mersad.gold.BuildConfig.VERSION_NAME, info.tag) > 0) {
                 checker.postBadge(info)
                 runOnUiThread { bodyRef?.let { render(PriceStore(this).load()) } }
+            } else {
+                // النسخة المثبتة هي الأحدث — النقطة بتتشال بعد التحديث.
+                checker.clearBadge()
             }
         }.start()
     }

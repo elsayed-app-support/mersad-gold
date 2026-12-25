@@ -168,6 +168,7 @@ class MoreActivity : BaseActivity() {
             "الفضة" to SilverActivity::class.java,
             "السبائك" to BarsActivity::class.java,
             "العملات" to CoinsActivity::class.java,
+            "حاسبة الذهب" to CalculatorActivity::class.java,
             "حاسبة الزكاة" to ZakatActivity::class.java,
             "التحليلات" to AnalyticsActivity::class.java,
             "قبل الشراء" to BeforeBuyingActivity::class.java,
