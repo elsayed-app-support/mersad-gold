@@ -54,7 +54,7 @@
     <color name="state_danger">#FFFF6B5A</color>
     <color name="state_danger_text">#FFFF9C8A</color>
     <color name="state_danger_bg">#FF2A1B14</color>
-    <color name="state_danger_border">#47FF8F7A</color>
+    <color name="state_danger_border">#47FF6B5A</color>
 
     <!-- ===== إضافات v3: حدود وأسطح وحالات لازمة لمكوّنات Material ===== -->
     <color name="outline">#33FFFFFF</color>

@@ -48,8 +48,11 @@
     <dimen name="fab_protrude">24dp</dimen>
     <dimen name="fab_ring">5dp</dimen>
     <dimen name="bar_track_height">6dp</dimen>
+    <dimen name="segment_height">38dp</dimen>
+    <dimen name="segment_inner_height">30dp</dimen>
+    <dimen name="icon_button_size">34dp</dimen>
     <dimen name="keypad_key_height">52dp</dimen>
-    <dimen name="bar_label_width">66dp</dimen>
+    <dimen name="bar_label_width">86dp</dimen>
     <dimen name="bar_value_width">26dp</dimen>
     <dimen name="content_max_width">560dp</dimen>
     <dimen name="dock_max_width">480dp</dimen>
