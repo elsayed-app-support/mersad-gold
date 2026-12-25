@@ -30,6 +30,17 @@ class WipeTablesTest {
         "invoice_items", "invoices", "gold_reference_prices", "merchants", "audit_logs"
     )
 
+    @Test
+    fun every_table_in_the_schema_is_covered_by_the_wipe() {
+        // مصدر واحد: الجداول بتتاخد من Schema.DDL، فأي جدول جديد يدخل الحذف لوحده.
+        assertTrue("Schema.TABLE_NAMES فاضية", Schema.TABLE_NAMES.isNotEmpty())
+        // DDL فيه كمان CREATE INDEX — المطلوب إن كل CREATE TABLE يدخل القايمة.
+        val createTables = Schema.DDL.count { it.trimStart().uppercase().startsWith("CREATE TABLE") }
+        assertEquals("كل جدول في الـDDL لازم يكون في القايمة", createTables, Schema.TABLE_NAMES.size)
+        assertTrue("analysis_records لازم تكون جوه القايمة", Schema.TABLE_NAMES.contains("analysis_records"))
+        assertTrue("deal_passports لازم تكون جوه القايمة", Schema.TABLE_NAMES.contains("deal_passports"))
+    }
+
     private fun freshDb(): AppDatabase {
         runCatching {
             val f = AppDatabase::class.java.getDeclaredField("instance")

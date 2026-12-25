@@ -15,15 +15,8 @@ object UserDataWipe {
 
     const val PREFS_NAME = "mersad_prices_v1"
 
-    /** الجداول اللي بتتمسح في [PassportRepository.deleteAllUserData] مش شاملة سجل التحليلات، فبينضاف هنا. */
-    private const val ANALYSIS_TABLE = "analysis_records"
-
-    /** جداول المسار القديم — بتتمسح مع بيانات المستخدم زي أي حاجة تانية على الجهاز. */
-    private val LEGACY_TABLES = listOf(
-        "deal_passports", "local_market_comparisons", "workmanship_calculations",
-        "transactions", "invoice_adjustments", "extracted_invoice_fields",
-        "invoice_items", "invoices", "gold_reference_prices", "merchants", "audit_logs"
-    )
+    // أسماء الجداول بتيجي من Schema.DDL نفسها — مفيش قايمة مكتوبة باليد هنا،
+    // فأي جدول جديد يدخل في الحذف تلقائيًا.
 
     fun wipe(
         db: AppDatabase,
@@ -33,12 +26,12 @@ object UserDataWipe {
         /** تفضيلات تانية بتتحفظ بره ملف الأسعار — زي اختيار الوضع (فاتح/داكن). */
         extraPrefs: List<SharedPreferences> = emptyList()
     ) {
-        // المسار القديم اتشال، فالمسح بقى مباشر على نفس الجداول بأسمائها.
         val w = db.writableDatabase
         w.beginTransaction()
         try {
-            LEGACY_TABLES.forEach { w.delete(it, null, null) }
-            w.delete(ANALYSIS_TABLE, null, null)
+            // ترتيب معاكس لتعريف الجداول لتقليل تعارض المفاتيح الأجنبية، والفحص مؤجّل لآخر المعاملة.
+            w.execSQL("PRAGMA defer_foreign_keys = ON")
+            Schema.TABLE_NAMES.asReversed().forEach { table -> w.delete(table, null, null) }
             w.setTransactionSuccessful()
         } finally {
             w.endTransaction()

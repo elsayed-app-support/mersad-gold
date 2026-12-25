@@ -7,6 +7,18 @@ object Schema {
     const val DB_NAME = "mersad_gold.db"
     const val DB_VERSION = 2
 
+    /**
+     * أسماء جداول التطبيق مستخرجة من تعريفات DDL نفسها.
+     * أي جدول جديد يضاف إلى DDL يدخل تلقائيًا في عملية حذف البيانات.
+     * الفهارس لا تدخل في القائمة لأنها ليست جداول بيانات.
+     */
+    val TABLE_NAMES: List<String> by lazy {
+        val pattern = Regex(
+            """(?i)^\s*CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?[`"]?([A-Za-z_][A-Za-z0-9_]*)"""
+        )
+        DDL.mapNotNull { statement -> pattern.find(statement)?.groupValues?.get(1) }.distinct()
+    }
+
     val DDL: List<String> = listOf(
         """CREATE TABLE merchants (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
