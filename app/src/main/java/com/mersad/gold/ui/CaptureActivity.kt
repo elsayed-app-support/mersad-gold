@@ -350,6 +350,11 @@ class CaptureActivity : BaseActivity() {
         ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
     private fun bindCamera() {
+        // جهاز مفيهوش كاميرا خالص: من غير ما نسأل CameraX أصلًا.
+        if (!packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
+            showNoCameraScreen()
+            return
+        }
         val future = ProcessCameraProvider.getInstance(this)
         future.addListener({
             runCatching {
