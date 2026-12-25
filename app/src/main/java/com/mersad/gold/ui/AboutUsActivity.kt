@@ -43,7 +43,7 @@ class AboutUsActivity : BaseActivity() {
         name.setTextColor(col(R.color.gold_dark))
         titles.addView(name)
         val tag = TextView(this)
-        tag.text = "السعر واضح، والصفقة مكشوفة"
+        tag.text = "افهم فاتورتك قبل ما تدفع"
         tag.textSize = 12f
         tag.setTextColor(col(R.color.text_secondary))
         titles.addView(tag)

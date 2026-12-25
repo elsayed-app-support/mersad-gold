@@ -21,7 +21,7 @@ import com.mersad.gold.util.DateText
 
 /**
  * الرئيسية v2 — زي مواصفة `home-spec`:
- * هيدر 44dp · كارت هيرو بدايرة مسح · «آخر تحليل» · «قبل ما تشتري» · «السعر النهاردة» · سطر المصدر.
+ * هيدر 44dp · كارت هيرو بدايرة مسح · «آخر تحليل» · «قبل ما تشتري» · «أسعار استرشادية للمقارنة» · سطر المصدر.
  */
 class HomeActivity : BaseActivity() {
 
@@ -170,7 +170,7 @@ class HomeActivity : BaseActivity() {
         name.setTextColor(col(R.color.gold_dark))
         titles.addView(name)
         val tag = TextView(this)
-        tag.text = "السعر واضح، والصفقة مكشوفة"
+        tag.text = "افهم فاتورتك قبل ما تدفع"
         tag.textSize = 10f
         tag.setTextColor(col(R.color.text_secondary))
         titles.addView(tag)
@@ -341,9 +341,9 @@ class HomeActivity : BaseActivity() {
         bodyRef!!.addView(row)
     }
 
-    /** «السعر النهاردة»: ٣ تشيبس (٢٤ · ٢١ · ١٨) + سطر المصدر. */
+    /** «أسعار استرشادية للمقارنة»: ٣ تشيبس (٢٤ · ٢١ · ١٨) + سطر المصدر. */
     private fun todayPrices(snap: Snapshot?) {
-        sectionHeader("السعر النهاردة")
+        sectionHeader("أسعار استرشادية للمقارنة")
         val row = LinearLayout(this)
         row.orientation = LinearLayout.HORIZONTAL
         bodyRef!!.addView(row)
