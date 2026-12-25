@@ -63,6 +63,11 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
         unitTests.isIncludeAndroidResources = true
+        // Robolectric على SDK 34 مع ٣٠٠+ اختبار بيخلص الـ 512M الافتراضية في CI.
+        unitTests.all {
+            it.maxHeapSize = "2g"
+            it.jvmArgs("-XX:MaxMetaspaceSize=1g")
+        }
     }
     androidResources {
         noCompress += listOf("traineddata")
