@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- شاشة التصوير (المرحلة ٣): معاينة كاميرا جوه التطبيق. لو الإذن مرفوض،
+         الشاشة بترجع لكاميرا النظام زي المسار القديم. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <!-- إشعار التحديث: هو اللي بيرسم النقطة على الأيقونة -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
@@ -42,6 +47,15 @@
         <activity android:name=".ui.AboutUsActivity" android:exported="false" />
         <activity android:name=".ui.CalculatorActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.PrivacyActivity" android:exported="false" />
+        <!-- المرحلة ٣: مسار التصوير الجديد — مستقل عن InvoiceEntryActivity. -->
+        <activity
+            android:name=".ui.CaptureActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".ui.ReviewActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.BackupActivity" android:exported="false" />
 
         <activity android:name=".ui.ReferencePricesActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
