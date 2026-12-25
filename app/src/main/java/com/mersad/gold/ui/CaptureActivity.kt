@@ -53,6 +53,7 @@ class CaptureActivity : BaseActivity() {
         const val EXTRA_IMAGE_URI = "image_uri"
         const val EXTRA_RAW_TEXT = "raw_text"
         const val EXTRA_READ_FAILED = "read_failed"
+        private const val KEY_ASKED = "camera_permission_asked"
     }
 
     private lateinit var previewView: PreviewView
@@ -80,26 +81,20 @@ class CaptureActivity : BaseActivity() {
             uri?.let { openReview(it, null, false) }
         }
 
+    /** اتطلب الإذن من النظام فعلًا في الشاشة دي — الاختبار بيتأكد منه. */
+    internal var permissionRequested = false
+        private set
+
     private val requestPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) {
-                setContentView(buildUi())
-                bindCamera()
-            } else {
-                showNoPermissionScreen()
-            }
+            onPermissionResult(granted)
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(buildUi())
-        // شاشة الإذن بتتعرض فورًا (مش بعد رد النظام) — والمستخدم ليه طريق بديل فيها.
-        if (hasPermission()) {
-            bindCamera()
-        } else {
-            showNoPermissionScreen()
-            requestPermission.launch(Manifest.permission.CAMERA)
-        }
+        // أول فتحة: بنطلب الإذن من النظام فورًا. مفيش شاشة «الكاميرا مقفولة» قبل ما نسأل.
+        if (hasPermission()) bindCamera() else askForCamera()
     }
 
     // ---------------- الواجهة ----------------
@@ -346,6 +341,46 @@ class CaptureActivity : BaseActivity() {
 
     // ---------------- الكاميرا ----------------
 
+    /**
+     * طلب الإذن: أول مرة بنسأل النظام، ولو المستخدم رفض قبل كده بنشرح ونعرض
+     * «اسمح بالكاميرا» تاني، ولو «متسألش تاني» بنروح للإعدادات.
+     */
+    private fun askForCamera() {
+        if (hasPermission()) {
+            bindCamera()
+            return
+        }
+        if (askedBefore() && !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)) {
+            showDeniedScreen(permanent = true)
+            return
+        }
+        if (askedBefore()) {
+            showDeniedScreen(permanent = false)
+            return
+        }
+        permissionRequested = true
+        requestPermission.launch(Manifest.permission.CAMERA)
+    }
+
+    private fun askedBefore(): Boolean =
+        getPreferences(MODE_PRIVATE).getBoolean(KEY_ASKED, false)
+
+    private fun rememberAsked() {
+        getPreferences(MODE_PRIVATE).edit().putBoolean(KEY_ASKED, true).apply()
+    }
+
+    /** نتيجة إذن الكاميرا: منح → كاميرا · رفض → شرح مع إعادة طلب · رفض دائم → إعدادات. */
+    internal fun onPermissionResult(granted: Boolean) {
+        rememberAsked()
+        if (granted) {
+            setContentView(buildUi())
+            bindCamera()
+            return
+        }
+        val permanent = !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
+        showDeniedScreen(permanent)
+    }
+
     private fun hasPermission(): Boolean =
         ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
@@ -439,12 +474,17 @@ class CaptureActivity : BaseActivity() {
 
     // ---------------- الأذونات والفشل (§٣) ----------------
 
-    private fun showNoPermissionScreen() {
+    /**
+     * الرفض مش نهاية الطريق: «اسمح بالكاميرا» بيسأل النظام تاني طالما مسموح،
+     * ولو «متسألش تاني» بيبقى «افتح الإعدادات» هو المسار. وتحتهم المعرض والكتابة.
+     */
+    private fun showDeniedScreen(permanent: Boolean) {
         showMessageScreen(
             icon = R.drawable.camera,
-            title = "الكاميرا مقفولة",
+            title = if (permanent) "إذن الكاميرا متقفّل" else "محتاجين إذن الكاميرا",
             body = "عشان نقرا الفاتورة محتاجين إذن الكاميرا. الصورة بتفضل على جهازك.",
-            withSettings = true
+            withSettings = permanent,
+            withRetry = !permanent
         )
     }
 
@@ -457,7 +497,13 @@ class CaptureActivity : BaseActivity() {
         )
     }
 
-    private fun showMessageScreen(icon: Int, title: String, body: String, withSettings: Boolean) {
+    private fun showMessageScreen(
+        icon: Int,
+        title: String,
+        body: String,
+        withSettings: Boolean,
+        withRetry: Boolean = false
+    ) {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -491,6 +537,15 @@ class CaptureActivity : BaseActivity() {
             gravity = Gravity.CENTER
             setLineSpacing(dp(4).toFloat(), 1f)
         })
+
+        if (withRetry) {
+            root.addView(goldButton("اسمح بالكاميرا") {
+                permissionRequested = true
+                requestPermission.launch(Manifest.permission.CAMERA)
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)).apply {
+                topMargin = dp(20)
+            })
+        }
 
         if (withSettings) {
             root.addView(goldButton("افتح الإعدادات") {

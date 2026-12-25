@@ -8,6 +8,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.mersad.gold.ui.CaptureActivity
 import com.mersad.gold.ui.ReviewActivity
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -19,8 +20,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
- * شاشة الكاميرا (capture-spec §٢ و§٣): عناصر التحكم، وشاشة الإذن المرفوض
- * بالطريق البديل اللي المواصفة بتطلبها.
+ * شاشة الكاميرا (capture-spec §٢ و§٣): طلب الإذن عند الفتح، وحالات المنح/الرفض،
+ * وشاشة «مفيش كاميرا».
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -29,6 +30,11 @@ class CaptureScreenTest {
     private fun build(): CaptureActivity {
         val intent = Intent(ApplicationProvider.getApplicationContext(), CaptureActivity::class.java)
         return Robolectric.buildActivity(CaptureActivity::class.java, intent).setup().get()
+    }
+
+    private fun denyPermission() {
+        shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>())
+            .denyPermissions(android.Manifest.permission.CAMERA)
     }
 
     private fun all(view: View, out: MutableList<View> = mutableListOf()): List<View> {
@@ -42,22 +48,31 @@ class CaptureScreenTest {
             .filterIsInstance<TextView>().map { it.text?.toString().orEmpty() }
 
     @Test
-    fun `من غير إذن الشاشة بتشرح وبتدي طريق بديل`() {
-        shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>())
-            .denyPermissions(android.Manifest.permission.CAMERA)
+    fun `أول فتحة بتطلب الإذن من النظام ومش بتقول الكاميرا مقفولة`() {
+        denyPermission()
         val activity = build()
+        assertTrue("لازم يكون فيه طلب إذن حقيقي", activity.permissionRequested)
+        // قبل رد المستخدم مفيش حكم مسبق على الشاشة
+        assertFalse(labels(activity).any { it.contains("مقفول") || it.contains("متقفّل") })
+    }
+
+    @Test
+    fun `الرفض الدائم بيعرض الإعدادات والطريق البديل`() {
+        denyPermission()
+        val activity = build()
+        activity.onPermissionResult(false)
         val labels = labels(activity)
-        assertTrue(labels.contains("الكاميرا مقفولة"))
-        assertTrue(labels.contains("افتح الإعدادات"))
-        assertTrue(labels.contains("اختار صورة من المعرض"))
-        assertTrue(labels.contains("اكتب الأرقام بنفسك"))
+        assertTrue(labels.toString(), labels.contains("إذن الكاميرا متقفّل"))
+        assertTrue(labels.toString(), labels.contains("افتح الإعدادات"))
+        assertTrue(labels.toString(), labels.contains("اختار صورة من المعرض"))
+        assertTrue(labels.toString(), labels.contains("اكتب الأرقام بنفسك"))
     }
 
     @Test
     fun `اكتب الأرقام بنفسك بيفتح المراجعة من غير صورة`() {
-        shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>())
-            .denyPermissions(android.Manifest.permission.CAMERA)
+        denyPermission()
         val activity = build()
+        activity.onPermissionResult(false)
         val link = all(activity.window.decorView.findViewById(android.R.id.content))
             .filterIsInstance<TextView>().first { it.text?.toString() == "اكتب الأرقام بنفسك" }
         link.performClick()
@@ -68,14 +83,14 @@ class CaptureScreenTest {
     }
 
     @Test
-    fun `من غير كاميرا الشاشة بتدي المعرض والكتابة`() {
+    fun `المنح بيمشي لكاميرا ولو مفيش كاميرا بيدي المعرض والكتابة`() {
         shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>())
             .grantPermissions(android.Manifest.permission.CAMERA)
         val activity = build()
+        activity.onPermissionResult(true)
         val labels = labels(activity)
-        // مفيش كاميرا في بيئة الاختبار → المواصفة §٣-ب: المعرض + الكتابة، مش رسالة مسدودة.
-        assertTrue(labels.contains("مفيش كاميرا على الجهاز"))
-        assertTrue(labels.contains("اختار صورة من المعرض"))
-        assertTrue(labels.contains("اكتب الأرقام بنفسك"))
+        assertTrue(labels.toString(), labels.contains("مفيش كاميرا على الجهاز"))
+        assertTrue(labels.toString(), labels.contains("اختار صورة من المعرض"))
+        assertTrue(labels.toString(), labels.contains("اكتب الأرقام بنفسك"))
     }
 }
