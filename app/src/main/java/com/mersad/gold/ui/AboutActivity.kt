@@ -58,7 +58,7 @@ class AboutActivity : BaseActivity() {
             }
         }
 
-        addButton(c, "افحص التحديث") { check() }
+        addButton(c, "افحص آخر إصدار") { check() }
         addButton(c, "لينك السورس على جيت هب") { openUrl(SOURCE_URL) }
         addButton(c, "لينك التحديث") { openUrl(RELEASES_URL) }
         addButton(c, "سياسة الخصوصية") { startActivity(android.content.Intent(this, PrivacyActivity::class.java)) }

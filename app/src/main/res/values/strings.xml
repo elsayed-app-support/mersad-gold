@@ -4,12 +4,10 @@
     <string name="app_tagline">افهم فاتورتك قبل ما تدفع</string>
 
     <string name="home_title">مرصد الذهب</string>
-    <string name="home_subtitle">تحليل فواتير الذهب وكشف المصنعية — يعمل بالكامل على جهازك بدون إنترنت.</string>
     <string name="home_new_invoice">تحليل فاتورة ذهب</string>
     <string name="home_before_buying">قبل الشراء: تقييم عرض التاجر</string>
     <string name="home_reference_prices">أسعار مرجعية تاريخية</string>
     <string name="home_history">سجل الصفقات وجوازات الصفقة</string>
-    <string name="home_privacy">لا يُرسل أي صورة أو بيانات لأي سيرفر. التطبيق لا يطلب صلاحية الإنترنت أصلًا.</string>
     <string name="home_delete_all">حذف كل بياناتي</string>
 
     <string name="capture_title">فاتورة جديدة</string>
@@ -31,7 +29,7 @@
     <string name="hint_region">المنطقة</string>
     <string name="hint_complexity">مستوى التصميم (بسيط/متوسط/معقد)</string>
     <string name="hint_description">وصف القطعة</string>
-    <string name="hint_karat">العيار (18/21/22/24)</string>
+    <string name="hint_karat">العيار (18/21/24)</string>
     <string name="hint_gross">الوزن الإجمالي (جم)</string>
     <string name="hint_stones">وزن الأحجار (جم)</string>
     <string name="hint_net">الوزن الصافي إن ذُكر</string>

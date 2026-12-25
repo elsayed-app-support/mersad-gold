@@ -28,7 +28,7 @@ object AboutUsText {
         ),
         "الخصوصية" to listOf(
             "مفيش حساب، مفيش تسجيل دخول، مفيش إعلانات، ومفيش جمع بيانات.",
-            "التطبيق بيطلب صلاحية الإنترنت بس (ومعاها قراءة حالة الشبكة). الكاميرا والصور بيتمّوا عن طريق تطبيقات النظام، وانت اللي بتوافق في اللحظة.",
+            "التطبيق بيطلب صلاحية الإنترنت، وصلاحية الإشعارات عشان ينبهك لما ينزل تحديث. الكاميرا والصور بيتمّوا عن طريق تطبيقات النظام، وانت اللي بتوافق في اللحظة.",
             "سياسة الخصوصية كاملة جوه التطبيق وعلى الصفحة المنشورة."
         ),
         "ملاحظة" to listOf(
@@ -36,6 +36,6 @@ object AboutUsText {
         )
     )
 
-    const val POLICY_URL = "https://elsayedabosama1-cmyk.github.io/policies/mersad-gold.html"
+    const val POLICY_URL = "https://elsayed-app-support.github.io/policies/mersad-gold.html"
     const val SUPPORT_EMAIL = "elsayed.app.support@gmail.com"
 }

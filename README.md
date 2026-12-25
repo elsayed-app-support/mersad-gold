@@ -70,7 +70,7 @@ printf 'storeFile=mersad-gold-release.keystore\nstorePassword=***\nkeyAlias=mers
 
 ## الخصوصية والدعم
 
-- سياسة الخصوصية المنشورة: https://elsayedabosama1-cmyk.github.io/policies/mersad-gold.html
+- سياسة الخصوصية المنشورة: https://elsayed-app-support.github.io/policies/mersad-gold.html
 - البريد: elsayed.app.support@gmail.com
 
 ## الاختبارات

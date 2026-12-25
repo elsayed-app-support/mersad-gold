@@ -16,7 +16,7 @@ class PrivacyActivity : BaseActivity() {
          * This URL is used in the app and should also be used in Google Play.
          */
         const val PUBLIC_URL =
-            "https://elsayedabosama1-cmyk.github.io/policies/mersad-gold.html"
+            "https://elsayed-app-support.github.io/policies/mersad-gold.html"
 
         private const val BUTTON_TEXT =
             "افتح النسخة المنشورة من السياسة"
