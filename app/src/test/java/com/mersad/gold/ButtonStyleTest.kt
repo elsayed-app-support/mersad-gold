@@ -79,7 +79,8 @@ class ButtonStyleTest {
     fun the_home_main_action_uses_the_gradient() {
         val a: Activity = Robolectric.buildActivity(com.mersad.gold.ui.HomeActivity::class.java).setup().get()
         shadowOf(Looper.getMainLooper()).idle()
-        val main = button(a, "محلل الفواتير")
+        // الشكل الجديد: الإجراء الأساسي في الرئيسية بقى «صوّر الفاتورة» جوه كارت الهيرو.
+        val main = button(a, "صوّر الفاتورة")
         assertTrue("زرار الرئيسية الأساسي زرار عادي بتدرّج", main !is MaterialButton)
         assertTrue("لازم خلفية التدرّج", main.background is RippleDrawable)
     }

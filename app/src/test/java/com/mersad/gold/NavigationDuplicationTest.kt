@@ -49,11 +49,18 @@ class NavigationDuplicationTest {
 
     @Test
     fun the_home_shortcuts_keep_what_has_no_bottom_tab() {
-        val a = Robolectric.buildActivity(com.mersad.gold.ui.HomeActivity::class.java).setup().get()
+        // الرئيسية v2 مابقاش فيها اختصارات: الإجراء الأساسي هو التحليل.
+        // السبائك والعملات مالهمش تاب في الدوك، فمدخلهم بقى «المزيد» —
+        // القاعدة نفسها: مفيش شاشة بتفضل بلا مدخل.
+        val home = Robolectric.buildActivity(com.mersad.gold.ui.HomeActivity::class.java).setup().get()
         shadowOf(Looper.getMainLooper()).idle()
-        val labels = buttons(a.window.decorView)
-        listOf("السبائك", "العملات", "محلل الفواتير").forEach { keep ->
-            assertTrue("زرار «$keep» لازم يفضل: $labels", labels.contains(keep))
+        assertTrue("الإجراء الأساسي في الرئيسية لازم يفضل",
+            buttons(home.window.decorView).contains("صوّر الفاتورة"))
+        val more = Robolectric.buildActivity(com.mersad.gold.ui.MoreActivity::class.java).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+        val labels = buttons(more.window.decorView)
+        listOf("السبائك", "العملات", "الفضة").forEach { keep ->
+            assertTrue("«$keep» لازم يكون ليه مدخل في «المزيد»: $labels", labels.contains(keep))
         }
     }
 
@@ -65,7 +72,9 @@ class NavigationDuplicationTest {
         assertEquals("في زرار متكرر في «المزيد»: $labels", labels.size, labels.toSet().size)
         // «الفضة» اتشالت من القايمة دي بعد ما الدوك بقى ٤ تابات (أسعار/سجل/محفظتي/المزيد)
         // بلا تاب فضة — فمدخلها الوحيد بقى «المزيد» بقرار المالك (٢٥ ديسمبر).
-        listOf("الذهب", "المزيد", "السبائك", "العملات", "محلل الفواتير").forEach { notHere ->
+        // السبائك والعملات اتنقلوا لـ«المزيد» بعد الرئيسية v2 (مابقاش لهم اختصار هناك)،
+        // فمش بقوا تكرار. اللي لسه ممنوع: أي حاجة ليها تاب في الدوك أو الإجراء الأساسي.
+        listOf("الذهب", "المزيد", "محلل الفواتير", "صوّر الفاتورة").forEach { notHere ->
             assertFalse("«$notHere» متكرر في «المزيد»: $labels", labels.contains(notHere))
         }
     }

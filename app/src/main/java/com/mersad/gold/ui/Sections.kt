@@ -166,12 +166,15 @@ class MoreActivity : BaseActivity() {
         // الشاشة نفسها لسه مسجلة، والقرار في إزالة المسار القديم لسه عند المالك.
         val items = listOf(
             "الفضة" to SilverActivity::class.java,
+            "السبائك" to BarsActivity::class.java,
+            "العملات" to CoinsActivity::class.java,
             "حاسبة الزكاة" to ZakatActivity::class.java,
             "التحليلات" to AnalyticsActivity::class.java,
             "قبل الشراء" to BeforeBuyingActivity::class.java,
             "أسعار مرجعية تاريخية" to ReferencePricesActivity::class.java,
             "نسخة احتياطية" to BackupActivity::class.java,
             "الإعدادات" to SettingsActivity::class.java,
+            "من نحن" to AboutUsActivity::class.java,
             "عن التطبيق" to AboutActivity::class.java,
             "سياسة الخصوصية" to PrivacyActivity::class.java
         )
@@ -187,7 +190,12 @@ class MoreActivity : BaseActivity() {
             }
         }
         items.forEach { (label, target) ->
-            addButton(c, label) { startActivity(android.content.Intent(this, target)) }
+            val b = addButton(c, label) { startActivity(android.content.Intent(this, target)) }
+            // «من نحن» ليها أيقونة زي باقي مداخل التطبيق.
+            if (label == "من نحن") {
+                b.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_about_us, 0, 0, 0)
+                b.compoundDrawablePadding = dp(8)
+            }
         }
         // إجراء تدميري: مكانه هنا مش على الرئيسية.
         val danger = addCard(body, getString(R.string.delete_all_title))

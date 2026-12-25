@@ -37,6 +37,14 @@ object DateText {
         return ltr(parsed?.format(display) ?: v)
     }
 
+    /** الساعة بس من قيمة ISO: «18:59» معزولة — للهيدر وتشيبس التحديث. */
+    fun time(raw: String?): String {
+        val clean = iso(raw).replace(LRI, "").replace(PDI, "").trim()
+        if (clean.isEmpty()) return ""
+        val t = clean.substringAfterLast(' ').ifEmpty { clean }
+        return ltr(t)
+    }
+
     /** نص جاهز للعرض: ISO لو ممكن، وإلا القيمة زي ما هي معزولة. */
     fun any(raw: String?): String {
         val v = raw?.trim().orEmpty()

@@ -40,6 +40,7 @@
         <activity android:name=".ui.AnalyticsActivity" android:exported="false" />
         <activity android:name=".ui.SettingsActivity" android:exported="false" />
         <activity android:name=".ui.AboutActivity" android:exported="false" />
+        <activity android:name=".ui.AboutUsActivity" android:exported="false" />
         <activity android:name=".ui.PrivacyActivity" android:exported="false" />
         <activity android:name=".ui.BackupActivity" android:exported="false" />
 
