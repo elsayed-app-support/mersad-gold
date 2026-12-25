@@ -101,8 +101,10 @@ class InvoiceEntryActivity : BaseActivity() {
         registerForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
             if (ok) cameraUri?.let { readImage(it) }
         }
+    // منتقي الصور الحديث: بيحترم الثيم الغامق. المستندات القديمة (GET_CONTENT)
+    // كانت بتطلع فاتحة على أجهزة كتير. على أندرويد أقدم من ١١ بيرجع لمستندات النظام.
     private val pickImage =
-        registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             uri?.let { readImage(it) }
         }
 
@@ -146,7 +148,13 @@ class InvoiceEntryActivity : BaseActivity() {
         choices.addView(manual, LinearLayout.LayoutParams(0, dp(56), 1f))
         choices.addView(camera, LinearLayout.LayoutParams(0, dp(56), 1f))
         body.addView(choices)
-        addButton(body, "من صورة في الهاتف") { pickImage.launch("image/*") }
+        addButton(body, "من صورة في الهاتف") {
+            pickImage.launch(
+                androidx.activity.result.PickVisualMediaRequest(
+                    ActivityResultContracts.PickVisualMedia.ImageOnly
+                )
+            )
+        }
 
         // بيانات الفاتورة: اختيارية، وبتظهر زي ما المستخدم كتبها في جواز الصفقة.
         val metaCard = addCard(body, "بيانات الفاتورة (اختياري)")
