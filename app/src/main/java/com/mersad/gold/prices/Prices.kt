@@ -18,7 +18,7 @@ import java.util.zip.GZIPInputStream
  * الأسعار.
  *
  * المصدر الوحيد: ملف الأسعار الموحّد gold.json اللي مرصد بينشره
- * (elsayedabosama3.github.io/mirsad-news/data/gold.json).
+ * (elsayed-app-support.github.io/gold-data/gold.json).
  * التطبيق مابيقراش من «الذهب اليوم» ولا من جولد بيليون مباشرة — الملف نفسه
  * هو اللي بيدير السلسلة الاحتياطية، وبيقول price_source وconfirmed وسبب عدم التأكيد.
  *
@@ -31,7 +31,7 @@ const val STALE_AFTER_HOURS = 12L
 
 object Endpoints {
     /** الملف الموحّد — المصدر الوحيد اللي التطبيق بيقرا منه. */
-    const val GOLD_JSON = "https://elsayedabosama3.github.io/mirsad-news/data/gold.json"
+    const val GOLD_JSON = "https://elsayed-app-support.github.io/gold-data/gold.json"
     // مفيش أي مسار تاني للأسعار: الملف الموحّد هو الوحيد.
     const val OUNCE_GRAMS = 31.1035
 }

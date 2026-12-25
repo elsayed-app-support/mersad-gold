@@ -12,7 +12,7 @@
 
 | الحاجة | المصدر | المسار في الكود |
 |---|---|---|
-| أسعار الذهب والفضة (٢٤ · ٢١ · ١٨، جنيه ونصف وربع، فضة ٩٩٩/٩٢٥ والسبائك) | **ملف الأسعار الموحّد** `elsayedabosama3.github.io/mirsad-news/data/gold.json` | `prices/Prices.kt` → `Endpoints.GOLD_JSON` |
+| أسعار الذهب والفضة (٢٤ · ٢١ · ١٨، جنيه ونصف وربع، فضة ٩٩٩/٩٢٥ والسبائك) | **ملف الأسعار الموحّد** `elsayed-app-support.github.io/gold-data/gold.json` | `prices/Prices.kt` → `Endpoints.GOLD_JSON` |
 | السبائك والعملات المحسوبة | نفس الملف + حساب محلي، ومعروض موسوم «محسوب» | `prices/ComputedPricing.kt` |
 | الأونصة بالدولار | نفس الملف (حقل `ounceUsd`) | `prices/Prices.kt` |
 
