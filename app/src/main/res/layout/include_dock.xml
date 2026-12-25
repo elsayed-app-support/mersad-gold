@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  الدوك المشترك: 70dp، نصف قطر 26dp، 12dp من تحت و16dp من الجناب،
+  والزر الناتئ 56dp بارز 24dp فوق حافته.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:id="@+id/dockBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dock_height"
+        android:layout_marginStart="@dimen/dock_side_margin"
+        android:layout_marginEnd="@dimen/dock_side_margin"
+        android:layout_marginBottom="@dimen/dock_bottom_margin"
+        android:layout_gravity="bottom"
+        android:orientation="horizontal"
+        android:background="@drawable/bg_dock"
+        android:gravity="center_vertical">
+
+        <LinearLayout
+            android:id="@+id/dockTabs"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:gravity="center_vertical" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/dockFab"
+        android:layout_width="@dimen/fab_size"
+        android:layout_height="@dimen/fab_size"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="@dimen/dock_bottom_margin"
+        android:translationY="-24dp"
+        android:background="@drawable/bg_fab"
+        android:contentDescription="امسح فاتورة — اضغط مطوّل للمسح من أي شاشة">
+
+        <ImageView
+            android:id="@+id/dockFabIcon"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_gravity="center"
+            android:src="@drawable/scan_line"
+            android:contentDescription="@null" />
+    </FrameLayout>
+</FrameLayout>

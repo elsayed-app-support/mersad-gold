@@ -9,11 +9,12 @@ import com.mersad.gold.prices.ComputedPricing
 import com.mersad.gold.prices.Endpoints
 import com.mersad.gold.prices.PricesRepository
 import com.mersad.gold.prices.PricesResult
+import com.mersad.gold.prices.Quote
 import com.mersad.gold.prices.Snapshot
 
 /**
  * شاشة الأسعار — من ملف الأسعار الموحّد gold.json بس، مفيش قراءة مباشرة من أي مصدر تاني.
- * بتعرض كل العيارات اللي الملف بينشرها (٢٤ · ٢٢ · ٢١ · ١٨ · ١٤) والجنيه.
+ * بتعرض العيارات المدعومة بس (٢٤ · ٢١ · ١٨) والقطع (جنيه · نصف · ربع).
  * لو الملف قال confirmed=false، سبب عدم التأكيد بيتعرض بالحرف زي ما هو.
  * لو آخر تحديث أقدم من ١٢ ساعة، الشاشة بتقول إن الأرقام مش سعر اللحظة.
  */
@@ -170,24 +171,32 @@ class PricesActivity : BaseActivity() {
         addParagraph(c, "لو سعر الجرام مش منشور، الحساب بيوقف ويظهر «—» بدل رقم تقديري.")
     }
 
+    /** «بيع / شراء» — واللي الملف مش ناشره يبقى «—». */
+    private fun quote(q: Quote?): String {
+        if (q == null) return "—"
+        val sell = q.sell?.let { show(it) } ?: "—"
+        val buy = q.buy?.let { show(it) } ?: "—"
+        return sell + " / " + buy
+    }
+
     private fun goldSection(snap: Snapshot) {
-        val c = addCard(body, "الجرام — بيع / شراء")
-        // ٢٤ · ٢١ · ١٨ بس (قرار المالك: مصر مش بتتعامل بعيار ٢٢، و١٤ و١٢ و٩ مش مطلوبين).
-        val names = listOf(
-            "24" to "عيار ٢٤",
-            "21" to "عيار ٢١",
-            "18" to "عيار ١٨",
-            "pound" to "جنيه ذهب"
-        )
-        var any = false
-        names.forEach { (k, label) ->
-            val q = snap.gold[k] ?: return@forEach
-            val sell = q.sell?.let { show(it) } ?: "—"
-            val buy = q.buy?.let { show(it) } ?: "—"
-            addRow(c, label, sell + " / " + buy)
-            any = true
+        val c = addCard(body, "الأسعار")
+        // قرار المالك: ٢٤ · ٢١ · ١٨ بس. عيار ٢٢ مرفوض، و١٤ مش مدعوم.
+        // الوحدة في عنوان الجدول مرة واحدة، والقطع ليها سطر «للقطعة» تحتها.
+        addRowHeader(c, "العيار", "ج.م / جرام")
+        val grams = listOf("24" to "عيار ٢٤", "21" to "عيار ٢١", "18" to "عيار ١٨")
+        grams.forEach { (k, label) ->
+            addRow(c, label, quote(snap.gold[k]))
         }
-        if (!any) addRow(c, "الأسعار", "—")
+        addDivider(c)
+        // القطع التلاتة: سعرها للقطعة مش للجرام. النصف والربع بيتعرضوا «—»
+        // لحد ما الملف ينشرهم — ممنوع أي رقم محسوب.
+        val pieces = listOf("pound" to "جنيه ذهب", "half" to "نصف جنيه", "quarter" to "ربع جنيه")
+        pieces.forEach { (k, label) ->
+            val q = snap.gold[k] ?: snap.gold[k + "_pound"] ?: snap.gold[k + "Pound"]
+            addRowSub(c, label, "للقطعة", quote(q))
+        }
+        addParagraph(c, "اللي الملف مش ناشره بيتعرض «—». مفيش رقم محسوب ولا مقدّر بدل المنشور.")
 
         // المؤشر العالمي: بالدولار صريح، مش سعر مصر
         val ounce = snap.gold["ounce"]?.usdPerOunce

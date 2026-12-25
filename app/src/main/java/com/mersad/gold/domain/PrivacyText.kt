@@ -36,7 +36,7 @@ object PrivacyText {
             title = "إيه اللي بيخرج من جهازك",
             paragraphs = listOf(
                 "طلب أسعار واحد: التطبيق بيطلب ملف أسعار الذهب الموحّد من " +
-                    "elsayedabosama1-cmyk.github.io/mirsad-news. " +
+                    "elsayedabosama3.github.io/mirsad-news. " +
                     "الطلب مابيحتويش على صور فواتيرك أو محفظتك أو تحليلاتك أو بياناتك الشخصية. " +
                     "مفيش خادم احتياطي تاني للأسعار.",
 

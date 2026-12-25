@@ -165,6 +165,7 @@ class MoreActivity : BaseActivity() {
         // «تحليل الفواتير» القديم اتشال من القايمة لأنه بيعمل نفس حاجة «محلل الفواتير» —
         // الشاشة نفسها لسه مسجلة، والقرار في إزالة المسار القديم لسه عند المالك.
         val items = listOf(
+            "الفضة" to SilverActivity::class.java,
             "حاسبة الزكاة" to ZakatActivity::class.java,
             "التحليلات" to AnalyticsActivity::class.java,
             "قبل الشراء" to BeforeBuyingActivity::class.java,

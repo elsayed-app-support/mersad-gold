@@ -207,38 +207,12 @@ open class BaseActivity : AppCompatActivity() {
         outer.addView(content, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
         ))
-
-        val bar = LinearLayout(this)
-        bar.orientation = LinearLayout.HORIZONTAL
-        bar.setBackgroundColor(col(R.color.surface_alt))
-        val line = View(this)
-        line.setBackgroundColor(col(R.color.divider))
-
-        val wrapper = LinearLayout(this)
-        wrapper.orientation = LinearLayout.VERTICAL
-        wrapper.addView(line, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)))
-        wrapper.addView(bar)
-        outer.addView(wrapper)
-
-        val active = activeTab()
-        tabs().forEach { tab ->
-            val tv = TextView(this)
-            tv.text = tab.label
-            tv.textSize = 13f
-            tv.gravity = Gravity.CENTER
-            tv.setPadding(0, dp(12), 0, dp(12))
-            val isActive = tab.key == active
-            tv.setTextColor(if (isActive) col(R.color.gold_dark) else col(R.color.text_secondary))
-            if (isActive) tv.setTypeface(null, Typeface.BOLD)
-            tv.contentDescription = "تبويب " + tab.label
-            tv.setOnClickListener {
-                if (tab.key == active) return@setOnClickListener
-                val i = Intent(this, tab.target)
-                i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                startActivity(i)
-            }
-            bar.addView(tv, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        }
+        // الدوك المشترك — مكوّن واحد لكل الشاشات الخمس.
+        val dock = layoutInflater.inflate(R.layout.include_dock, outer, false)
+        outer.addView(dock)
+        DockController(this, dock, activeTab()) {
+            startActivity(Intent(this, InvoiceEntryActivity::class.java))
+        }.bind()
         return outer
     }
 
@@ -281,6 +255,59 @@ open class BaseActivity : AppCompatActivity() {
         v.setTypeface(null, Typeface.BOLD)
         v.gravity = Gravity.END
         row.addView(k)
+        row.addView(v)
+        parent.addView(row)
+    }
+
+    /** صف عنوان الجدول: اسم العمود يمين ووحدة القياس يسار. */
+    protected fun addRowHeader(parent: LinearLayout, right: String, left: String) {
+        val row = LinearLayout(this)
+        row.orientation = LinearLayout.HORIZONTAL
+        row.setPadding(0, dp(9), 0, dp(5))
+        val k = TextView(this)
+        k.text = right
+        k.textSize = fsRowLabel - 3f
+        k.setTextColor(col(R.color.text_muted))
+        k.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        val v = TextView(this)
+        v.text = left
+        v.textSize = fsRowLabel - 3f
+        v.setTextColor(col(R.color.text_muted))
+        v.gravity = Gravity.END
+        row.addView(k)
+        row.addView(v)
+        parent.addView(row)
+    }
+
+    /**
+     * صف بسطر صغير تحته — بيوضّح الوحدة لما الجدول فيه أكتر من وحدة
+     * (الجرام للعيارات، والقطعة للجنيه ونصفه وربعه).
+     */
+    protected fun addRowSub(parent: LinearLayout, label: String, sub: String, value: String, valueColor: Int = 0) {
+        val vColor = if (valueColor == 0) col(R.color.text_primary) else valueColor
+        val row = LinearLayout(this)
+        row.orientation = LinearLayout.HORIZONTAL
+        row.setPadding(0, dp(9), 0, dp(9))
+        val left = LinearLayout(this)
+        left.orientation = LinearLayout.VERTICAL
+        left.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        val k = TextView(this)
+        k.text = label
+        k.textSize = fsRowLabel
+        k.setTextColor(col(R.color.text_secondary))
+        val s = TextView(this)
+        s.text = sub
+        s.textSize = fsRowLabel - 3.5f
+        s.setTextColor(col(R.color.text_muted))
+        left.addView(k)
+        left.addView(s)
+        val v = TextView(this)
+        v.text = value
+        v.textSize = fsRowValue
+        v.setTextColor(vColor)
+        v.setTypeface(null, Typeface.BOLD)
+        v.gravity = Gravity.END
+        row.addView(left)
         row.addView(v)
         parent.addView(row)
     }

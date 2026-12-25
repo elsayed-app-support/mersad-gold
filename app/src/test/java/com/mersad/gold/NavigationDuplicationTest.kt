@@ -63,7 +63,9 @@ class NavigationDuplicationTest {
         shadowOf(Looper.getMainLooper()).idle()
         val labels = buttons(a.window.decorView)
         assertEquals("في زرار متكرر في «المزيد»: $labels", labels.size, labels.toSet().size)
-        listOf("الذهب", "الفضة", "المزيد", "السبائك", "العملات", "محلل الفواتير").forEach { notHere ->
+        // «الفضة» اتشالت من القايمة دي بعد ما الدوك بقى ٤ تابات (أسعار/سجل/محفظتي/المزيد)
+        // بلا تاب فضة — فمدخلها الوحيد بقى «المزيد» بقرار المالك (٢٥ ديسمبر).
+        listOf("الذهب", "المزيد", "السبائك", "العملات", "محلل الفواتير").forEach { notHere ->
             assertFalse("«$notHere» متكرر في «المزيد»: $labels", labels.contains(notHere))
         }
     }
