@@ -67,6 +67,7 @@
     <dimen name="text_h1">26sp</dimen>
     <dimen name="text_h2">15.5sp</dimen>
     <dimen name="text_section">13sp</dimen>
+    <dimen name="text_h3">18sp</dimen>
     <dimen name="text_body">12.5sp</dimen>
     <dimen name="text_body_sm">12sp</dimen>
     <dimen name="text_label">11.5sp</dimen>
@@ -75,5 +76,28 @@
     <dimen name="text_nano">9.5sp</dimen>
     <!-- أحجام نص الأزرار — كل زرار بياخد منها، مفيش رقم مكتوب جوه الستايل -->
     <dimen name="text_button">14.5sp</dimen>
+    <!-- المرحلة ٣ (capture-spec): 16sp الإجمالي §٥-و · 20sp مفاتيح اللوحة §٧ -->
+    <dimen name="text_amount">16sp</dimen>
+    <dimen name="text_keypad">20sp</dimen>
     <dimen name="text_button_small">13sp</dimen>
+
+    <dimen name="camera_top_button">38dp</dimen>
+
+    <dimen name="capture_button">82dp</dimen>
+
+    <dimen name="capture_inner">62dp</dimen>
+
+    <dimen name="capture_side_button">52dp</dimen>
+
+    <dimen name="keypad_gap">8dp</dimen>
+
+    <dimen name="review_banner_radius">16dp</dimen>
+
+    <dimen name="review_row_padding_v">13dp</dimen>
+
+    <dimen name="viewfinder_corner">42dp</dimen>
+
+    <dimen name="viewfinder_corner_stroke">3dp</dimen>
+
+    <dimen name="viewfinder_inset_h">40dp</dimen>
 </resources>

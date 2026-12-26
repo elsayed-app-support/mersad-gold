@@ -667,6 +667,7 @@ class InvoiceEntryActivity : BaseActivity() {
 
     /** سبب منع الإجمالي النهائي، لو فيه. */
     private fun blockReason(): String? = when {
+        rows.any { it.karat !in listOf(24, 21, 18) } -> "حدّد العيار (24 · 21 · 18) قبل التحليل"
         ambiguityWarnings().isNotEmpty() -> "فيه رقم ملتبس — راجعه"
         // قاعدة المالك: مفيش عيار بيتخترع. سطر من غير عيار بيوقف التحليل لحد ما المستخدم يختاره.
         rows.any { it.kind != Kind.SILVER && it.karat == 0 } -> "فيه سطر من غير عيار — اختار العيار"
@@ -825,7 +826,8 @@ class InvoiceEntryActivity : BaseActivity() {
             addRow(null)
             val r = rows.last()
             r.name.setText(it.optString("name"))
-            r.karat = it.optInt("karat", 21)
+            // 0 = العيار مش مقروء من الصورة — مفيش 21 مخترع، والتحليل بيقف لحد ما المستخدم يحدده.
+            r.karat = it.optInt("karat", 0)
             paintKarat(r.karatButtons, r.karat)
             r.grams.setText(it.optString("grams"))
             r.millis.setText(it.optString("millis"))
