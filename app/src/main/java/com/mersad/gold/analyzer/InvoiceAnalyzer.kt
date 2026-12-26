@@ -227,7 +227,7 @@ object InvoiceAnalyzer {
             else -> null
         }
         if (workmanship == null && mode == Mode.BUY) {
-            issues.add(Issue(Severity.WARNING, "المصنعية مش مذكورة — مفيش مقارنة مصنعية."))
+            issues.add(Issue(Severity.WARNING, "المصنعية مش مذكورة في الفاتورة — اكتبها عشان تتحسب."))
         }
 
         // الدمغة
@@ -339,7 +339,7 @@ object InvoiceAnalyzer {
         val refDiffPct = if (refDiff != null && refTotal != null && refTotal.signum() != 0)
             refDiff.multiply(BigDecimal(100)).divide(refTotal, 1, RoundingMode.HALF_UP) else null
         if (workmanship != null && refTotal == null) {
-            issues.add(Issue(Severity.INFO, "مفيش مرجعية مطابقة للنوع والعيار ده — مفيش مقارنة مصنعية."))
+            issues.add(Issue(Severity.INFO, "مفيش مرجعية منشورة مطابقة للنوع والعيار ده — المقارنة بالـ٥٪ المتعارف عليها."))
         }
 
         // الكاش باك من جدول BTC فقط؛ لا نفترض وجود العلبة أو غيابها.

@@ -892,6 +892,26 @@ class InvoiceEntryActivity : BaseActivity() {
             }
             addRow(ic, if (mode == Mode.BUY) "إجمالي الصنف" else "صافي عرض الشراء", item.total?.let { show(it) + " ج.م" } ?: "—")
 
+            // المقارنة بالـ٥٪ المتعارف عليها — تتعرض دايمًا في وضع الشراء لما يبقى فيه
+            // قيمة ذهب ومصنعية، مش بديل عن مقارنة النطاق/المرجعية.
+            if (mode == Mode.BUY) {
+                val check = com.mersad.gold.analyzer.InvoiceMath.checkWorkmanship(item.metalValue, item.workmanship)
+                if (check != null) {
+                    addDivider(ic)
+                    addRow(ic, "مرجع المصنعية (٥٪ من قيمة الذهب)", show(check.referenceAmount) + " ج.م")
+                    addRow(ic, "نسبة المصنعية", show(check.actualPct) + "٪")
+                    addRow(ic, "الحكم", check.verdict,
+                        when {
+                            check.difference.signum() < 0 -> col(R.color.success)
+                            check.difference.signum() == 0 -> col(R.color.text_primary)
+                            else -> col(R.color.warn_text)
+                        })
+                    addRow(ic, "الفرق عن المتعارف", (if (check.difference.signum() > 0) "+" else "−") +
+                        show(check.difference.abs()) + " ج.م",
+                        if (check.difference.signum() > 0) col(R.color.warn_text) else col(R.color.success))
+                }
+            }
+
             if (mode == Mode.BUY && item.rangeMin != null && item.rangeMax != null) {
                 addDivider(ic)
                 addRow(ic, "نطاق السوق المنشور", show(item.rangeMin) + "–" + show(item.rangeMax) + " ج/جم")
@@ -922,7 +942,6 @@ class InvoiceEntryActivity : BaseActivity() {
             } else if (mode == Mode.BUY && item.netGrams == null) {
                 addParagraph(ic, "المقارنة متوقفة — وزن الذهب الصافي غير متاح أو غير مؤكد.", col(R.color.danger))
             } else if (mode == Mode.BUY) {
-                addParagraph(ic, "مفيش مرجعية مطابقة للعيار والنوع ده — مفيش مقارنة.", col(R.color.warn_text))
             } else {
                 addParagraph(ic, "وضع البيع: المصنعية المدفوعة والدمغة والضريبة لا تُضاف لقيمة الاسترداد. الحساب مبني على سعر الجرام الذي أدخله المستخدم.", col(R.color.text_secondary))
             }

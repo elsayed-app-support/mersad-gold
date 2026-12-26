@@ -21,6 +21,41 @@ object InvoiceMath {
 
     val VAT_RATE = BigDecimal("0.14")
 
+    /**
+     * المصنعية المتعارف عليها: **٥٪ من قيمة الذهب في الفاتورة**. رقم واحد في مكان واحد —
+     * لو المالك قال رقم تاني، بيتغيّر هنا بس وكل الشاشات بتتبعه.
+     */
+    val WORKMANSHIP_REFERENCE_PCT: BigDecimal = BigDecimal("5")
+
+    /** نتيجة مقارنة المصنعية بالـ٥٪ المتعارف عليها. */
+    data class WorkmanshipCheck(
+        /** مرجع المصنعية بالجنيه = قيمة الذهب × ٥٪. */
+        val referenceAmount: BigDecimal,
+        /** نسبة المصنعية الفعلية من قيمة الذهب (٪). */
+        val actualPct: BigDecimal,
+        /** الفرق بالجنيه: المصنعية الفعلية − المرجع. موجب = أعلى من المتعارف. */
+        val difference: BigDecimal,
+        /** أقل من المتعارف · مطابق · أعلى من المتعارف */
+        val verdict: String
+    )
+
+    /** null لو مفيش قيمة ذهب أو مفيش مصنعية — ساعتها مفيش مقارنة أصلًا. */
+    fun checkWorkmanship(goldValue: BigDecimal?, workmanship: BigDecimal?): WorkmanshipCheck? {
+        if (goldValue == null || workmanship == null) return null
+        if (goldValue.signum() <= 0) return null
+        val reference = goldValue.multiply(WORKMANSHIP_REFERENCE_PCT)
+            .divide(BigDecimal(100), 2, RoundingMode.HALF_UP)
+        val pct = workmanship.multiply(BigDecimal(100))
+            .divide(goldValue, 2, RoundingMode.HALF_UP)
+        val diff = workmanship.subtract(reference).setScale(2, RoundingMode.HALF_UP)
+        val verdict = when {
+            pct.compareTo(WORKMANSHIP_REFERENCE_PCT) == 0 -> "مطابق للمتعارف عليه (٥٪)"
+            pct < WORKMANSHIP_REFERENCE_PCT -> "أقل من المتعارف عليه (٥٪)"
+            else -> "أعلى من المتعارف عليه (٥٪)"
+        }
+        return WorkmanshipCheck(reference, pct, diff, verdict)
+    }
+
     enum class Kind { WORKED, BAR, COIN, SCRAP }
 
     /** الدمغة للجرام حسب النوع والوزن. null = مفيش بند رسمي (الكسر). */
