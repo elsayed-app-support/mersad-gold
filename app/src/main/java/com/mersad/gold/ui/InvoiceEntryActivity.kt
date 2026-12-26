@@ -906,8 +906,13 @@ class InvoiceEntryActivity : BaseActivity() {
                             check.difference.signum() == 0 -> col(R.color.text_primary)
                             else -> col(R.color.warn_text)
                         })
-                    addRow(ic, "الفرق عن المتعارف", (if (check.difference.signum() > 0) "+" else "−") +
-                        show(check.difference.abs()) + " ج.م",
+                    // قاعدة المالك: ممنوع إشارة + أو − على أي مبلغ — الاتجاه بالكلام.
+                    addRow(ic, "الفرق عن المتعارف",
+                        show(check.difference.abs()) + " ج.م " + when {
+                            check.difference.signum() < 0 -> "أقل من المرجع"
+                            check.difference.signum() > 0 -> "أعلى من المرجع"
+                            else -> "مطابق للمرجع"
+                        },
                         if (check.difference.signum() > 0) col(R.color.warn_text) else col(R.color.success))
                 }
             }
