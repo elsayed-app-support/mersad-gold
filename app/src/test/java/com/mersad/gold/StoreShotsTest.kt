@@ -178,4 +178,42 @@ class StoreShotsTest {
         }
         shot(a, "05-more-delete-all")
     }
+
+    /** الرئيسية — الشاشة اللي المستخدم بيشوفها أول ما يفتح. */
+    @Test
+    fun home() {
+        seedPrices()
+        val a = Robolectric.buildActivity(com.mersad.gold.ui.HomeActivity::class.java).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+        shot(a, "06-home")
+    }
+
+    /** شاشة التصوير الجديدة — بكاميرا الإذن ممنوح، من غير كاميرا حقيقية في بيئة الاختبار. */
+    @Test
+    fun capture() {
+        seedPrices()
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val app = ctx as android.app.Application
+        org.robolectric.Shadows.shadowOf(app).grantPermissions(android.Manifest.permission.CAMERA)
+        // بنقول للنظام إن فيه كاميرا، وإلا الشاشة بتعرض حالة «مفيش كاميرا على الجهاز».
+        org.robolectric.Shadows.shadowOf(app.packageManager)
+            .setSystemFeature(android.content.pm.PackageManager.FEATURE_CAMERA_ANY, true)
+        val a = Robolectric.buildActivity(com.mersad.gold.ui.CaptureActivity::class.java).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+        shot(a, "07-capture")
+    }
+
+    /** شاشة المراجعة — بنص قراءة حقيقي بيمر على نفس المحلل اللي الشاشة بتستخدمه. */
+    @Test
+    fun review() {
+        seedPrices()
+        val intent = android.content.Intent(
+            ApplicationProvider.getApplicationContext(),
+            com.mersad.gold.ui.ReviewActivity::class.java
+        ).putExtra(com.mersad.gold.ui.CaptureActivity.EXTRA_RAW_TEXT,
+            "مجوهرات النور\nخاتم عيار 21 الوزن 4.5 جم المصنعية 900 الدمغة 30 الضريبة 150")
+        val a = Robolectric.buildActivity(com.mersad.gold.ui.ReviewActivity::class.java, intent).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+        shot(a, "08-review")
+    }
 }

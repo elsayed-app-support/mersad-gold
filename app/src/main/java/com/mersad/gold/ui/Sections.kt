@@ -4,7 +4,6 @@ import com.mersad.gold.R
 
 import android.os.Bundle
 import android.widget.TextView
-import com.mersad.gold.prices.ComputedPricing
 import com.mersad.gold.prices.Endpoints
 import com.mersad.gold.prices.PricesRepository
 import com.mersad.gold.prices.Snapshot
@@ -19,89 +18,24 @@ import com.mersad.gold.prices.Snapshot
  * وقتها خاص بيها (silverUpdatedAt) مش وقت الذهب، ولو الملف قال silverStale
  * أو الوقت أقدم من ١٢ ساعة بيظهر الشريط الأحمر. الحقل الناقص «غير متاح» مش صفر.
  */
+/**
+ * الفضة: المصدر بقى **مش بينشر** أي حقل فضة، فالشاشة بتقول كده وبتعرض «—».
+ * مفيش أي رقم محسوب بديل.
+ */
 class SilverActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val body = scrollRoot()
         addTitle(body, "الفضة")
-        val repo = PricesRepository(this)
-        val snap = repo.cached()
-
-        if (snap == null) {
-            val c = addCard(body, "لسه مفيش أسعار")
-            addParagraph(c, "بنقرا ملف الأسعار دلوقتي…")
-            addButton(body, "تحديث") { recreate() }
-            Thread {
-                repo.load()
-                runOnUiThread { recreate() }
-            }.start()
-            return
-        }
-
-        if (snap.silverIsStale) {
-            val w = addCard(body, "الفضة مش سعر اللحظة")
-            addParagraph(w, "آخر قراءة للفضة: " + snap.silverUpdatedLabel +
-                " — مش سعر دلوقتي. الرقم اللي تحت هو آخر رقم منشور.", col(R.color.danger))
-        }
-
-        val c = addCard(body, "الجرام")
-        fun row(key: String, label: String) {
-            val v = snap.silver(key)
-            addRow(c, label, if (v != null) show(v) + " ج.م" else "غير متاح")
-        }
-        row("999", "فضة ٩٩٩")
-        row("925", "فضة ٩٢٥")
-
-        val bars = addCard(body, "السبائك")
-        fun barRow(key: String, label: String) {
-            val v = snap.silver(key)
-            addRow(bars, label, if (v != null) show(v) + " ج.م" else "غير متاح")
-        }
-        barRow("quarter", "ربع كيلو")
-        barRow("half", "نصف كيلو")
-
-        val upd = TextView(this)
-        upd.text = "آخر تحديث للفضة: " + snap.silverUpdatedLabel
-        upd.textSize = 12f
-        upd.setTextColor(col(R.color.text_secondary))
-        body.addView(upd)
-
-        addButton(body, "تحديث") { recreate() }
-        addDivider(body)
-        val src = TextView(this)
-        src.text = "المصدر: " + (snap.silverSource ?: snap.sourceLabel)
-        src.textSize = 11f
-        src.setTextColor(col(R.color.text_hint))
-        body.addView(src)
-    }
-}
-
-/** السبائك: أرقام محسوبة من سعر جرام ٢٤، وده مكتوب فوق الجدول. */
-class BarsActivity : BaseActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        val body = scrollRoot()
-        addTitle(body, "السبائك")
+        val c = addCard(body, "أسعار الفضة")
+        addParagraph(c, "ملف الأسعار المنشور مابقاش فيه أسعار فضة، فمفيش رقم بيتعرض هنا. " +
+            "أي رقم تقديري أو محسوب مش هيتحط مكانه.", col(R.color.warn_text))
+        listOf("فضة ٩٩٩" to "999", "فضة ٩٢٥" to "925", "ربع كيلو فضة" to "quarter", "نصف كيلو فضة" to "half")
+            .forEach { (label, key) ->
+                val v = PricesRepository(this).cached()?.silver(key)
+                addRow(c, label, if (v != null) show(v) + " ج.م" else "—")
+            }
         val snap = PricesRepository(this).cached()
-        val c = addCard(body, "سبائك — أرقام محسوبة")
-        val warn = TextView(this)
-        warn.text = "الأرقام دي محسوبة: سعر جرام ٢٤ × الوزن. مش سعر سوق ومش سعر محل — المصنعية والدمغجة مش جوّاها."
-        warn.textSize = 13f
-        warn.setTextColor(col(R.color.warn_text))
-        c.addView(warn)
-        val gram24 = snap?.gold("24")
-        ComputedPricing.bars(gram24).forEach { item ->
-            addRow(c, item.label, (item.price?.let { show(it) } ?: "—") + " ج.م")
-        }
-        if (gram24 == null) {
-            addParagraph(c, "سعر جرام ٢٤ مش متاح، فالحساب واقف.", col(R.color.warn_text))
-        }
-        addParagraph(body, "سعر جرام ٢٤ المستخدم: " + (gram24?.let { show(it) } ?: "—"))
-        val note = addCard(body, "الدمغة الرسمية للسبائك")
-        addRow(note, "سبيكة ١٠٠ جم أو أقل", "١.٥٠ ج/جم")
-        addRow(note, "سبيكة أكتر من ١٠٠ جم", "٠.٠٢ ج/جم (٢٠ ج/كجم)")
-        addParagraph(note, "الدمغة مبلغ ثابت للجرام ومش نسبة، ومفيش تفريق بالعيار. " +
-            "الأرقام فوق سعر معدن بس، من غير دمغة ولا مصنعية.")
         snap?.let {
             addDivider(body)
             val tv = TextView(this)
@@ -113,31 +47,64 @@ class BarsActivity : BaseActivity() {
     }
 }
 
-/** العملات: أرقام محسوبة من سعر جرام ٢١، وده مكتوب فوق الجدول. */
+/**
+ * السبائك: **أسعار منشورة بس**. المصدر بينشر سعر «من» لسبيكة ١٠ جم، فأي وزن تاني
+ * بيتعرض «—» — مفيش وزن × سعر جرام هنا خالص.
+ */
+class BarsActivity : BaseActivity() {
+
+    private val weights = listOf("1", "2.5", "5", "10", "20", "31.1", "50", "100", "250", "500", "1000")
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val body = scrollRoot()
+        addTitle(body, "السبائك")
+        val snap = PricesRepository(this).cached()
+        val c = addCard(body, "السبائك — أسعار منشورة")
+        addParagraph(c, "الأرقام دي أسعار سوق منشورة من المصدر، مش محسوبة. " +
+            "الوزن اللي المصدر مش ناشره بيتعرض «—».", col(R.color.text_secondary))
+
+        val published = snap?.bars ?: emptyMap()
+        weights.forEach { w ->
+            val bar = published[w + "g"] ?: published[w]
+            val price = bar?.priceFrom
+            val label = "سبيكة " + w + " جم"
+            val value = if (price != null) "من " + show(price) + " ج.م" else "—"
+            addRow(c, label, value)
+        }
+        published.values.filter { b -> b.key !in weights.map { it + "g" } }.forEach { b ->
+            addRow(c, b.label, b.priceFrom?.let { "من " + show(it) + " ج.م" } ?: "—")
+        }
+        addParagraph(c, "«من» معناها سعر يبدأ من عند المصدر، بيزيد بمصنعية الشركة.", col(R.color.text_secondary))
+
+        val note = addCard(body, "الدمغة الرسمية للسبائك")
+        addRow(note, "سبيكة ١٠٠ جم أو أقل", "١.٥٠ ج/جم")
+        addRow(note, "سبيكة أكتر من ١٠٠ جم", "٠.٠٢ ج/جم (٢٠ ج/كجم)")
+        addParagraph(note, "الدمغة مبلغ ثابت للجرام ومش نسبة، ومفيش تفريق بالعيار.")
+        snap?.let {
+            addDivider(body)
+            val tv = TextView(this)
+            tv.text = "المصدر: " + it.sourceLabel + " · آخر تحديث " + it.updatedLabel
+            tv.textSize = 11f
+            tv.setTextColor(col(R.color.text_hint))
+            body.addView(tv)
+        }
+    }
+}
+
+/** العملات: أسعار منشورة (جنيه · نصف · ربع). مفيش ضرب وزن × سعر جرام. */
 class CoinsActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val body = scrollRoot()
         addTitle(body, "العملات الذهبية")
         val snap = PricesRepository(this).cached()
-        val c = addCard(body, "عملات — أرقام محسوبة")
-        val warn = TextView(this)
-        warn.text = "الأرقام دي محسوبة: سعر جرام ٢١ × وزن العملة. مش سعر سوق ومش سعر محل — المصنعية مش جوّاها."
-        warn.textSize = 13f
-        warn.setTextColor(col(R.color.warn_text))
-        c.addView(warn)
-        val gram21 = snap?.gold("21")
-        ComputedPricing.coins(gram21).forEach { item ->
-            addRow(c, item.label, (item.price?.let { show(it) } ?: "—") + " ج.م")
-        }
-        val market = snap?.gold("pound")
-        if (market != null) {
-            addDivider(c)
-            addRow(c, "جنيه ذهب — سعر منشور", show(market) + " ج.م")
-            addParagraph(c, "ده الرقم اللي الملف نشره للسوق، مش محسوب.", col(R.color.success))
-        }
-        if (gram21 == null) {
-            addParagraph(c, "سعر جرام ٢١ مش متاح، فالحساب واقف.", col(R.color.warn_text))
+        val c = addCard(body, "العملات — أسعار منشورة")
+        addParagraph(c, "الأسعار دي منشورة من المصدر، مش محسوبة. اللي المصدر مش ناشره بيتعرض «—».",
+            col(R.color.text_secondary))
+        listOf("pound" to "جنيه ذهب", "half" to "نصف جنيه", "quarter" to "ربع جنيه").forEach { (k, label) ->
+            val sell = snap?.gold?.get(k)?.sell
+            addRow(c, label, if (sell != null) show(sell) + " ج.م" else "—")
         }
         snap?.let {
             addDivider(body)

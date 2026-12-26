@@ -5,7 +5,6 @@ import com.mersad.gold.R
 import android.os.Bundle
 import android.widget.LinearLayout
 import android.widget.TextView
-import com.mersad.gold.prices.ComputedPricing
 import com.mersad.gold.prices.Endpoints
 import com.mersad.gold.prices.PricesRepository
 import com.mersad.gold.prices.PricesResult
@@ -88,7 +87,6 @@ class PricesActivity : BaseActivity() {
 
         goldSection(snap)
         addParagraph(body, "سعر الجرام بالجنيه المصري — بيع / شراء. اللي الملف مش ناشره بيتعرض «—».")
-        computedSection(snap)
         addParagraph(body, "الأسعار استرشادية ومش نصيحة مالية، ومبتشملش المصنعية.")
         addButton(body, "تحديث") { load() }
         footer(snap)
@@ -142,33 +140,6 @@ class PricesActivity : BaseActivity() {
         link.setPadding(0, dp(4), 0, 0)
         link.setOnClickListener { openUrl(Endpoints.GOLD_JSON) }
         body.addView(link)
-    }
-
-    /**
-     * السبائك والعملات: أرقام محسوبة من سعر الجرام، في قسم منفصل بلافتة واضحة.
-     * القاعدة: مفيش رقم محسوب يتخلط مع سعر السوق المنشور.
-     */
-    private fun computedSection(snap: Snapshot) {
-        val c = addCard(body, "سبائك وعملات — أرقام محسوبة")
-        val warn = TextView(this)
-        warn.text = "الأرقام دي محسوبة: سعر الجرام × الوزن. مش سعر سوق ومش سعر محل — المصنعية والدمغجة مش جوّاها."
-        warn.textSize = 13f
-        warn.setTextColor(col(R.color.warn_text))
-        c.addView(warn)
-
-        val bars = ComputedPricing.bars(snap.gold("24"))
-        val coins = ComputedPricing.coins(snap.gold("21"))
-        addDivider(c)
-        addRow(c, "السبائك (محسوب)", "عيار ٢٤")
-        bars.forEach { item ->
-            addRow(c, item.label, (item.price?.let { show(it) } ?: "—") + " ج.م")
-        }
-        addDivider(c)
-        addRow(c, "العملات (محسوب)", "عيار ٢١")
-        coins.forEach { item ->
-            addRow(c, item.label, (item.price?.let { show(it) } ?: "—") + " ج.م")
-        }
-        addParagraph(c, "لو سعر الجرام مش منشور، الحساب بيوقف ويظهر «—» بدل رقم تقديري.")
     }
 
     /** «بيع / شراء» — واللي الملف مش ناشره يبقى «—». */

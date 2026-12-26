@@ -89,6 +89,17 @@ data class Quote(
     val isEstimate: Boolean = false
 )
 
+/** سبيكة بسعر منشور من المصدر — مش محسوب. price_from = «سعر يبدأ من». */
+data class PublishedBar(
+    val key: String,
+    val label: String,
+    val karat: Int?,
+    val priceFrom: java.math.BigDecimal?,
+    val currency: String?,
+    val readAt: String?,
+    val source: String?
+)
+
 data class Snapshot(
     val gold: Map<String, Quote>,
     val silver: Map<String, Quote>,
@@ -107,7 +118,11 @@ data class Snapshot(
     val silverFlaggedStale: Boolean = false,
     val silverSource: String? = null,
     /** مين اللي أكّد الأرقام (confirmed_by) — جراماتي مثلًا. */
-    val confirmedBy: String? = null
+    val confirmedBy: String? = null,
+    /** سبائك بأسعار منشورة من المصدر (bars). مفيش حساب هنا خالص. */
+    val bars: Map<String, PublishedBar> = emptyMap(),
+    /** سعر الجرام بالدولار لعيار ٢١ — منشور من المصدر (usdPerGram21). */
+    val usdPerGram21: java.math.BigDecimal? = null
 ) {
     /** اسم المصدر اللي بيتعرض للمستخدم، مبني على البيانات مش على نص ثابت. */
     val sourceLabel: String
@@ -205,12 +220,12 @@ data class Snapshot(
         get() = if (confirmed && confirmedByLabel != null) "تأكيد الأسعار: " + confirmedByLabel
         else "الأسعار غير مؤكدة من مصدر تاني"
 
-    /** مؤشر الذهب العالمي بالدولار للجرام — عالمي صريح، مش سعر مصر. */
+    /**
+     * سعر الجرام بالدولار — **منشور** من المصدر (usdPerGram21). مفيش حساب بديل:
+     * لو المصدر مش ناشره، ده null والشاشة بتعرض «—».
+     */
     val usdPerGram: BigDecimal?
-        get() {
-            val oz = gold["ounce"]?.usdPerOunce ?: return null
-            return oz.divide(BigDecimal(Endpoints.OUNCE_GRAMS.toString()), 4, RoundingMode.HALF_UP)
-        }
+        get() = usdPerGram21
 }
 
 data class Bar(val label: String, val weightGrams: BigDecimal?, val price: BigDecimal?)
@@ -237,6 +252,27 @@ object GoldJsonParser {
      * الفضة في gold.json على المستوى الأعلى: silver999 · silver925 · silverQuarterKilo · silverHalfKilo.
      * (كانت بتتقرا كخريطة فاضية، فشاشة الفضة والمحفظة كانت تقول «غير متاح» رغم إن الرقم في الملف.)
      */
+    /** السبائك المنشورة: bars{ "10g": {price_from, karat, readAt, source, label} }. */
+    private fun barsMap(root: JSONObject): Map<String, PublishedBar> {
+        val obj = root.optJSONObject("bars") ?: return emptyMap()
+        val out = LinkedHashMap<String, PublishedBar>()
+        obj.keys().forEach { k ->
+            val o = obj.optJSONObject(k) ?: return@forEach
+            val price = o.optString("price_from", "").trim().toBigDecimalOrNull()
+                ?: o.optDouble("price_from").takeIf { !it.isNaN() }?.let { BigDecimal.valueOf(it) }
+            out[k] = PublishedBar(
+                key = k,
+                label = o.optString("label").takeIf { it.isNotBlank() } ?: k,
+                karat = o.optInt("karat", 0).takeIf { it > 0 },
+                priceFrom = price,
+                currency = o.optString("currency").takeIf { it.isNotBlank() },
+                readAt = o.optString("readAt").takeIf { it.isNotBlank() },
+                source = o.optString("source").takeIf { it.isNotBlank() }
+            )
+        }
+        return out
+    }
+
     private fun silverMap(root: JSONObject): Map<String, Quote> {
         val out = LinkedHashMap<String, Quote>()
         fun put(key: String, label: String, jsonKey: String) {
@@ -292,6 +328,9 @@ object GoldJsonParser {
         // الجنيه: كائن مستقل pound{sell,buy}
         val poundSell = num(poundObj, "sell") ?: num(root, "goldPound")
         if (poundSell != null) gold["pound"] = quote("pound", "جنيه ذهب", poundSell, num(poundObj, "buy"))
+        // نصف وربع الجنيه: أرقام منشورة (goldHalfPound · goldQuarterPound) — مفيش حساب من الجنيه.
+        num(root, "goldHalfPound")?.let { gold["half"] = quote("half", "نصف جنيه", it, null) }
+        num(root, "goldQuarterPound")?.let { gold["quarter"] = quote("quarter", "ربع جنيه", it, null) }
 
         if (gold.isEmpty()) throw IllegalStateException("الملف مفيهوش أي سعر")
 
@@ -314,7 +353,9 @@ object GoldJsonParser {
             silverUpdatedAt = root.optString("silverUpdatedAt").takeIf { it.isNotBlank() },
             silverFlaggedStale = root.optBoolean("silverStale", false),
             silverSource = root.optString("silverSource").takeIf { it.isNotBlank() },
-            confirmedBy = confirmedBy(root)
+            confirmedBy = confirmedBy(root),
+            bars = barsMap(root),
+            usdPerGram21 = num(root, "usdPerGram21")
         )
     }
 }
@@ -360,6 +401,19 @@ class PriceStore(context: Context) {
         }
         o.put("gold", g)
         o.put("silver", si)
+        val b = JSONObject()
+        s.bars.forEach { (k, bar) ->
+            b.put(k, JSONObject().apply {
+                put("price_from", bar.priceFrom?.toPlainString() ?: "")
+                put("label", bar.label)
+                put("karat", bar.karat ?: 0)
+                put("currency", bar.currency ?: "")
+                put("readAt", bar.readAt ?: "")
+                put("source", bar.source ?: "")
+            })
+        }
+        o.put("bars", b)
+        o.put("usdPerGram21", s.usdPerGram21?.toPlainString() ?: "")
         prefs.edit().putString("snap", o.toString()).putLong("last_fetch", s.fetchedAt).apply()
         recordDaily(s)
     }
@@ -387,6 +441,20 @@ class PriceStore(context: Context) {
                 silver[k] = Quote(k, q.optString("label", k), q.optString("sell").toBigDecimalOrNull(),
                     null, null, null, q.optBoolean("estimate", false))
             }
+            val bars = LinkedHashMap<String, PublishedBar>()
+            val bo = o.optJSONObject("bars") ?: JSONObject()
+            for (k in bo.keys()) {
+                val q = bo.getJSONObject(k)
+                bars[k] = PublishedBar(
+                    key = k,
+                    label = q.optString("label", k),
+                    karat = q.optInt("karat", 0).takeIf { it > 0 },
+                    priceFrom = q.optString("price_from").toBigDecimalOrNull(),
+                    currency = q.optString("currency").takeIf { it.isNotBlank() },
+                    readAt = q.optString("readAt").takeIf { it.isNotBlank() },
+                    source = q.optString("source").takeIf { it.isNotBlank() }
+                )
+            }
             Snapshot(
                 gold, silver, o.optString("updatedAt").takeIf { it.isNotBlank() },
                 o.optLong("fetchedAt"), o.optString("origin", "daha"),
@@ -397,7 +465,9 @@ class PriceStore(context: Context) {
                 o.optString("silverUpdatedAt").takeIf { it.isNotBlank() },
                 o.optBoolean("silverStale", false),
                 o.optString("silverSource").takeIf { it.isNotBlank() },
-                o.optString("confirmedBy").takeIf { it.isNotBlank() }
+                o.optString("confirmedBy").takeIf { it.isNotBlank() },
+                bars = bars,
+                usdPerGram21 = o.optString("usdPerGram21").toBigDecimalOrNull()
             )
         }.getOrNull()
     }
