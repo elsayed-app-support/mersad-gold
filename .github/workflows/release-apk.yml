@@ -1,12 +1,21 @@
 name: Release APK
 
 # يبني APK موقّع (وAAB) من السورس وينشرهم على Release.
-# التشغيل: دفع tag زي v3.0.0، أو يدوي من تبويب Actions.
+#
+# **متوقف عن العمل عن قصد.** تشغيله على كل tag كان بيفشل دايمًا لأن أسرار التوقيع
+# الأربعة (MERSAD_GOLD_KEYSTORE_BASE64 · MERSAD_GOLD_STORE_PASSWORD ·
+# MERSAD_GOLD_KEY_ALIAS · MERSAD_GOLD_KEY_PASSWORD) عمرها
+# ما اتحطّت في إعدادات المستودع — التوقيع بيتم محليًا وبالـAAB بيترفع على الـRelease
+# بإيدنا. سيبنا الـtag trigger متشال عشان مايفضلش فيه run أحمر على كل إصدار.
+#
+# يوم النشر: يا إما تضيف الأسرار الأربعة في Settings → Secrets and variables →
+# Actions وتشيل التعليق عن الـtags تحت، يا إما تسيبها زي ما هي وتكمل التوقيع المحلي
+# (الطريقة الحالية). التشغيل اليدوي من تبويب Actions لسه شغال ومحتاج نفس الأسرار.
 
 on:
-  push:
-    tags:
-      - 'v*'
+  # push:
+  #   tags:
+  #     - 'v*'
   workflow_dispatch:
     inputs:
       version:
