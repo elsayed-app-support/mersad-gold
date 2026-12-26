@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -51,9 +52,12 @@ class PrivacyActivity : BaseActivity() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
                 if (url.isNullOrBlank()) showFallback("الصفحة مفتحتش.")
+                fitToContent(view)
             }
         }
-        val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(520))
+        // ارتفاع الويب فيو على قد المحتوى، مش 520dp ثابتة: الشاشة نفسها ScrollView،
+        // فتمرير جوّه تمرير كان بيصعّب الوصول للملخص ولزرار النسخة المنشورة على شاشة صغيرة.
+        val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
         lp.topMargin = dp(8)
         body.addView(w, lp)
         web = w
@@ -85,6 +89,21 @@ class PrivacyActivity : BaseActivity() {
             }
         }
         return card
+    }
+
+    /** جوّه ScrollView: بنلغي تمرير الويب فيو ونخلي ارتفاعه على قد المحتوى. */
+    private fun fitToContent(view: WebView?) {
+        val wv = view ?: return
+        wv.isVerticalScrollBarEnabled = false
+        wv.isNestedScrollingEnabled = false
+        wv.overScrollMode = View.OVER_SCROLL_NEVER
+        wv.post {
+            val h = (wv.contentHeight * resources.displayMetrics.density).toInt()
+            if (h > 0 && wv.layoutParams?.height != h) {
+                wv.layoutParams = wv.layoutParams.also { it.height = h }
+                wv.requestLayout()
+            }
+        }
     }
 
     private fun showFallback(reason: String) {

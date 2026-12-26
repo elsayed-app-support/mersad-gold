@@ -82,7 +82,16 @@ class InvoiceEntryActivity : BaseActivity() {
     private lateinit var statedTotalCard: LinearLayout
     private lateinit var mismatch: TextView
     private val rows = ArrayList<Row>()
-    private val ocr: OcrEngine = TesseractOcrEngine()
+    companion object {
+        /**
+         * خطّاف للاختبارات فقط: محرّك OCR بديل عشان نقدر نمشي مسار الصورة كامل
+         * من غير تيسيركت. الإنتاج بيسيبه null.
+         */
+        @Volatile
+        var ocrOverride: OcrEngine? = null
+    }
+
+    private val ocr: OcrEngine get() = ocrOverride ?: TesseractOcrEngine()
     private var cameraUri: android.net.Uri? = null
     private var mode: Mode = Mode.BUY
     private var lastSnapshot: String? = null
@@ -540,54 +549,61 @@ class InvoiceEntryActivity : BaseActivity() {
         ocr.recognizeText(this, uri) { outcome ->
             resultsHost.removeAllViews()
             outcome.fold(
-                onSuccess = { text ->
-                    rawOcrText = text
-                    val drafts = InvoiceLineParser.parseLines(text)
-                    if (drafts.isEmpty()) {
-                        val f = addCard(resultsHost, "الصورة مش واضحة")
-                        addParagraph(f, "مقدرناش نقرا أصناف واضحة منها. الأصناف اللي تحت زي ما هي — " +
-                            "كمّل بياناتها بالإدخال اليدوي.", col(R.color.warn_text))
-                        return@fold
-                    }
-                    rows.clear()
-                    itemsHost.removeAllViews()
-                    drafts.forEach { d ->
-                        addRow(null)
-                        val r = rows.last()
-                        r.name.setText(d.name)
-                        r.karat = if (d.karat == 0) 21 else d.karat
-                        paintKarat(r.karatButtons, r.karat)
-                        d.grossGrams?.let {
-                            val whole = it.setScale(0, RoundingMode.DOWN)
-                            r.grams.setText(whole.toPlainString())
-                            val frac = it.subtract(whole).multiply(BigDecimal(1000)).setScale(0, RoundingMode.HALF_UP)
-                            if (frac.signum() > 0) r.millis.setText(frac.toPlainString())
-                        }
-                        if (mode == Mode.BUY) d.gramPrice?.let { r.price.setText(it.toPlainString()) }
-                        d.workmanshipTotal?.let { r.workmanship.setText(it.toPlainString()) }
-                    }
-                    updateSummary()
-                    val rev = addCard(resultsHost, "راجع القراءة قبل التحليل")
-                    addParagraph(rev, if (mode == Mode.SELL)
-                        "دي قراءة أولية من الصورة، مش أرقام مؤكدة. راجع الوزن والعيار، وأدخل سعر عرض شراء المحل يدويًا؛ لم نستخدم سعر الفاتورة المستخرج كسعر عرض."
-                    else
-                        "دي قراءة أولية من الصورة، مش أرقام مؤكدة. راجع كل وزن وعيار وسعر، وكمّل الناقص من الصفوف فوق، وبعدها اضغط «حلّل الفاتورة».",
-                        col(R.color.warn_text))
-                    drafts.filter { it.warnings.isNotEmpty() }.forEachIndexed { i, d ->
-                        addParagraph(rev, "• سطر " + (i + 1) + ": " + d.warnings.joinToString(" · "),
-                            col(R.color.danger))
-                    }
-                    drafts.filter { it.missing.isNotEmpty() }.forEachIndexed { i, d ->
-                        addParagraph(rev, "• سطر " + (i + 1) + " ناقص: " + d.missing.joinToString(" · "),
-                            col(R.color.warn_text))
-                    }
-                },
+                onSuccess = { text -> applyOcrText(text) },
                 onFailure = { e ->
                     val f = addCard(resultsHost, "تعذّرت قراءة الصورة")
                     addParagraph(f, e.message ?: "خطأ غير معروف", col(R.color.danger))
                     addParagraph(f, "كمّل الأصناف بالإدخال اليدوي — مفيش أي رقم بيتخمّن.", col(R.color.text_secondary))
                 }
             )
+        }
+    }
+
+    /**
+     * تطبيق نص القراءة على الشاشة: بيمسح السطور ويحط المسودة، وبيحترم العيار المش
+     * مقروء (0) بدل ما يخترع ٢١. القراءة الحقيقية بتنادي عليها، والاختبار كمان.
+     */
+    @androidx.annotation.VisibleForTesting
+    fun applyOcrText(text: String) {
+        rawOcrText = text
+        val drafts = InvoiceLineParser.parseLines(text)
+        if (drafts.isEmpty()) {
+            val f = addCard(resultsHost, "الصورة مش واضحة")
+            addParagraph(f, "مقدرناش نقرا أصناف واضحة منها. الأصناف اللي تحت زي ما هي — " +
+                "كمّل بياناتها بالإدخال اليدوي.", col(R.color.warn_text))
+            return
+        }
+        rows.clear()
+        itemsHost.removeAllViews()
+        drafts.forEach { d ->
+            addRow(null)
+            val r = rows.last()
+            r.name.setText(d.name)
+            r.karat = d.karat
+            paintKarat(r.karatButtons, r.karat)
+            d.grossGrams?.let {
+                val whole = it.setScale(0, RoundingMode.DOWN)
+                r.grams.setText(whole.toPlainString())
+                val frac = it.subtract(whole).multiply(BigDecimal(1000)).setScale(0, RoundingMode.HALF_UP)
+                if (frac.signum() > 0) r.millis.setText(frac.toPlainString())
+            }
+            if (mode == Mode.BUY) d.gramPrice?.let { r.price.setText(it.toPlainString()) }
+            d.workmanshipTotal?.let { r.workmanship.setText(it.toPlainString()) }
+        }
+        updateSummary()
+        val rev = addCard(resultsHost, "راجع القراءة قبل التحليل")
+        addParagraph(rev, if (mode == Mode.SELL)
+            "دي قراءة أولية من الصورة، مش أرقام مؤكدة. راجع الوزن والعيار، وأدخل سعر عرض شراء المحل يدويًا؛ لم نستخدم سعر الفاتورة المستخرج كسعر عرض."
+        else
+            "دي قراءة أولية من الصورة، مش أرقام مؤكدة. راجع كل وزن وعيار وسعر، وكمّل الناقص من الصفوف فوق، وبعدها اضغط «حلّل الفاتورة».",
+            col(R.color.warn_text))
+        drafts.filter { it.warnings.isNotEmpty() }.forEachIndexed { i, d ->
+            addParagraph(rev, "• سطر " + (i + 1) + ": " + d.warnings.joinToString(" · "),
+                col(R.color.danger))
+        }
+        drafts.filter { it.missing.isNotEmpty() }.forEachIndexed { i, d ->
+            addParagraph(rev, "• سطر " + (i + 1) + " ناقص: " + d.missing.joinToString(" · "),
+                col(R.color.warn_text))
         }
     }
 
@@ -652,6 +668,8 @@ class InvoiceEntryActivity : BaseActivity() {
     /** سبب منع الإجمالي النهائي، لو فيه. */
     private fun blockReason(): String? = when {
         ambiguityWarnings().isNotEmpty() -> "فيه رقم ملتبس — راجعه"
+        // قاعدة المالك: مفيش عيار بيتخترع. سطر من غير عيار بيوقف التحليل لحد ما المستخدم يختاره.
+        rows.any { it.kind != Kind.SILVER && it.karat == 0 } -> "فيه سطر من غير عيار — اختار العيار"
         incompleteRows().isNotEmpty() -> "فيه سطر ناقص الوزن"
         else -> null
     }

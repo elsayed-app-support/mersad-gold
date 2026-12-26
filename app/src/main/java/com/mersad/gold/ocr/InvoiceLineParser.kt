@@ -20,7 +20,8 @@ object InvoiceLineParser {
     data class DraftItem(
         val name: String = "",
         val kind: InvoiceAnalyzer.Kind = InvoiceAnalyzer.Kind.WORKED,
-        val karat: Int = 21,
+        /** 0 = العيار مش مقروء من السطر — بيتوقف لحد ما المستخدم يختاره. مفيش ٢١ افتراضي. */
+        val karat: Int = 0,
         val grossGrams: BigDecimal? = null,
         val stonesGrams: BigDecimal? = null,
         val gramPrice: BigDecimal? = null,
@@ -75,7 +76,7 @@ object InvoiceLineParser {
 
             val karatMatch = karatRe.find(line)
             val karat = (karatMatch?.groupValues?.getOrNull(1)?.takeIf { it.isNotBlank() }
-                ?: karatMatch?.groupValues?.getOrNull(2))?.toIntOrNull() ?: 21
+                ?: karatMatch?.groupValues?.getOrNull(2))?.toIntOrNull() ?: 0
             val lineWarnings = ArrayList<String>()
             var unsupportedKarat: Int? = null
             if (karatMatch == null) {
@@ -108,6 +109,7 @@ object InvoiceLineParser {
 
             val missing = ArrayList<String>()
             unsupportedKarat?.let { missing.add("العيار (مكتوب " + it + " — مش مدعوم)") }
+            if (karat == 0 && kind != InvoiceAnalyzer.Kind.SILVER) missing.add("العيار")
             if (weight == null) missing.add("الوزن")
             if (price == null) missing.add("سعر الجرام")
             if (workmanship == null) missing.add("المصنعية")
