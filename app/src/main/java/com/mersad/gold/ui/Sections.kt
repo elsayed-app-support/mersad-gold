@@ -3,6 +3,7 @@ package com.mersad.gold.ui
 import com.mersad.gold.R
 
 import android.os.Bundle
+import android.widget.LinearLayout
 import android.widget.TextView
 import com.mersad.gold.prices.Endpoints
 import com.mersad.gold.prices.PricesRepository
@@ -48,39 +49,59 @@ class SilverActivity : BaseActivity() {
 }
 
 /**
- * السبائك: **أسعار منشورة بس**. المصدر بينشر سعر «من» لسبيكة ١٠ جم، فأي وزن تاني
- * بيتعرض «—» — مفيش وزن × سعر جرام هنا خالص.
+ * السبائك: **منتجات بأسعار منشورة**، مش سعر سوق عام. القايمة أوزان منتجات شركة BTC،
+ * وسعرها سعر منتج (جرام + مصنعية + كاش باك) زي ما الملف بيقول. أي وزن المصدر مش
+ * ناشره بيتعرض «—». مفيش ضرب وزن × سعر جرام هنا.
  */
 class BarsActivity : BaseActivity() {
 
-    private val weights = listOf("1", "2.5", "5", "10", "20", "31.1", "50", "100", "250", "500", "1000")
+    /** أوزان المنتجات زي ما الملف بينشرها: 1g · 2.5g · 5g · 10g · 20g · 1oz · 50g · 100g. */
+    private val weights = listOf(
+        "1g" to "سبيكة ١ جم",
+        "2.5g" to "سبيكة ٢٫٥ جم",
+        "5g" to "سبيكة ٥ جم",
+        "10g" to "سبيكة ١٠ جم",
+        "20g" to "سبيكة ٢٠ جم",
+        "1oz" to "سبيكة أونصة (٣١٫١ جم)",
+        "50g" to "سبيكة ٥٠ جم",
+        "100g" to "سبيكة ١٠٠ جم"
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val body = scrollRoot()
         addTitle(body, "السبائك")
         val snap = PricesRepository(this).cached()
-        val c = addCard(body, "السبائك — أسعار منشورة")
-        addParagraph(c, "الأرقام دي أسعار سوق منشورة من المصدر، مش محسوبة. " +
-            "الوزن اللي المصدر مش ناشره بيتعرض «—».", col(R.color.text_secondary))
+        val c = addCard(body, "سبائك — أسعار منشورة")
+        addParagraph(c, "دي أسعار منتجات منشورة من المصدر، مش محسوبة، ومش سعر سوق عام.",
+            col(R.color.text_secondary))
 
         val published = snap?.bars ?: emptyMap()
-        weights.forEach { w ->
-            val bar = published[w + "g"] ?: published[w]
+        weights.forEach { (key, label) ->
+            val bar = published[key]
             val price = bar?.priceFrom
-            val label = "سبيكة " + w + " جم"
-            val value = if (price != null) "من " + show(price) + " ج.م" else "—"
-            addRow(c, label, value)
+            addRow(c, label, if (price != null) show(price) + " ج.م" else "—")
         }
-        published.values.filter { b -> b.key !in weights.map { it + "g" } }.forEach { b ->
-            addRow(c, b.label, b.priceFrom?.let { "من " + show(it) + " ج.م" } ?: "—")
+        // أي وزن بينشره الملف ومش في القايمة فوق — بيتعرض زي ما هو.
+        published.filterKeys { k -> weights.none { it.first == k } }.values.forEach { b ->
+            addRow(c, b.label, if (b.priceFrom != null) show(b.priceFrom) + " ج.م" else "—")
         }
-        addParagraph(c, "«من» معناها سعر يبدأ من عند المصدر، بيزيد بمصنعية الشركة.", col(R.color.text_secondary))
 
-        val note = addCard(body, "الدمغة الرسمية للسبائك")
-        addRow(note, "سبيكة ١٠٠ جم أو أقل", "١.٥٠ ج/جم")
-        addRow(note, "سبيكة أكتر من ١٠٠ جم", "٠.٠٢ ج/جم (٢٠ ج/كجم)")
-        addParagraph(note, "الدمغة مبلغ ثابت للجرام ومش نسبة، ومفيش تفريق بالعيار.")
+        val priceNote = snap?.bullionPriceNote
+        val note = snap?.bullionNote
+        if (priceNote != null) {
+            addParagraph(c, priceNote, col(R.color.warn_text))
+        } else {
+            addParagraph(c, "السعر سعر منتج (جرام + مصنعية + كاش باك عند الشركة)، مش سعر سوق عام.",
+                col(R.color.warn_text))
+        }
+        if (note != null) addParagraph(c, note, col(R.color.text_secondary))
+        addParagraph(c, "الوزن اللي المصدر مش ناشره بيتعرض «—».", col(R.color.text_secondary))
+
+        val stamp = addCard(body, "الدمغة الرسمية للسبائك")
+        addRow(stamp, "سبيكة ١٠٠ جم أو أقل", "١.٥٠ ج/جم")
+        addRow(stamp, "سبيكة أكتر من ١٠٠ جم", "٠.٠٢ ج/جم (٢٠ ج/كجم)")
+        addParagraph(stamp, "الدمغة مبلغ ثابت للجرام ومش نسبة، ومفيش تفريق بالعيار.")
         snap?.let {
             addDivider(body)
             val tv = TextView(this)
@@ -122,34 +143,84 @@ class MoreActivity : BaseActivity() {
 
     override fun activeTab(): String = "more"
 
+    /** البلاطات الثمانية بترتيبها: أيقونة + اسم القسم. */
+    private val tiles = listOf(
+        Triple("الفضة", R.drawable.ic_silver, SilverActivity::class.java),
+        Triple("السبائك", R.drawable.ic_bars, BarsActivity::class.java),
+        Triple("العملات", R.drawable.ic_coins, CoinsActivity::class.java),
+        Triple("حاسبة الذهب", R.drawable.ic_calculator, CalculatorActivity::class.java),
+        Triple("كاميرا الفاتورة", R.drawable.ic_scan_frame, CaptureActivity::class.java),
+        Triple("حاسبة الزكاة", R.drawable.ic_zakat, ZakatActivity::class.java),
+        Triple("التحليلات", R.drawable.ic_analytics, AnalyticsActivity::class.java),
+        Triple("قبل الشراء", R.drawable.ic_before_buy, BeforeBuyingActivity::class.java)
+    )
+
+    /** الباقي زي ما هو، تحت الشبكة، عشان مفيش شاشة تبقى مش متاحة. */
+    private val rest = listOf(
+        "أسعار مرجعية تاريخية" to ReferencePricesActivity::class.java,
+        "نسخة احتياطية" to BackupActivity::class.java,
+        "الإعدادات" to SettingsActivity::class.java,
+        "من نحن" to AboutUsActivity::class.java,
+        "عن التطبيق" to AboutActivity::class.java,
+        "سياسة الخصوصية" to PrivacyActivity::class.java
+    )
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val body = scrollRoot()
         addTitle(body, "المزيد")
         addParagraph(body, "كل قسم مش في الشريط السفلي، من هنا.")
 
-        // السبائك والعملات ومحلل الفواتير لهم أزرار في الرئيسية، فمش بيتكرروا هنا.
-        // «تحليل الفواتير» القديم اتشال من القايمة لأنه بيعمل نفس حاجة «محلل الفواتير» —
-        // الشاشة نفسها لسه مسجلة، والقرار في إزالة المسار القديم لسه عند المالك.
-        val items = listOf(
-            "الفضة" to SilverActivity::class.java,
-            "السبائك" to BarsActivity::class.java,
-            "العملات" to CoinsActivity::class.java,
-            "حاسبة الذهب" to CalculatorActivity::class.java,
-            "كاميرا الفاتورة" to CaptureActivity::class.java,
-            "حاسبة الزكاة" to ZakatActivity::class.java,
-            "التحليلات" to AnalyticsActivity::class.java,
-            "قبل الشراء" to BeforeBuyingActivity::class.java,
-            "أسعار مرجعية تاريخية" to ReferencePricesActivity::class.java,
-            "نسخة احتياطية" to BackupActivity::class.java,
-            "الإعدادات" to SettingsActivity::class.java,
-            "من نحن" to AboutUsActivity::class.java,
-            "عن التطبيق" to AboutActivity::class.java,
-            "سياسة الخصوصية" to PrivacyActivity::class.java
+        // شبكة عمودين: كل بلاطة أيقونة + اسم، بارتفاع موحّد ومساحة لمس مريحة.
+        val grid = android.widget.GridLayout(this)
+        grid.columnCount = 2
+        grid.rowCount = (tiles.size + 1) / 2
+        grid.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
         )
-        val c = addCard(body, "الأقسام")
-        // «فحص الأزرار» شاشة تطوير: بندخلها بالانعكاس عشان الكلاس نفسه
-        // موجود في source set الـdebug بس، فمش بيتحسب في نسخة المتجر.
+        tiles.forEachIndexed { i, (label, icon, target) ->
+            val tile = LinearLayout(this)
+            tile.orientation = LinearLayout.VERTICAL
+            tile.gravity = android.view.Gravity.CENTER
+            tile.isClickable = true
+            tile.isFocusable = true
+            tile.setBackgroundResource(R.drawable.bg_tile)
+            tile.contentDescription = label
+            tile.minimumHeight = dp(108)
+            tile.setPadding(dp(8), dp(14), dp(8), dp(14))
+
+            val img = android.widget.ImageView(this)
+            img.setImageResource(icon)
+            img.contentDescription = label
+            tile.addView(img, LinearLayout.LayoutParams(dp(28), dp(28)))
+
+            val tv = TextView(this)
+            tv.text = label
+            tv.textSize = 13.5f
+            tv.gravity = android.view.Gravity.CENTER
+            tv.setTextColor(col(R.color.text_primary))
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            lp.topMargin = dp(8)
+            tile.addView(tv, lp)
+            tile.setOnClickListener { startActivity(android.content.Intent(this, target)) }
+
+            val params = android.widget.GridLayout.LayoutParams(
+                android.widget.GridLayout.spec(i / 2), android.widget.GridLayout.spec(i % 2, 1f)
+            )
+            params.width = 0
+            params.height = android.widget.GridLayout.LayoutParams.WRAP_CONTENT
+            val m = dp(5)
+            params.setMargins(m, m, m, m)
+            params.columnSpec = android.widget.GridLayout.spec(i % 2, 1f)
+            grid.addView(tile, params)
+        }
+        body.addView(grid)
+
+        val c = addCard(body, "كمان")
         if (com.mersad.gold.BuildConfig.DEBUG) {
             runCatching {
                 val cls = Class.forName("com.mersad.gold.ui.ButtonsCheckActivity")
@@ -158,14 +229,14 @@ class MoreActivity : BaseActivity() {
                 }
             }
         }
-        items.forEach { (label, target) ->
+        rest.forEach { (label, target) ->
             val b = addButton(c, label) { startActivity(android.content.Intent(this, target)) }
-            // «من نحن» ليها أيقونة زي باقي مداخل التطبيق.
             if (label == "من نحن") {
                 b.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_about_us, 0, 0, 0)
                 b.compoundDrawablePadding = dp(8)
             }
         }
+
         // إجراء تدميري: مكانه هنا مش على الرئيسية.
         val danger = addCard(body, getString(R.string.delete_all_title))
         addParagraph(danger, getString(R.string.delete_all_description), col(R.color.danger))

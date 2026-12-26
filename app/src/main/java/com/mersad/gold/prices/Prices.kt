@@ -97,7 +97,11 @@ data class PublishedBar(
     val priceFrom: java.math.BigDecimal?,
     val currency: String?,
     val readAt: String?,
-    val source: String?
+    val source: String?,
+    /** ملاحظة المنتج من الملف (bullion_products.note) — بتتعرض للمستخدم زي ما هي. */
+    val note: String? = null,
+    /** ملاحظة السعر (price_note): سعر منتج، مش سعر سوق عام. */
+    val priceNote: String? = null
 )
 
 data class Snapshot(
@@ -122,7 +126,10 @@ data class Snapshot(
     /** سبائك بأسعار منشورة من المصدر (bars). مفيش حساب هنا خالص. */
     val bars: Map<String, PublishedBar> = emptyMap(),
     /** سعر الجرام بالدولار لعيار ٢١ — منشور من المصدر (usdPerGram21). */
-    val usdPerGram21: java.math.BigDecimal? = null
+    val usdPerGram21: java.math.BigDecimal? = null,
+    /** شرح المنتجات (سبائك BTC): سعر منتج مش سعر سوق عام. */
+    val bullionNote: String? = null,
+    val bullionPriceNote: String? = null
 ) {
     /** اسم المصدر اللي بيتعرض للمستخدم، مبني على البيانات مش على نص ثابت. */
     val sourceLabel: String
@@ -255,11 +262,17 @@ object GoldJsonParser {
     /** السبائك المنشورة: bars{ "10g": {price_from, karat, readAt, source, label} }. */
     private fun barsMap(root: JSONObject): Map<String, PublishedBar> {
         val obj = root.optJSONObject("bars") ?: return emptyMap()
+        val bp = root.optJSONObject("bullion_products")
+        val note = bp?.optString("note")?.takeIf { it.isNotBlank() }
+        val priceNote = (bp?.optString("price_note") ?: root.optString("price_note")).takeIf { it.isNotBlank() }
         val out = LinkedHashMap<String, PublishedBar>()
         obj.keys().forEach { k ->
             val o = obj.optJSONObject(k) ?: return@forEach
-            val price = o.optString("price_from", "").trim().toBigDecimalOrNull()
-                ?: o.optDouble("price_from").takeIf { !it.isNaN() }?.let { BigDecimal.valueOf(it) }
+            // الشكل الجديد: bars["10g"].price · القديم: price_from
+            val raw = o.optString("price", "").trim().ifBlank { o.optString("price_from", "").trim() }
+            val price = raw.toBigDecimalOrNull()
+                ?: o.optDouble("price", o.optDouble("price_from", Double.NaN)).takeIf { !it.isNaN() }
+                    ?.let { BigDecimal.valueOf(it) }
             out[k] = PublishedBar(
                 key = k,
                 label = o.optString("label").takeIf { it.isNotBlank() } ?: k,
@@ -267,7 +280,9 @@ object GoldJsonParser {
                 priceFrom = price,
                 currency = o.optString("currency").takeIf { it.isNotBlank() },
                 readAt = o.optString("readAt").takeIf { it.isNotBlank() },
-                source = o.optString("source").takeIf { it.isNotBlank() }
+                source = o.optString("source").takeIf { it.isNotBlank() },
+                note = note,
+                priceNote = priceNote
             )
         }
         return out
@@ -355,7 +370,10 @@ object GoldJsonParser {
             silverSource = root.optString("silverSource").takeIf { it.isNotBlank() },
             confirmedBy = confirmedBy(root),
             bars = barsMap(root),
-            usdPerGram21 = num(root, "usdPerGram21")
+            usdPerGram21 = num(root, "usdPerGram21"),
+            bullionNote = root.optJSONObject("bullion_products")?.optString("note")?.takeIf { it.isNotBlank() },
+            bullionPriceNote = (root.optJSONObject("bullion_products")?.optString("price_note")
+                ?: root.optString("price_note")).takeIf { it.isNotBlank() }
         )
     }
 }
@@ -410,10 +428,14 @@ class PriceStore(context: Context) {
                 put("currency", bar.currency ?: "")
                 put("readAt", bar.readAt ?: "")
                 put("source", bar.source ?: "")
+                put("note", bar.note ?: "")
+                put("priceNote", bar.priceNote ?: "")
             })
         }
         o.put("bars", b)
         o.put("usdPerGram21", s.usdPerGram21?.toPlainString() ?: "")
+        o.put("bullionNote", s.bullionNote ?: "")
+        o.put("bullionPriceNote", s.bullionPriceNote ?: "")
         prefs.edit().putString("snap", o.toString()).putLong("last_fetch", s.fetchedAt).apply()
         recordDaily(s)
     }
@@ -452,7 +474,9 @@ class PriceStore(context: Context) {
                     priceFrom = q.optString("price_from").toBigDecimalOrNull(),
                     currency = q.optString("currency").takeIf { it.isNotBlank() },
                     readAt = q.optString("readAt").takeIf { it.isNotBlank() },
-                    source = q.optString("source").takeIf { it.isNotBlank() }
+                    source = q.optString("source").takeIf { it.isNotBlank() },
+                    note = q.optString("note").takeIf { it.isNotBlank() },
+                    priceNote = q.optString("priceNote").takeIf { it.isNotBlank() }
                 )
             }
             Snapshot(
@@ -467,7 +491,9 @@ class PriceStore(context: Context) {
                 o.optString("silverSource").takeIf { it.isNotBlank() },
                 o.optString("confirmedBy").takeIf { it.isNotBlank() },
                 bars = bars,
-                usdPerGram21 = o.optString("usdPerGram21").toBigDecimalOrNull()
+                usdPerGram21 = o.optString("usdPerGram21").toBigDecimalOrNull(),
+                bullionNote = o.optString("bullionNote").takeIf { it.isNotBlank() },
+                bullionPriceNote = o.optString("bullionPriceNote").takeIf { it.isNotBlank() }
             )
         }.getOrNull()
     }

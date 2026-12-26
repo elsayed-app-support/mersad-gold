@@ -79,10 +79,14 @@ class HeroCaptureEntryTest {
     @Test
     fun the_more_screen_still_lists_the_capture_entry() {
         val a = Robolectric.buildActivity(com.mersad.gold.ui.MoreActivity::class.java).create().get()
-        val b = all(a.window.decorView).filterIsInstance<Button>()
+        // في شبكة «المزيد» المدخل بلاطة (أيقونة + نص) مش زرار.
+        val label = all(a.window.decorView).filterIsInstance<android.widget.TextView>()
             .firstOrNull { it.text?.toString() == "كاميرا الفاتورة" }
-        assertNotNull("مدخل «كاميرا الفاتورة» اتشال من «المزيد»", b)
-        b!!.performClick()
+        assertNotNull("مدخل «كاميرا الفاتورة» اتشال من «المزيد»", label)
+        var tile: View? = label
+        while (tile != null && !tile.isClickable) tile = tile.parent as? View
+        assertNotNull("بلاطة «كاميرا الفاتورة» مش قابلة للضغط", tile)
+        tile!!.performClick()
         assertEquals("مدخل «المزيد» لازم يفتح شاشة التصوير",
             com.mersad.gold.ui.CaptureActivity::class.java.name, opened(a))
     }

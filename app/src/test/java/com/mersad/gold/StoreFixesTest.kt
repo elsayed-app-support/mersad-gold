@@ -94,7 +94,11 @@ class StoreFixesTest {
         val silver = all(a.window.decorView).filterIsInstance<TextView>()
             .firstOrNull { it.text?.toString() == "الفضة" }
         assertNotNull("مفيش مدخل «الفضة» في شاشة المزيد", silver)
-        silver!!.performClick()
+        // في الشبكة المدخل بلاطة قابلة للضغط، والنص جواها.
+        var tile: View? = silver
+        while (tile != null && !tile.isClickable) tile = tile.parent as? View
+        assertNotNull("بلاطة «الفضة» مش قابلة للضغط", tile)
+        tile!!.performClick()
         val next = shadowOf(a).nextStartedActivity
         assertNotNull("الضغط على «الفضة» مفتحش شاشة", next)
         assertEquals("الفضة فتحت حاجة تانية",

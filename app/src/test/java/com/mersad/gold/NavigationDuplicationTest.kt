@@ -3,6 +3,7 @@ package com.mersad.gold
 import android.content.Context
 import android.os.Looper
 import android.view.View
+import android.widget.TextView
 import android.view.ViewGroup
 import android.widget.Button
 import androidx.test.core.app.ApplicationProvider
@@ -26,6 +27,16 @@ import org.robolectric.annotation.Config
 class NavigationDuplicationTest {
 
     private val ctx: Context = ApplicationProvider.getApplicationContext()
+
+    private fun texts(root: View): List<String> {
+        val out = ArrayList<String>()
+        fun walk(v: View) {
+            if (v is TextView) out.add(v.text?.toString() ?: "")
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(root)
+        return out
+    }
 
     private fun buttons(root: View): List<String> {
         val out = ArrayList<String>()
@@ -58,7 +69,8 @@ class NavigationDuplicationTest {
             buttons(home.window.decorView).contains("صوّر الفاتورة"))
         val more = Robolectric.buildActivity(com.mersad.gold.ui.MoreActivity::class.java).setup().get()
         shadowOf(Looper.getMainLooper()).idle()
-        val labels = buttons(more.window.decorView)
+        // المداخل بقت بلاطات في شبكة (نص + أيقونة) مش أزرار.
+        val labels = texts(more.window.decorView)
         listOf("السبائك", "العملات", "الفضة").forEach { keep ->
             assertTrue("«$keep» لازم يكون ليه مدخل في «المزيد»: $labels", labels.contains(keep))
         }
