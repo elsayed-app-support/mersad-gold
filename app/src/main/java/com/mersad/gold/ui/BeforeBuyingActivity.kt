@@ -36,6 +36,7 @@ class BeforeBuyingActivity : BaseActivity() {
     private var karatButtons: List<Button> = emptyList()
     private lateinit var netField: EditText
     private lateinit var offeredField: EditText
+    private lateinit var workmanshipPerGramField: EditText
     private lateinit var workmanshipField: EditText
     private lateinit var hallmarkField: EditText
     private lateinit var vatField: EditText
@@ -76,7 +77,8 @@ class BeforeBuyingActivity : BaseActivity() {
         netField = field(c, "الوزن الصافي بالجرام (الوزن اللي هتدفعه فعلًا)")
         offeredField = field(c, "سعر الجرام المعروض (خام — من غير مصنعية)")
         addParagraph(c, "سعر الجرام هنا خام: المصنعية بتتكتب في خانتها لوحدها تحت، ومش داخلة في الرقم ده.", col(R.color.warn_text))
-        workmanshipField = field(c, "المصنعية المطلوبة في القطعة (ج.م — اختياري)")
+        workmanshipPerGramField = field(c, "المصنعية للجرام (ج/جم — اختياري)")
+        workmanshipField = field(c, "أو إجمالي المصنعية المطلوبة في القطعة (ج.م — اختياري)")
         hallmarkField = field(c, "الدمغة لو التاجر فصلها (ج.م — اختياري)")
         vatField = field(c, "الضريبة لو التاجر فصلها (ج.م — اختياري)")
         discountField = field(c, "خصم (ج.م — اختياري)")
@@ -128,7 +130,10 @@ class BeforeBuyingActivity : BaseActivity() {
         stonesKnown = true,
         stonesGrams = BigDecimal.ZERO,
         gramPrice = num(offeredField),
-        workmanshipTotal = num(workmanshipField),
+        // المصنعية: لو كتبها بالجرام بنحوّلها لإجمالي، وإلا نستخدم الإجمالي زي ما هو.
+        workmanshipTotal = num(workmanshipPerGramField)?.let { per ->
+            num(netField)?.let { g -> per.multiply(g).setScale(2, java.math.RoundingMode.HALF_UP) } ?: per
+        } ?: num(workmanshipField),
         hallmarkStated = num(hallmarkField),
         vatStated = num(vatField),
         discount = num(discountField)
@@ -162,6 +167,12 @@ class BeforeBuyingActivity : BaseActivity() {
             addRow(card, "الخصم", money(it0?.discount))
         }
         addRow(card, "الإجمالي المحسوب", it0?.total?.let { money(it) } ?: "غير متاح — بيانات ناقصة")
+
+        // المقارنة بالـ٥٪ — نفس الرندر الموحّد في كل الشاشات.
+        if (it0 != null) {
+            val wmPerGram = num(workmanshipPerGramField) ?: perGramOf(it0.workmanship, net)
+            addWorkmanshipReference(card, offered, wmPerGram, net)
+        }
 
         if (stated != null && it0?.total != null) {
             val diff = stated.subtract(it0.total)

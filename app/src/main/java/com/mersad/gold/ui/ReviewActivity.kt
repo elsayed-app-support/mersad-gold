@@ -51,7 +51,7 @@ class ReviewActivity : BaseActivity() {
         Row("item", "الصنف", "اختياري"),
         Row("karat", "العيار", ""),
         Row("weight", "الوزن", "بالجرام"),
-        Row("workmanship", "المصنعية", "الإجمالي بالجنيه"),
+        Row("workmanship", "المصنعية", "ج/جم أو الإجمالي بالجنيه"),
         Row("stamp", "الدمغة", ""),
         Row("tax", "الضريبة", "")
     )
@@ -395,6 +395,16 @@ class ReviewActivity : BaseActivity() {
         appCard.addView(View(this).apply {
             setBackgroundColor(col(R.color.outline_variant))
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
+
+        // المقارنة بالـ٥٪ من سعر الجرام — نفس الحكم الواحد في كل الشاشات.
+        val wmRaw = values["workmanship"]?.toBigDecimalOrNull()
+        val grams = values["weight"]?.toBigDecimalOrNull()
+        val wmPerGram = if (wmRaw != null && grams != null && grams.signum() > 0) {
+            // لو الرقم أكبر من سعر الجرام بشكل كبير، ده إجمالي — بنقسمه على الوزن.
+            if (wmRaw > price?.multiply(BigDecimal(2))?.setScale(2, java.math.RoundingMode.HALF_UP)!!)
+                perGramOf(wmRaw, grams) else wmRaw
+        } else perGramOf(wmRaw, grams)
+        addWorkmanshipReference(appCard, price, wmPerGram, grams)
 
         val total = computedTotal(price)
         appCard.addView(appRow(

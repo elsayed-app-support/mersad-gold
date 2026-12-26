@@ -28,7 +28,7 @@ class UpdateChecker(context: Context) {
 
     companion object {
         const val API_LATEST =
-            "https://api.github.com/repos/elsayed-app-support/mersad-gold/releases/latest"
+            com.mersad.gold.prices.Endpoints.GITHUB_API_LATEST
 
         /** مش بنضرب الشبكة أكتر من مرة كل ١٢ ساعة. */
         const val CHECK_INTERVAL_HOURS = 12L
@@ -64,7 +64,7 @@ class UpdateChecker(context: Context) {
         val tag = prefs.getString("latest_tag", null)?.trim().orEmpty()
         if (tag.isEmpty()) return null
         val url = prefs.getString("latest_url", null)?.trim().orEmpty()
-            .ifEmpty { "https://github.com/elsayed-app-support/mersad-gold/releases" }
+            .ifEmpty { com.mersad.gold.prices.Endpoints.RELEASES }
         return UpdateInfo(tag, url)
     }
 
@@ -81,7 +81,7 @@ class UpdateChecker(context: Context) {
             val tag = o.optString("tag_name").trim()
             if (tag.isEmpty()) return@runCatching null
             val url = o.optString("html_url").trim()
-            UpdateInfo(tag, url.ifEmpty { "https://github.com/elsayed-app-support/mersad-gold/releases" })
+            UpdateInfo(tag, url.ifEmpty { com.mersad.gold.prices.Endpoints.RELEASES })
         }.getOrNull()
         prefs.edit().putLong("checked_at", System.currentTimeMillis()).apply()
         if (info != null) {

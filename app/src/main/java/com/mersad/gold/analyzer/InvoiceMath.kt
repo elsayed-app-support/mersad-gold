@@ -39,6 +39,40 @@ object InvoiceMath {
         val verdict: String
     )
 
+    /**
+     * نفس المقارنة بس **بالجرام** زي ما الصايغ بيقولها: المصنعية ج/جم، والمرجع ٥٪ من
+     * سعر الجرام، والفرق بالجنيه = (المصنعية/جم − المرجع/جم) × الوزن.
+     */
+    data class PerGramCheck(
+        val workmanshipPerGram: BigDecimal,
+        val referencePerGram: BigDecimal,
+        val actualPct: BigDecimal,
+        /** الفرق بالجنيه عن المرجع — موجب = أعلى من المتعارف. */
+        val differenceTotal: BigDecimal,
+        val verdict: String
+    )
+
+    fun checkWorkmanshipPerGram(
+        gramPrice: BigDecimal?,
+        workmanshipPerGram: BigDecimal?,
+        grams: BigDecimal?
+    ): PerGramCheck? {
+        if (gramPrice == null || workmanshipPerGram == null || grams == null) return null
+        if (gramPrice.signum() <= 0 || grams.signum() <= 0) return null
+        val refPerGram = gramPrice.multiply(WORKMANSHIP_REFERENCE_PCT)
+            .divide(BigDecimal(100), 2, RoundingMode.HALF_UP)
+        val pct = workmanshipPerGram.multiply(BigDecimal(100))
+            .divide(gramPrice, 2, RoundingMode.HALF_UP)
+        val diff = workmanshipPerGram.subtract(refPerGram)
+            .multiply(grams).setScale(2, RoundingMode.HALF_UP)
+        val verdict = when {
+            pct.compareTo(WORKMANSHIP_REFERENCE_PCT) == 0 -> "مطابق للمتعارف عليه (٥٪)"
+            pct < WORKMANSHIP_REFERENCE_PCT -> "أقل من المتعارف عليه (٥٪)"
+            else -> "أعلى من المتعارف عليه (٥٪)"
+        }
+        return PerGramCheck(workmanshipPerGram, refPerGram, pct, diff, verdict)
+    }
+
     /** null لو مفيش قيمة ذهب أو مفيش مصنعية — ساعتها مفيش مقارنة أصلًا. */
     fun checkWorkmanship(goldValue: BigDecimal?, workmanship: BigDecimal?): WorkmanshipCheck? {
         if (goldValue == null || workmanship == null) return null

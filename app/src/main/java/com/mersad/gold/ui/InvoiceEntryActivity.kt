@@ -54,6 +54,7 @@ class InvoiceEntryActivity : BaseActivity() {
         lateinit var count: EditText
         lateinit var price: EditText
         lateinit var workmanship: EditText
+        lateinit var workmanshipPerGram: EditText
         lateinit var discount: EditText
         lateinit var stonesGrams: EditText
         lateinit var stonesMillis: EditText
@@ -402,8 +403,11 @@ class InvoiceEntryActivity : BaseActivity() {
         else null
         if (!suggested.isNullOrBlank()) r.price.setText(suggested)
 
-        r.workmanship = numberField("المصنعية في الصنف") { updateSummary() }
-        r.workmanshipBox = labeled("المصنعية المدفوعة في الصنف (ج.م)", r.workmanship)
+        // المصنعية زي ما الصايغ بيقولها: ج/جم. ولو المستخدم كتب الإجمالي بدلها، بنقسمه.
+        r.workmanshipPerGram = numberField("المصنعية (ج/جم)") { updateSummary() }
+        card.addView(labeled("المصنعية للجرام (ج/جم)", r.workmanshipPerGram))
+        r.workmanship = numberField("إجمالي المصنعية") { updateSummary() }
+        r.workmanshipBox = labeled("إجمالي المصنعية المدفوعة (ج.م)", r.workmanship)
         card.addView(r.workmanshipBox)
 
         r.discount = numberField("خصم") { updateSummary() }
@@ -563,6 +567,15 @@ class InvoiceEntryActivity : BaseActivity() {
      * تطبيق نص القراءة على الشاشة: بيمسح السطور ويحط المسودة، وبيحترم العيار المش
      * مقروء (0) بدل ما يخترع ٢١. القراءة الحقيقية بتنادي عليها، والاختبار كمان.
      */
+    /** خطّاف اختبار: بيكتب المصنعية (إجمالي أو للجرام) على أول سطر. */
+    @androidx.annotation.VisibleForTesting
+    fun setWorkmanshipForTest(total: String?, perGram: String?) {
+        val r = rows.firstOrNull() ?: return
+        perGram?.let { r.workmanshipPerGram.setText(it) }
+        total?.let { r.workmanship.setText(it) }
+        updateSummary()
+    }
+
     @androidx.annotation.VisibleForTesting
     fun applyOcrText(text: String) {
         rawOcrText = text
@@ -697,7 +710,15 @@ class InvoiceEntryActivity : BaseActivity() {
             gramPrice = num(r.price),
             stonesKnown = r.stonesKnown.isChecked,
             stonesGrams = if (r.stonesKnown.isChecked) stonesWeightOf(r) else null,
-            workmanshipTotal = if (mode == Mode.BUY) num(r.workmanship) else null,
+            workmanshipTotal = if (mode != Mode.BUY) null else {
+                val perGram = num(r.workmanshipPerGram)
+                val total = num(r.workmanship)
+                when {
+                    perGram != null && w != null -> perGram.multiply(w).setScale(2, RoundingMode.HALF_UP)
+                    perGram != null -> perGram
+                    else -> total
+                }
+            },
             discount = num(r.discount),
             cashbackPackaging = r.cashbackPackaging
         )
@@ -892,57 +913,25 @@ class InvoiceEntryActivity : BaseActivity() {
             }
             addRow(ic, if (mode == Mode.BUY) "إجمالي الصنف" else "صافي عرض الشراء", item.total?.let { show(it) + " ج.م" } ?: "—")
 
-            // المقارنة بالـ٥٪ المتعارف عليها — تتعرض دايمًا في وضع الشراء لما يبقى فيه
-            // قيمة ذهب ومصنعية، مش بديل عن مقارنة النطاق/المرجعية.
+            // المقارنة بالـ٥٪ — نفس الرندر في كل الشاشات (BaseActivity.addWorkmanshipReference).
             if (mode == Mode.BUY) {
-                val check = com.mersad.gold.analyzer.InvoiceMath.checkWorkmanship(item.metalValue, item.workmanship)
-                if (check != null) {
-                    addDivider(ic)
-                    addRow(ic, "مرجع المصنعية (٥٪ من قيمة الذهب)", show(check.referenceAmount) + " ج.م")
-                    addRow(ic, "نسبة المصنعية", show(check.actualPct) + "٪")
-                    addRow(ic, "الحكم", check.verdict,
-                        when {
-                            check.difference.signum() < 0 -> col(R.color.success)
-                            check.difference.signum() == 0 -> col(R.color.text_primary)
-                            else -> col(R.color.warn_text)
-                        })
-                    // قاعدة المالك: ممنوع إشارة + أو − على أي مبلغ — الاتجاه بالكلام.
-                    addRow(ic, "الفرق عن المتعارف",
-                        show(check.difference.abs()) + " ج.م " + when {
-                            check.difference.signum() < 0 -> "أقل من المرجع"
-                            check.difference.signum() > 0 -> "أعلى من المرجع"
-                            else -> "مطابق للمرجع"
-                        },
-                        if (check.difference.signum() > 0) col(R.color.warn_text) else col(R.color.success))
-                }
+                addWorkmanshipReference(ic, item.input.gramPrice,
+                    perGramOf(item.workmanship, item.netGrams), item.netGrams)
             }
 
             if (mode == Mode.BUY && item.rangeMin != null && item.rangeMax != null) {
                 addDivider(ic)
                 addRow(ic, "نطاق السوق المنشور", show(item.rangeMin) + "–" + show(item.rangeMax) + " ج/جم")
-                item.rangeVerdict?.let { v ->
-                    addRow(ic, "المصنعية مقارنة بالنطاق", v.label,
-                        if (v == RangeVerdict.IN_RANGE) col(R.color.success) else col(R.color.warn_text))
-                }
                 item.officialAverage?.let { avg ->
                     addParagraph(ic, "متوسط محاسبي ضريبي: " + show(avg) + " ج/جم — " +
                         (item.officialAverageLabel ?: "مش مصنعية سوق"), col(R.color.text_hint))
                 }
             } else if (mode == Mode.BUY && item.referencePerGram != null && item.referenceTotal != null) {
                 addDivider(ic)
-                // مرجعية **مصنعية** من جدول BTC — مش سعر جرام الذهب.
-                addRow(ic, "مرجعية المصنعية للجرام (BTC)", show(item.referencePerGram) + " ج/جم")
-                val refTotal = item.referenceTotal
-                if (refTotal != null && item.workmanship != null) {
-                    val diff = item.workmanship - refTotal
-                    addParagraph(ic,
-                        diffSentence(
-                            "المصنعية المطلوبة (" + money(item.workmanship) + ")",
-                            "مرجعية المصنعية (" + money(refTotal) + ")",
-                            diff
-                        ),
-                        if (diff.abs() <= java.math.BigDecimal("50")) col(R.color.success) else col(R.color.warn_text))
-                }
+                // مرجعية BTC: معلومة محايدة بس — مفيش لون ولا كلمة أعلى/أقل (حكم واحد على الشاشة).
+                addParagraph(ic,
+                    "مرجعية منتج BTC: " + show(item.referencePerGram) + " ج/جم — سعر منتج شركة، مش سعر سوق.",
+                    col(R.color.text_secondary))
                 item.referencePeriod?.let { addRow(ic, "فترة المرجعية", it) }
             } else if (mode == Mode.BUY && item.netGrams == null) {
                 addParagraph(ic, "المقارنة متوقفة — وزن الذهب الصافي غير متاح أو غير مؤكد.", col(R.color.danger))

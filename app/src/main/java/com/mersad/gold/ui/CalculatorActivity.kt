@@ -59,6 +59,8 @@ class CalculatorActivity : BaseActivity() {
             val perGram = total.divide(g, 2, RoundingMode.HALF_UP)
             addRow(out, "قيمة الذهب", money(goldValue))
             addRow(out, "المصنعية", money(wmVal))
+            // نفس المرجع الموحّد: ٥٪ من سعر الجرام.
+            addWorkmanshipReference(out, price, wm.text.toString().toBigDecimalOrNull(), g)
             addRow(out, "رسوم/ضرائب", money(feesVal))
             if (discVal.signum() > 0) addRow(out, "خصم", money(discVal))
             addRow(out, "الإجمالي", money(total))

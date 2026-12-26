@@ -79,6 +79,42 @@ open class BaseActivity : AppCompatActivity() {
 
     // المسافة بين الرقم و«ج.م» غير قابلة للكسر — الوحدة عمرها ما بتنزل لوحدها في سطر.
     // والكسر الصفر مش بيتطبع: «5,610 ج.م» مش «5,610.00 ج.م».
+    /**
+     * المقارنة الوحيدة المسموحة للمصنعية: ٥٪ من سعر الجرام (InvoiceMath.WORKMANSHIP_REFERENCE_PCT).
+     * كل الشاشات اللي بتحسب مصنعية بتستخدم الدالة دي — صياغة واحدة وألوان واحدة وحكم واحد.
+     */
+    protected fun addWorkmanshipReference(
+        card: LinearLayout,
+        gramPrice: BigDecimal?,
+        workmanshipPerGram: BigDecimal?,
+        grams: BigDecimal?
+    ) {
+        val check = com.mersad.gold.analyzer.InvoiceMath
+            .checkWorkmanshipPerGram(gramPrice, workmanshipPerGram, grams) ?: return
+        addDivider(card)
+        addRow(card, "المصنعية للجرام", show(check.workmanshipPerGram) + " ج/جم")
+        addRow(card, "المرجع (٥٪ من سعر الجرام)", show(check.referencePerGram) + " ج/جم")
+        addRow(card, "الحكم", check.verdict,
+            when {
+                check.differenceTotal.signum() < 0 -> col(R.color.success)
+                check.differenceTotal.signum() == 0 -> col(R.color.text_primary)
+                else -> col(R.color.warn_text)
+            })
+        // قاعدة المالك: ممنوع إشارة + أو − على أي مبلغ — الاتجاه بالكلام.
+        addRow(card, "الفرق عن المتعارف",
+            show(check.differenceTotal.abs()) + " ج.م " + when {
+                check.differenceTotal.signum() < 0 -> "أقل من المرجع"
+                check.differenceTotal.signum() > 0 -> "أعلى من المرجع"
+                else -> "مطابق للمرجع"
+            },
+            if (check.differenceTotal.signum() > 0) col(R.color.warn_text) else col(R.color.success))
+    }
+
+    /** المصنعية للجرام من الإجمالي — مكان واحد للقسمة. */
+    protected fun perGramOf(total: BigDecimal?, grams: BigDecimal?): BigDecimal? =
+        if (total == null || grams == null || grams.signum() <= 0) null
+        else total.divide(grams, 2, java.math.RoundingMode.HALF_UP)
+
     protected fun money(v: BigDecimal?): String = if (v == null) "غير متاح" else fmtMoney(v) + "\u00A0ج.م"
 
     private fun fmtMoney(v: BigDecimal): String {
@@ -149,7 +185,7 @@ open class BaseActivity : AppCompatActivity() {
                     toastMsg(getString(R.string.msg_deleted))
                     recreate()
                 } catch (error: Exception) {
-                    android.util.Log.e("MoreActivity", "delete all failed", error)
+                    android.util.Log.e("مرصد", "فشل حذف كل البيانات", error)
                     toastMsg(getString(R.string.delete_all_error), long = true)
                 }
             }

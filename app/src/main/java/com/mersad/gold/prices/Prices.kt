@@ -32,6 +32,11 @@ const val STALE_AFTER_HOURS = 12L
 object Endpoints {
     /** الملف الموحّد — المصدر الوحيد اللي التطبيق بيقرا منه. */
     const val GOLD_JSON = "https://elsayed-app-support.github.io/gold-data/gold.json"
+
+    /** روابط المستودع — مصدر واحد بدل ما تتكرر في الشاشات. */
+    const val REPO_WEB = "https://github.com/elsayed-app-support/mersad-gold"
+    const val RELEASES = REPO_WEB + "/releases"
+    const val GITHUB_API_LATEST = "https://api.github.com/repos/elsayed-app-support/mersad-gold/releases/latest"
     // مفيش أي مسار تاني للأسعار: الملف الموحّد هو الوحيد.
     const val OUNCE_GRAMS = 31.1035
 }

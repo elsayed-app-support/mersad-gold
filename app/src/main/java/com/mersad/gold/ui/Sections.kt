@@ -28,15 +28,12 @@ class SilverActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         val body = scrollRoot()
         addTitle(body, "الفضة")
-        val c = addCard(body, "أسعار الفضة")
-        addParagraph(c, "ملف الأسعار المنشور مابقاش فيه أسعار فضة، فمفيش رقم بيتعرض هنا. " +
-            "أي رقم تقديري أو محسوب مش هيتحط مكانه.", col(R.color.warn_text))
-        listOf("فضة ٩٩٩" to "999", "فضة ٩٢٥" to "925", "ربع كيلو فضة" to "quarter", "نصف كيلو فضة" to "half")
-            .forEach { (label, key) ->
-                val v = PricesRepository(this).cached()?.silver(key)
-                addRow(c, label, if (v != null) show(v) + " ج.م" else "—")
-            }
         val snap = PricesRepository(this).cached()
+        val c = addCard(body, "أسعار الفضة")
+        // المصدر مابقاش ينشر أي حقل فضة — سطر واحد واضح بدل أربع شرطات.
+        addParagraph(c, "المصدر مابقاش ينشر أسعار فضة، فمفيش أرقام فضة في التطبيق. " +
+            "أي رقم تقديري أو محسوب مش هيتحط مكانه.", col(R.color.warn_text))
+        addRow(c, "أسعار الفضة", "—")
         snap?.let {
             addDivider(body)
             val tv = TextView(this)
