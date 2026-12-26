@@ -171,7 +171,7 @@ class BeforeBuyingActivity : BaseActivity() {
         // المقارنة بالـ٥٪ — نفس الرندر الموحّد في كل الشاشات.
         if (it0 != null) {
             val wmPerGram = num(workmanshipPerGramField) ?: perGramOf(it0.workmanship, net)
-            addWorkmanshipReference(card, offered, wmPerGram, net)
+            addWorkmanshipRange(card, offered, wmPerGram, perGramOf(it0.hallmark, net), net)
         }
 
         if (stated != null && it0?.total != null) {

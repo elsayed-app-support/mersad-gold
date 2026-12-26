@@ -80,36 +80,106 @@ open class BaseActivity : AppCompatActivity() {
     // المسافة بين الرقم و«ج.م» غير قابلة للكسر — الوحدة عمرها ما بتنزل لوحدها في سطر.
     // والكسر الصفر مش بيتطبع: «5,610 ج.م» مش «5,610.00 ج.م».
     /**
-     * المقارنة الوحيدة المسموحة للمصنعية: ٥٪ من سعر الجرام (InvoiceMath.WORKMANSHIP_REFERENCE_PCT).
-     * كل الشاشات اللي بتحسب مصنعية بتستخدم الدالة دي — صياغة واحدة وألوان واحدة وحكم واحد.
+     * حكم المصنعية الوحيد في التطبيق (قرار المالك ٢٦ ديسمبر ٢٠٢٦):
+     * المشغولات بتتقارن بـ**نطاق سوق متعارف عليه** حسب نوع القطعة (WorkmanshipRanges)،
+     * والدمغة داخلة في المقارنة. السبيكة والجنيه بيفضلوا على مرجعية BTC المنشورة.
+     * نسبة ٥٪ بقت **سطر معلومة صغير** مش حكم.
      */
-    protected fun addWorkmanshipReference(
+    protected fun addWorkmanshipRange(
         card: LinearLayout,
         gramPrice: BigDecimal?,
         workmanshipPerGram: BigDecimal?,
-        grams: BigDecimal?
+        hallmarkPerGram: BigDecimal?,
+        grams: BigDecimal?,
+        onPickType: (() -> Unit)? = null
     ) {
-        val check = com.mersad.gold.analyzer.InvoiceMath
-            .checkWorkmanshipPerGram(gramPrice, workmanshipPerGram, grams) ?: return
+        if (workmanshipPerGram == null) return
         addDivider(card)
-        addRow(card, "المصنعية للجرام", show(check.workmanshipPerGram) + " ج/جم")
-        addRow(card, "المرجع (٥٪ من سعر الجرام)", show(check.referencePerGram) + " ج/جم")
-        addRow(card, "الحكم", check.verdict,
-            when {
-                check.differenceTotal.signum() < 0 -> col(R.color.success)
-                check.differenceTotal.signum() == 0 -> col(R.color.text_primary)
-                else -> col(R.color.warn_text)
-            })
-        // نسبة المصنعية من سعر الجرام — سطر صغير بيفسّر الحكم (2.56٪ من سعر الجرام).
-        addRow(card, "نسبة المصنعية", show(check.actualPct) + "٪ من سعر الجرام")
-        // قاعدة المالك: ممنوع إشارة + أو − على أي مبلغ — الاتجاه بالكلام.
-        addRow(card, "الفرق عن المتعارف",
-            show(check.differenceTotal.abs()) + " ج.م " + when {
-                check.differenceTotal.signum() < 0 -> "أقل من المرجع"
-                check.differenceTotal.signum() > 0 -> "أعلى من المرجع"
-                else -> "مطابق للمرجع"
-            },
-            if (check.differenceTotal.signum() > 0) col(R.color.warn_text) else col(R.color.success))
+        addRow(card, "المصنعية للجرام", show(workmanshipPerGram) + " ج/جم")
+        if (hallmarkPerGram != null && hallmarkPerGram.signum() > 0) {
+            addRow(card, "الدمغة للجرام", show(hallmarkPerGram) + " ج/جم")
+        }
+
+        // سطر المعلومة: ٥٪ من سعر الجرام — معلومة، مش الحكم.
+        val pct = com.mersad.gold.analyzer.InvoiceMath.checkWorkmanshipPerGram(gramPrice, workmanshipPerGram, grams)
+        // نسبة المصنعية من سعر الجرام — سطر صغير بيفسّر الحكم (٩.٣٣٪ من سعر الجرام).
+        pct?.let { addRow(card, "نسبة المصنعية", show(it.actualPct) + "٪ من سعر الجرام") }
+        pct?.let {
+            addParagraph(card, "معلومة: ٥٪ من سعر الجرام = " + show(it.referencePerGram) + " ج/جم · " +
+                "الفرق عن الـ٥٪ " + show(it.differenceTotal.abs()) + " ج.م", col(R.color.text_hint))
+        }
+
+        val type = pieceType()
+        when {
+            type == null -> {
+                addParagraph(card, "حدد نوع القطعة عشان يظهر حكم المصنعية.", col(R.color.warn_text))
+                addPieceTypeChooser(card, onPickType)
+            }
+            type.percentMode -> {
+                // البراند العالمي: النسبة من قيمة الذهب مقابل ١٥–٣٥٪.
+                addRow(card, "النطاق (" + type.label + ")", type.rangeLabel)
+                val total = grams?.takeIf { it.signum() > 0 }?.let {
+                    workmanshipPerGram.multiply(it).setScale(2, java.math.RoundingMode.HALF_UP)
+                }
+                val goldValue = if (grams != null && gramPrice != null)
+                    gramPrice.multiply(grams).setScale(2, java.math.RoundingMode.HALF_UP) else null
+                val pc = com.mersad.gold.analyzer.WorkmanshipRanges.checkPercent(type, total, goldValue)
+                if (pc != null) {
+                    addRow(card, "الحكم", pc.verdict,
+                        if (pc.inside) col(R.color.success) else col(R.color.warn_text))
+                    addRow(card, "النسبة الفعلية", show(pc.perGram) + "٪ من قيمة الذهب")
+                    pc.diffTotal?.let { d ->
+                        addRow(card, "الفرق عن أقرب حد",
+                            show(d.abs()) + " ج.م " + if (d.signum() > 0) "أعلى من الحد" else "أقل من الحد",
+                            if (d.signum() > 0) col(R.color.warn_text) else col(R.color.success))
+                    }
+                }
+                addParagraph(card, "نطاق سوق متعارف عليه، شامل الدمغة — مش سعر منشور من مصدر.",
+                    col(R.color.text_hint))
+            }
+            else -> {
+                addRow(card, "نطاق السوق المتعارف عليه (" + type.label + ")", type.rangeLabel)
+                val check = com.mersad.gold.analyzer.WorkmanshipRanges
+                    .check(type, workmanshipPerGram, hallmarkPerGram, grams) ?: return
+                addRow(card, "الحكم", check.verdict,
+                    when {
+                        check.verdict == com.mersad.gold.analyzer.WorkmanshipRanges.INSIDE -> col(R.color.success)
+                        else -> col(R.color.warn_text)
+                    })
+                check.diffTotal?.let { d ->
+                    addRow(card, "الفرق عن أقرب حد",
+                        show(d.abs()) + " ج.م " + if (d.signum() > 0) "أعلى من الحد" else "أقل من الحد",
+                        if (d.signum() > 0) col(R.color.warn_text) else col(R.color.success))
+                }
+                addParagraph(card, "نطاق سوق متعارف عليه، شامل الدمغة — مش سعر منشور من مصدر.",
+                    col(R.color.text_hint))
+            }
+        }
+        // معلومة ثابتة للمالك: البيع لتاجر عادي بيخصم المصنعية كلها.
+        addParagraph(card, "لو بعت لتاجر عادي، المصنعية بتتخصم كلها وبيتحسب كسر.",
+            col(R.color.text_hint))
+    }
+
+    /** نوع القطعة المختار (محفوظ، فشاشة المراجعة بتورثه من الإدخال). */
+    fun pieceType(): com.mersad.gold.analyzer.WorkmanshipRanges.PieceType? {
+        val raw = runCatching { com.mersad.gold.prices.PriceStore(this).getString("piece_type") }.getOrNull()
+        return com.mersad.gold.analyzer.WorkmanshipRanges.PieceType.values().firstOrNull { it.name == raw }
+    }
+
+    fun setPieceType(t: com.mersad.gold.analyzer.WorkmanshipRanges.PieceType?) {
+        runCatching {
+            com.mersad.gold.prices.PriceStore(this).putString("piece_type", t?.name ?: "")
+        }
+    }
+
+    /** اختيار نوع القطعة — بيظهر بس لما النوع مش محدد، ومفيش حكم من غير اختيار. */
+    protected fun addPieceTypeChooser(parent: LinearLayout, onPick: (() -> Unit)? = null) {
+        com.mersad.gold.analyzer.WorkmanshipRanges.PieceType.values().forEach { t ->
+            addButton(parent, t.label + " (" + t.karats + ")") {
+                setPieceType(t)
+                onPick?.invoke() ?: recreate()
+            }
+        }
     }
 
     /** المصنعية للجرام من الإجمالي — مكان واحد للقسمة. */

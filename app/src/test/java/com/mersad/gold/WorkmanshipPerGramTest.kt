@@ -74,6 +74,7 @@ class WorkmanshipPerGramTest {
 
     private fun run(total: String?, perGram: String?, name: String): List<String> {
         val a = Robolectric.buildActivity(com.mersad.gold.ui.InvoiceEntryActivity::class.java).setup().get()
+        a.setPieceType(com.mersad.gold.analyzer.WorkmanshipRanges.PieceType.CLASSIC_21)
         shadowOf(Looper.getMainLooper()).idle()
         a.applyOcrText("مجوهرات النور\nخاتم عيار 21 الوزن 5 جم سعر الجرام 6429")
         shadowOf(Looper.getMainLooper()).idle()
@@ -92,9 +93,10 @@ class WorkmanshipPerGramTest {
         assertTrue("المصنعية/جم مش ظاهرة. آخر النصوص: " + t.takeLast(18), t.any { it.contains("600") && it.contains("ج/جم") })
         assertTrue("المرجع 321.45 مش ظاهر: $t", t.any { it.contains("321.45") })
         assertTrue("الفرق 1,392.75 مش ظاهر: $t", t.any { it.contains("1,392.75") })
-        assertTrue("الحكم مش ظاهر: $t", t.any { it.contains("أعلى من المتعارف") })
+        // الحكم بقى نطاق سوق: 600+1.50 = 601.50 ج/جم فوق نطاق المشغول السادة (١٠٠–١٨٠)
+        assertTrue("حكم النطاق مش ظاهر: $t", t.any { it.contains("أعلى من النطاق") })
         // حكم واحد بس على الشاشة
-        assertTrue("فيه أكتر من حكم: " + t.filter { it.contains("المتعارف") }, t.count { it.contains("أعلى من المتعارف") || it.contains("أقل من المتعارف") } == 1)
+        assertTrue("فيه أكتر من حكم: " + t.filter { it.contains("من النطاق") }, t.count { it.contains("أعلى من النطاق") || it.contains("أقل من النطاق") || it.contains("داخل النطاق") } == 1)
         assertTrue("مرجعية BTC لازم تبقى محايدة: $t",
             t.any { it.contains("مرجعية منتج BTC") && it.contains("مش سعر سوق") })
     }

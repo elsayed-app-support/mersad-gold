@@ -115,7 +115,8 @@ class ReviewActivity : BaseActivity() {
         values["item"] = parsed.value("workType") ?: parsed.value("merchant")
         values["karat"] = parsed.value("karat")
         values["weight"] = parsed.value("grossWeight") ?: parsed.value("netWeight")
-        values["workmanship"] = parsed.value("workmanshipTotal") ?: parsed.value("workmanshipPerGram")
+        values["workmanship"] = parsed.value("workmanshipTotal")
+        values["workmanshipPerGram"] = parsed.value("workmanshipPerGram")
         values["stamp"] = parsed.value("stamp")
         values["tax"] = parsed.value("tax")
     }
@@ -409,12 +410,11 @@ class ReviewActivity : BaseActivity() {
             setBackgroundColor(col(R.color.outline_variant))
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
 
-        // المقارنة بالـ٥٪ من سعر الجرام — نفس الحكم الواحد في كل الشاشات.
-        val grams = values["weight"]?.toBigDecimalOrNull()
-        // لو المستخدم كتب المصنعية للجرام صريح، بنستخدمها. وإلا بنقسم الإجمالي على الوزن.
-        val wmPerGram = values["workmanshipPerGram"]?.toBigDecimalOrNull()
-            ?: perGramOf(values["workmanship"]?.toBigDecimalOrNull(), grams)
-        addWorkmanshipReference(appCard, price, wmPerGram, grams)
+        // حكم المصنعية الموحّد: نطاق سوق حسب نوع القطعة (والدمغة داخلة).
+        val grams = decimal(values["weight"])
+        val wmPerGram = decimal(values["workmanshipPerGram"])
+            ?: perGramOf(decimal(values["workmanship"]), grams)
+        addWorkmanshipRange(appCard, price, wmPerGram, perGramOf(decimal(values["stamp"]), grams), grams)
 
         val total = computedTotal(price)
         appCard.addView(appRow(
@@ -531,6 +531,10 @@ class ReviewActivity : BaseActivity() {
         val weight = decimal(values["weight"]) ?: return null
         if (price == null || weight.signum() <= 0) return null
         var total = price.multiply(weight)
+        // المصنعية ممكن تكون متسجلة «للجرام» بس — لازم تدخل الإجمالي، وإلا الفاتورة تطلع ناقصة.
+        decimal(values["workmanshipPerGram"])?.let { per ->
+            total = total.add(per.multiply(weight).setScale(2, java.math.RoundingMode.HALF_UP))
+        }
         listOf("workmanship", "stamp", "tax").forEach { key ->
             decimal(values[key])?.let { total = total.add(it) }
         }
@@ -784,16 +788,26 @@ class ReviewActivity : BaseActivity() {
     // ---------------- التسليم ----------------
 
     private fun handOff() {
+        // لو المستخدم كتب المصنعية «للجرام» بس، بنحوّلها لإجمالي وقت التسليم —
+        // من غير ما نلمس قيم الشاشة (عشان الإجمالي مايحسبهاش مرتين).
+        val weight = decimal(values["weight"])
+        val wmTotalFromPerGram = decimal(values["workmanshipPerGram"])?.let { per ->
+            weight?.takeIf { it.signum() > 0 }?.let {
+                per.multiply(it).setScale(2, java.math.RoundingMode.HALF_UP).toPlainString()
+            }
+        }
+        val overrides = mapOf("workmanshipTotal" to (values["workmanship"] ?: wmTotalFromPerGram))
         val states = listOf(
             "workType" to "item",
             "karat" to "karat",
             "grossWeight" to "weight",
             "workmanshipTotal" to "workmanship",
+            "workmanshipPerGram" to "workmanshipPerGram",
             "stamp" to "stamp",
             "tax" to "tax"
         ).mapNotNull { (parserKey, uiKey) ->
             val spec = ReviewFields.spec(parserKey) ?: return@mapNotNull null
-            ReviewFields.FieldState(spec, values[uiKey], 1.0, "")
+            ReviewFields.FieldState(spec, overrides[parserKey] ?: values[uiKey], 1.0, "")
         }
         PriceStore(this).putString("invoice_draft", ReviewFields.draftJson(states))
         startActivity(Intent(this, InvoiceEntryActivity::class.java))

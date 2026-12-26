@@ -915,8 +915,9 @@ class InvoiceEntryActivity : BaseActivity() {
 
             // المقارنة بالـ٥٪ — نفس الرندر في كل الشاشات (BaseActivity.addWorkmanshipReference).
             if (mode == Mode.BUY) {
-                addWorkmanshipReference(ic, item.input.gramPrice,
-                    perGramOf(item.workmanship, item.netGrams), item.netGrams)
+                addWorkmanshipRange(ic, item.input.gramPrice,
+                    perGramOf(item.workmanship, item.netGrams),
+                    perGramOf(item.hallmark, item.netGrams), item.netGrams)
             }
 
             if (mode == Mode.BUY && item.rangeMin != null && item.rangeMax != null) {

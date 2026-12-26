@@ -84,6 +84,8 @@ class WorkmanshipReferenceTest {
     @Test
     fun the_result_screen_shows_the_five_percent_comparison_on_the_real_numbers() {
         val a: Activity = Robolectric.buildActivity(com.mersad.gold.ui.InvoiceEntryActivity::class.java).setup().get()
+        (a as com.mersad.gold.ui.InvoiceEntryActivity)
+            .setPieceType(com.mersad.gold.analyzer.WorkmanshipRanges.PieceType.CLASSIC_21)
         shadowOf(Looper.getMainLooper()).idle()
         val decor = a.window.decorView
         // نفس مسار القراءة: بنمرر نص فيه الوزن وسعر الجرام والمصنعية.
@@ -95,17 +97,15 @@ class WorkmanshipReferenceTest {
 
         val texts = collect(decor, TextView::class.java).map { it.text.toString() }
         assertTrue("قيمة الذهب 39,128.50 مش ظاهرة: $texts", texts.any { it.contains("39,128.50") })
-        // الشاشة بتعرض المرجع للجرام (391.29) والفرق بالجنيه — مش المرجع الإجمالي القديم.
-        assertTrue("مرجع الجرام 391.29 مش ظاهر: $texts", texts.any { it.contains("391.29") })
-        assertTrue("سطر «المرجع (٥٪ من سعر الجرام)» مش ظاهر: $texts",
-            texts.any { it.contains("المرجع (٥٪ من سعر الجرام)") })
+        // سطر المعلومة: ٥٪ من سعر الجرام = 391.29 ج/جم (معلومة، مش الحكم)
+        assertTrue("سطر الـ٥٪ (391.29) مش ظاهر: $texts", texts.any { it.contains("391.29") })
         assertTrue("سطر نسبة المصنعية 2.56٪ مش ظاهر: $texts", texts.any { it.contains("2.56") })
-        assertTrue("الحكم مش ظاهر: $texts", texts.any { it.contains("أقل من المتعارف") })
+        assertTrue("حكم النطاق مش ظاهر: $texts", texts.any { it.contains("من النطاق") })
         assertTrue("الفرق 956.43 مش ظاهر: $texts", texts.any { it.contains("956.43") })
         assertTrue("لسه فيه سطر «مفيش مقارنة مصنعية»: $texts", texts.none { it.contains("مفيش مقارنة مصنعية") })
 
         // بنمرّر لحد ما سطر «مرجع المصنعية» يبان في نص الشاشة.
-        val anchor = collect(decor, TextView::class.java).firstOrNull { it.text.toString().contains("المرجع (٥٪") }
+        val anchor = collect(decor, TextView::class.java).firstOrNull { it.text.toString().contains("نطاق السوق المتعارف عليه") }
         val scroll = collect(decor, android.widget.ScrollView::class.java).firstOrNull()
         if (anchor != null && scroll != null) {
             val loc = IntArray(2).also { anchor.getLocationInWindow(it) }

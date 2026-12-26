@@ -62,7 +62,7 @@ class WorkmanshipAllScreensTest {
 
     private fun shot(a: Activity, name: String) {
         val decor = a.window.decorView
-        val anchor = collect(decor, TextView::class.java).firstOrNull { it.text.toString().contains("المرجع (٥٪") }
+        val anchor = collect(decor, TextView::class.java).firstOrNull { it.text.toString().contains("نطاق السوق المتعارف عليه") }
         val scroll = collect(decor, android.widget.ScrollView::class.java).firstOrNull()
         if (anchor != null && scroll != null) {
             val loc = IntArray(2).also { anchor.getLocationInWindow(it) }
@@ -84,18 +84,23 @@ class WorkmanshipAllScreensTest {
     private fun texts(a: Activity): List<String> =
         collect(a.window.decorView, TextView::class.java).map { it.text.toString() }
 
-    private fun assertReference(t: List<String>, who: String) {
+    private fun assertReference(t: List<String>, who: String, expectedDiff: String = "2,007.50") {
         assertTrue("$who: المرجع 321.45 مش ظاهر: " + t.takeLast(20), t.any { it.contains("321.45") })
         assertTrue("$who: المصنعية 600 ج/جم مش ظاهرة: " + t.takeLast(20),
             t.any { it.contains("600") && it.contains("ج/جم") })
-        assertTrue("$who: الحكم مش ظاهر", t.any { it.contains("المتعارف عليه") })
-        assertTrue("$who: الفرق 1,392.75 مش ظاهر", t.any { it.contains("1,392.75") })
+        // الحكم بقى نطاق سوق: 600+1.50 دمغة = 601.50 ج/جم → فوق نطاق المشغول السادة (١٠٠–١٨٠)
+        // بـ٤٢١.٥٠ ج/جم × ٥ جم = 2,007.50
+        assertTrue("$who: حكم النطاق مش ظاهر: " + t.takeLast(25), t.any { it.contains("أعلى من النطاق") })
+        assertTrue("$who: الفرق عن أقرب حد $expectedDiff مش ظاهر: " + t.takeLast(25), t.any { it.contains(expectedDiff) })
+        // سطر معلومة الـ٥٪ لسه موجود (معلومة، مش حكم)
+        assertTrue("$who: سطر الـ٥٪ مش ظاهر", t.any { it.contains("1,392.75") })
     }
 
     @Test
     fun one_the_analyzer() {
         seed()
         val a = Robolectric.buildActivity(com.mersad.gold.ui.InvoiceEntryActivity::class.java).setup().get()
+        a.setPieceType(com.mersad.gold.analyzer.WorkmanshipRanges.PieceType.CLASSIC_21)
         shadowOf(Looper.getMainLooper()).idle()
         a.applyOcrText("مجوهرات النور\nخاتم عيار 21 الوزن 5 جم سعر الجرام 6429")
         shadowOf(Looper.getMainLooper()).idle()
@@ -110,6 +115,7 @@ class WorkmanshipAllScreensTest {
     fun two_before_buying() {
         seed()
         val a = Robolectric.buildActivity(com.mersad.gold.ui.BeforeBuyingActivity::class.java).setup().get()
+        a.setPieceType(com.mersad.gold.analyzer.WorkmanshipRanges.PieceType.CLASSIC_21)
         shadowOf(Looper.getMainLooper()).idle()
         val edits = collect(a.window.decorView, EditText::class.java)
         edits.getOrNull(0)?.setText("5")        // الوزن
@@ -127,6 +133,7 @@ class WorkmanshipAllScreensTest {
     fun three_review_screen() {
         seed()
         val a = Robolectric.buildActivity(com.mersad.gold.ui.ReviewActivity::class.java).setup().get()
+        a.setPieceType(com.mersad.gold.analyzer.WorkmanshipRanges.PieceType.CLASSIC_21)
         shadowOf(Looper.getMainLooper()).idle()
         a.applyValue("weight", "5")
         a.applyValue("karat", "21")
@@ -137,15 +144,42 @@ class WorkmanshipAllScreensTest {
         val t = a.appSectionTexts()
         assertTrue("المرجع 321.45 مش متحقن: $t", t.any { it.contains("321.45") })
         assertTrue("المصنعية 600 ج/جم مش متحقنة: $t", t.any { it.contains("600") && it.contains("ج/جم") })
-        assertTrue("الحكم مش متحقن: $t", t.any { it.contains("المتعارف عليه") })
-        assertTrue("الفرق 1,392.75 مش متحقن: $t", t.any { it.contains("1,392.75") })
+        assertTrue("حكم النطاق مش متحقن: $t", t.any { it.contains("من النطاق") })
+        assertTrue("سطر الـ٥٪ مش متحقن: $t", t.any { it.contains("1,392.75") })
         shot(a, "3-review")
+    }
+
+    @Test
+    fun three_review_per_gram_alone_reaches_the_total_and_the_handoff() {
+        seed()
+        val a = Robolectric.buildActivity(com.mersad.gold.ui.ReviewActivity::class.java).setup().get()
+        a.setPieceType(com.mersad.gold.analyzer.WorkmanshipRanges.PieceType.CLASSIC_21)
+        shadowOf(Looper.getMainLooper()).idle()
+        // الحقل الجديد لوحده — من غير خانة الإجمالي خالص.
+        a.applyValue("weight", "5")
+        a.applyValue("karat", "21")
+        a.applyValue("workmanshipPerGram", "600")
+        shadowOf(Looper.getMainLooper()).idle()
+        val t = a.appSectionTexts()
+        // 6,429 × 5 = 32,145 + مصنعية 600×5 = 3,000 → 35,145
+        assertTrue("الإجمالي ناقص المصنعية (لازم 35,145): $t", t.any { it.contains("35,145") })
+        assertTrue("الإجمالي الغلط 32,145 لسه ظاهر: $t", t.none { it.contains("32,145") })
+
+        // التسليم لازم ينقل المصنعية للجرام — مش صفر.
+        java.lang.reflect.Method::class.java // no-op لإبقاء الـimports زي ما هي
+        val m = a.javaClass.getDeclaredMethod("handOff")
+        m.isAccessible = true
+        m.invoke(a)
+        val draft = com.mersad.gold.prices.PriceStore(a).getString("invoice_draft").orEmpty()
+        assertTrue("الفاتورة اتسلمت من غير مصنعية: $draft",
+            draft.contains("3000") || draft.contains("3,000"))
     }
 
     @Test
     fun four_calculator() {
         seed()
         val a = Robolectric.buildActivity(com.mersad.gold.ui.CalculatorActivity::class.java).setup().get()
+        a.setPieceType(com.mersad.gold.analyzer.WorkmanshipRanges.PieceType.CLASSIC_21)
         shadowOf(Looper.getMainLooper()).idle()
         val edits = collect(a.window.decorView, EditText::class.java)
         edits.getOrNull(0)?.setText("5")
@@ -154,7 +188,7 @@ class WorkmanshipAllScreensTest {
         collect(a.window.decorView, Button::class.java)
             .firstOrNull { it.text.toString().contains("احسب") }?.performClick()
         shadowOf(Looper.getMainLooper()).idle()
-        assertReference(texts(a), "الحاسبة")
+        assertReference(texts(a), "الحاسبة", "2,000")
         shot(a, "4-calculator")
     }
 }
