@@ -48,6 +48,19 @@ class SilverActivity : BaseActivity() {
     }
 }
 
+/** حارس واحد للطلب التلقائي: recreate() بيعمل نسخة جديدة من الشاشة، فالحارس لازم يكون برّه. */
+private object AutoRefreshGuard {
+    @Volatile
+    var lastAt: Long = 0L
+
+    fun allow(): Boolean {
+        val now = System.currentTimeMillis()
+        if (now - lastAt < 60_000L) return false
+        lastAt = now
+        return true
+    }
+}
+
 /**
  * السبائك: **منتجات بأسعار منشورة**، مش سعر سوق عام. القايمة أوزان منتجات شركة BTC،
  * وسعرها سعر منتج (جرام + مصنعية + كاش باك) زي ما الملف بيقول. أي وزن المصدر مش
@@ -56,22 +69,43 @@ class SilverActivity : BaseActivity() {
 class BarsActivity : BaseActivity() {
 
     /** أوزان المنتجات زي ما الملف بينشرها: 1g · 2.5g · 5g · 10g · 20g · 1oz · 50g · 100g. */
+    /** عشان ما نعملش طلب شبكة كل مرة الشاشة تترسم. */
+    private var refreshed = false
+
+    private fun isStale(snap: com.mersad.gold.prices.Snapshot): Boolean {
+        val at = snap.updatedAt?.let {
+            runCatching { java.time.OffsetDateTime.parse(it).toInstant().toEpochMilli() }.getOrNull()
+        } ?: return true
+        return System.currentTimeMillis() - at > 15 * 60 * 1000L
+    }
+
     private val weights = listOf(
         "1g" to "سبيكة ١ جم",
         "2.5g" to "سبيكة ٢٫٥ جم",
         "5g" to "سبيكة ٥ جم",
         "10g" to "سبيكة ١٠ جم",
         "20g" to "سبيكة ٢٠ جم",
-        "1oz" to "سبيكة أونصة (٣١٫١ جم)",
+        "31.1g" to "سبيكة أونصة (٣١٫١ جم)",
         "50g" to "سبيكة ٥٠ جم",
-        "100g" to "سبيكة ١٠٠ جم"
+        "100g" to "سبيكة ١٠٠ جم",
+        "250g" to "سبيكة ٢٥٠ جم",
+        "500g" to "سبيكة ٥٠٠ جم",
+        "1000g" to "سبيكة ١٠٠٠ جم"
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val body = scrollRoot()
         addTitle(body, "السبائك")
-        val snap = PricesRepository(this).cached()
+        val repo = PricesRepository(this)
+        val snap = repo.cached()
+        // لو الكاش قديم أو مفيهوش سبائك، بنجيب الملف في الخلفية مرة واحدة ونعيد الرسم.
+        if ((snap == null || snap.bars.isEmpty() || isStale(snap)) && AutoRefreshGuard.allow()) {
+            Thread {
+                runCatching { repo.load() }
+                runOnUiThread { recreate() }
+            }.start()
+        }
         val c = addCard(body, "سبائك — أسعار منشورة")
         addParagraph(c, "دي أسعار منتجات منشورة من المصدر، مش محسوبة، ومش سعر سوق عام.",
             col(R.color.text_secondary))
@@ -115,11 +149,26 @@ class BarsActivity : BaseActivity() {
 
 /** العملات: أسعار منشورة (جنيه · نصف · ربع). مفيش ضرب وزن × سعر جرام. */
 class CoinsActivity : BaseActivity() {
+
+    private fun isStale(snap: com.mersad.gold.prices.Snapshot): Boolean {
+        val at = snap.updatedAt?.let {
+            runCatching { java.time.OffsetDateTime.parse(it).toInstant().toEpochMilli() }.getOrNull()
+        } ?: return true
+        return System.currentTimeMillis() - at > 15 * 60 * 1000L
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val body = scrollRoot()
         addTitle(body, "العملات الذهبية")
-        val snap = PricesRepository(this).cached()
+        val repo = PricesRepository(this)
+        val snap = repo.cached()
+        if ((snap == null || snap.gold["half"] == null || isStale(snap)) && AutoRefreshGuard.allow()) {
+            Thread {
+                runCatching { repo.load() }
+                runOnUiThread { recreate() }
+            }.start()
+        }
         val c = addCard(body, "العملات — أسعار منشورة")
         addParagraph(c, "الأسعار دي منشورة من المصدر، مش محسوبة. اللي المصدر مش ناشره بيتعرض «—».",
             col(R.color.text_secondary))

@@ -204,6 +204,9 @@ open class BaseActivity : AppCompatActivity() {
     protected fun withBottomNav(content: View): View {
         val outer = LinearLayout(this)
         outer.orientation = LinearLayout.VERTICAL
+        // الزر الناتئ بيطلع فوق حافة الدوك، فلازم محدش يقصّه: لا الأب ولا الدوك نفسه.
+        outer.clipChildren = false
+        outer.clipToPadding = false
         outer.addView(content, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
         ))

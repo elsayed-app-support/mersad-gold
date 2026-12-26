@@ -5,7 +5,9 @@
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
     <LinearLayout
         android:id="@+id/dockBar"
@@ -42,6 +44,8 @@
             android:layout_width="26dp"
             android:layout_height="26dp"
             android:layout_gravity="center"
+            android:scaleType="fitCenter"
+            android:adjustViewBounds="false"
             android:src="@drawable/scan_line"
             android:contentDescription="@null" />
     </FrameLayout>
