@@ -64,9 +64,16 @@ android {
         unitTests.isReturnDefaultValues = true
         unitTests.isIncludeAndroidResources = true
         // Robolectric على SDK 34 مع ٣٠٠+ اختبار بيخلص الـ 512M الافتراضية في CI.
+        // المهم هنا forkEvery قبل رقم الهيب: الذاكرة بتتراكم جوّه نفس الـ JVM مع كل
+        // Activity/شاشة جديدة (Robolectric sandbox + رسومات)، فرفع السقف بس بيأجّل
+        // الانهيار — وأول ما الـ GC يفضل يلف، الشغل بيبطأ لحد ما الـ job يتلغي بالمهلة
+        // (ده اللي حصل فعلًا: OutOfMemoryError وبعدها تعليق لحد ٢٠ دقيقة).
+        // إعادة تشغيل الـ JVM كل 50 كلاس بترجّع الذاكرة للنظام، فالقمة تفضل محدودة
+        // مهما كبر عدد الاختبارات. الهيب 3g مساحة تنفّس للكلاس الواحد، مش حل للتراكم.
         unitTests.all {
-            it.maxHeapSize = "2g"
+            it.maxHeapSize = "3g"
             it.jvmArgs("-XX:MaxMetaspaceSize=1g")
+            it.forkEvery = 50L
         }
     }
     androidResources {
