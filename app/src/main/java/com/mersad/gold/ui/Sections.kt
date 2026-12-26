@@ -20,8 +20,8 @@ import com.mersad.gold.prices.Snapshot
  * أو الوقت أقدم من ١٢ ساعة بيظهر الشريط الأحمر. الحقل الناقص «غير متاح» مش صفر.
  */
 /**
- * الفضة: المصدر بقى **مش بينشر** أي حقل فضة، فالشاشة بتقول كده وبتعرض «—».
- * مفيش أي رقم محسوب بديل.
+ * الفضة: المصدر **بينشر** ٩٩٩ و٩٢٥ (والملف فيه كمان ٩٩٩ سويسري)، وربع ونصف الكيلو
+ * لسه مش منشورين كسعر سوق فمكانهم «—». الأرقام بتتعرض زي ما هي — مفيش أي رقم محسوب.
  */
 class SilverActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,10 +30,14 @@ class SilverActivity : BaseActivity() {
         addTitle(body, "الفضة")
         val snap = PricesRepository(this).cached()
         val c = addCard(body, "أسعار الفضة")
-        // المصدر مابقاش ينشر أي حقل فضة — سطر واحد واضح بدل أربع شرطات.
-        addParagraph(c, "المصدر مابقاش ينشر أسعار فضة، فمفيش أرقام فضة في التطبيق. " +
-            "أي رقم تقديري أو محسوب مش هيتحط مكانه.", col(R.color.warn_text))
-        addRow(c, "أسعار الفضة", "—")
+        // الأرقام المنشورة زي ما هي. الناقص «—» مش صفر ومش محسوب.
+        addParagraph(c, "الأسعار المنشورة من المصدر زي ما هي. ربع ونصف الكيلو مش منشورين " +
+            "كسعر سوق، فمكانهم «—». مفيش أي رقم محسوب أو تقديري.", col(R.color.text_hint))
+        listOf("فضة ٩٩٩" to "999", "فضة ٩٢٥" to "925", "ربع كيلو فضة" to "quarter", "نصف كيلو فضة" to "half")
+            .forEach { (label, key) ->
+                val v = snap?.silver(key)
+                addRow(c, label, if (v != null) show(v) + " ج.م" else "—")
+            }
         snap?.let {
             addDivider(body)
             val tv = TextView(this)

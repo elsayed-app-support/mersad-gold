@@ -26,36 +26,18 @@ class PublishedPricesOnlyTest {
     private fun seed(json: String) {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         val snap = com.mersad.gold.prices.GoldJsonParser.parse(json, System.currentTimeMillis())
-        val o = org.json.JSONObject()
-        o.put("origin", snap.origin)
-        o.put("priceSource", snap.priceSource ?: "")
-        o.put("confirmed", snap.confirmed)
-        o.put("confirmedBy", snap.confirmedBy ?: "")
-        o.put("unconfirmedReason", snap.unconfirmedReason ?: "")
-        o.put("updatedAt", snap.updatedAt ?: "")
-        o.put("fetchedAt", System.currentTimeMillis())
-        o.put("usdPerGram21", snap.usdPerGram21?.toPlainString() ?: "")
-        val g = org.json.JSONObject()
-        snap.gold.forEach { (k, q) ->
-            g.put(k, org.json.JSONObject().put("sell", q.sell?.toPlainString() ?: "")
-                .put("buy", q.buy?.toPlainString() ?: "").put("label", q.label))
-        }
-        o.put("gold", g)
-        val b = org.json.JSONObject()
-        snap.bars.forEach { (k, bar) ->
-            b.put(k, org.json.JSONObject().put("price_from", bar.priceFrom?.toPlainString() ?: "")
-                .put("label", bar.label))
-        }
-        o.put("bars", b)
-        ctx.getSharedPreferences("mersad_prices_v1", Context.MODE_PRIVATE).edit()
-            .putString("snap", o.toString()).putLong("last_fetch", System.currentTimeMillis()).commit()
+        // بنكتب الكاش بنفس الكاتب الحقيقي (PriceStore) بدل ما نعيد بناء الشكل بايدينا —
+        // الشكل اليدوي كان بينسى الفضة فالشاشة كانت بتطلع «—» في الاختبار بس.
+        com.mersad.gold.prices.PriceStore(ctx).save(snap)
     }
 
-    /** نفس شكل gold.json الجديد: نصف وربع منشورين، سبيكة ١٠ جم بس، ومفيش فضة. */
+    /** نفس شكل gold.json الجديد: نصف وربع منشورين، سبيكة ١٠ جم بس، والفضة ٩٩٩ و٩٢٥ منشورين. */
     private val feed = """
     {"updated":1798233900613,"updatedAt":"2026-12-26T10:46:00+02:00","price_source":"bullion-live",
      "gold24":6434,"gold21":5630,"gold18":4826,"goldPound":45040,
      "goldHalfPound":22520,"goldQuarterPound":11260,
+     "silver999":75.5,"silver925":71.8,"silverQuarterKilo":"—","silverHalfKilo":"—",
+     "silverUpdatedAt":"2026-12-26T10:46:00+02:00","silverStale":false,
      "usdGoldDollar":54.02,"usdPerGram21":104.22,
      "confirmed":true,"published_only":true,
      "bars":{"10g":{"price_from":64940,"currency":"EGP","karat":24,
@@ -117,14 +99,14 @@ class PublishedPricesOnlyTest {
     }
 
     @Test
-    fun the_silver_screen_says_unavailable_instead_of_a_number() {
+    fun the_silver_screen_shows_the_published_prices_and_dashes_for_the_rest() {
         seed(feed)
         val t = screen(com.mersad.gold.ui.SilverActivity::class.java)
-        assertTrue("شاشة الفضة لازم تقول إن المصدر مش بينشرها: $t",
-            t.any { it.contains("مفيش أرقام فضة") })
-        // الشاشة بقت سطر واحد + صف «—» بدل أربع شرطات، والمهم: مفيش أي رقم سعر.
-        assertTrue("لازم يبان «—» مش رقم", t.any { it == "—" })
-        assertTrue("فيه رقم سعر في شاشة الفضة: " + t.filter { it.matches(Regex(".*\\d{1,3}(,\\d{3})+.*")) },
-            t.none { it.matches(Regex(".*\\d{1,3}(,\\d{3})+.*")) })
+        // الملف الحيّ بينشر ٩٩٩ مصري 75.5 و٩٢٥ 71.8 — لازم يظهروا زي ما هما.
+        assertTrue("سعر ٩٩٩ المنشور (75.5) مش ظاهر: $t", t.any { it.contains("75.5") })
+        assertTrue("سعر ٩٢٥ المنشور (71.8) مش ظاهر: $t", t.any { it.contains("71.8") })
+        assertTrue("ربع ونصف الكيلو لازم «—»: $t", t.count { it == "—" } >= 2)
+        assertTrue("الشاشة لسه بتقول مفيش أسعار فضة وهي منشورة: $t",
+            t.none { it.contains("مفيش أرقام فضة") })
     }
 }

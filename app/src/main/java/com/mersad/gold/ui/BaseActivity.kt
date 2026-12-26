@@ -100,6 +100,8 @@ open class BaseActivity : AppCompatActivity() {
                 check.differenceTotal.signum() == 0 -> col(R.color.text_primary)
                 else -> col(R.color.warn_text)
             })
+        // نسبة المصنعية من سعر الجرام — سطر صغير بيفسّر الحكم (2.56٪ من سعر الجرام).
+        addRow(card, "نسبة المصنعية", show(check.actualPct) + "٪ من سعر الجرام")
         // قاعدة المالك: ممنوع إشارة + أو − على أي مبلغ — الاتجاه بالكلام.
         addRow(card, "الفرق عن المتعارف",
             show(check.differenceTotal.abs()) + " ج.م " + when {

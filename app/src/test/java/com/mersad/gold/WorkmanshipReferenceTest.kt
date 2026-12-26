@@ -99,7 +99,7 @@ class WorkmanshipReferenceTest {
         assertTrue("مرجع الجرام 391.29 مش ظاهر: $texts", texts.any { it.contains("391.29") })
         assertTrue("سطر «المرجع (٥٪ من سعر الجرام)» مش ظاهر: $texts",
             texts.any { it.contains("المرجع (٥٪ من سعر الجرام)") })
-        // نسبة 2.56٪ بتتحقق في اختبار الوحدة على InvoiceMath (الشاشة بتعرض الحكم والنسبة ضمنًا في «٥٪»).
+        assertTrue("سطر نسبة المصنعية 2.56٪ مش ظاهر: $texts", texts.any { it.contains("2.56") })
         assertTrue("الحكم مش ظاهر: $texts", texts.any { it.contains("أقل من المتعارف") })
         assertTrue("الفرق 956.43 مش ظاهر: $texts", texts.any { it.contains("956.43") })
         assertTrue("لسه فيه سطر «مفيش مقارنة مصنعية»: $texts", texts.none { it.contains("مفيش مقارنة مصنعية") })
