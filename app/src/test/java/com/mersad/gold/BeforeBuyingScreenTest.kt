@@ -76,8 +76,9 @@ class BeforeBuyingScreenTest {
         val e = edits(a)
         e[0].setText(net)
         e[1].setText(offered)
-        workmanship?.let { e[2].setText(it) }
-        stated?.let { e[6].setText(it) }
+        // الفهارس: 0 الوزن · 1 سعر الجرام · 2 المصنعية ج/جم · 3 إجمالي المصنعية · 7 الإجمالي المكتوب
+        workmanship?.let { e[3].setText(it) }
+        stated?.let { e[7].setText(it) }
         shadowOf(Looper.getMainLooper()).idle()
     }
 

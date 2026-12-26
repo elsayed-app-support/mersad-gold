@@ -124,7 +124,7 @@ class StoreShotsTest {
         edits.getOrNull(7)?.setText("500")
         edits.getOrNull(10)?.setText("1")
         edits.getOrNull(11)?.setText("5620")
-        edits.getOrNull(12)?.setText("900")
+        edits.getOrNull(13)?.setText("900")
         shadowOf(Looper.getMainLooper()).idle()
         collect(decor, Button::class.java)
             .firstOrNull { it.text.toString().contains("حلّل") }?.performClick()

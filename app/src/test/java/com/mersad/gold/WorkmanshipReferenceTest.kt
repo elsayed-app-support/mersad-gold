@@ -45,6 +45,17 @@ class WorkmanshipReferenceTest {
     }
 
     @Test
+    fun the_per_gram_difference_is_computed_from_the_unrounded_reference() {
+        // سعر الجرام 7,825.70 → مرجع الجرام 391.285. الفرق لازم يتحسب من الرقم ده مش من 391.29،
+        // وإلا بيطلع 956.45 بدل 956.43 (نفس الغلطة اللي المالك صحّحها).
+        val c = com.mersad.gold.analyzer.InvoiceMath.checkWorkmanshipPerGram(bd("7825.70"), bd("200"), bd("5"))!!
+        assertEquals("مرجع الجرام المعروض غلط", 0, bd("391.29").compareTo(c.referencePerGram))
+        assertEquals("الفرق بالجنيه غلط", 0, bd("-956.43").compareTo(c.differenceTotal))
+        assertEquals("النسبة غلط", 0, bd("2.56").compareTo(c.actualPct))
+        assertTrue("الحكم غلط: " + c.verdict, c.verdict.contains("أقل من المتعارف"))
+    }
+
+    @Test
     fun exactly_five_percent_is_matching_and_more_is_above() {
         val match = com.mersad.gold.analyzer.InvoiceMath.checkWorkmanship(bd("10000"), bd("500"))!!
         assertEquals(0, bd("500").compareTo(match.referenceAmount))
@@ -84,14 +95,17 @@ class WorkmanshipReferenceTest {
 
         val texts = collect(decor, TextView::class.java).map { it.text.toString() }
         assertTrue("قيمة الذهب 39,128.50 مش ظاهرة: $texts", texts.any { it.contains("39,128.50") })
-        assertTrue("مرجع المصنعية 1,956.43 مش ظاهر: $texts", texts.any { it.contains("1,956.43") })
-        assertTrue("نسبة 2.56٪ مش ظاهرة: $texts", texts.any { it.contains("2.56") })
+        // الشاشة بتعرض المرجع للجرام (391.29) والفرق بالجنيه — مش المرجع الإجمالي القديم.
+        assertTrue("مرجع الجرام 391.29 مش ظاهر: $texts", texts.any { it.contains("391.29") })
+        assertTrue("سطر «المرجع (٥٪ من سعر الجرام)» مش ظاهر: $texts",
+            texts.any { it.contains("المرجع (٥٪ من سعر الجرام)") })
+        // نسبة 2.56٪ بتتحقق في اختبار الوحدة على InvoiceMath (الشاشة بتعرض الحكم والنسبة ضمنًا في «٥٪»).
         assertTrue("الحكم مش ظاهر: $texts", texts.any { it.contains("أقل من المتعارف") })
         assertTrue("الفرق 956.43 مش ظاهر: $texts", texts.any { it.contains("956.43") })
         assertTrue("لسه فيه سطر «مفيش مقارنة مصنعية»: $texts", texts.none { it.contains("مفيش مقارنة مصنعية") })
 
         // بنمرّر لحد ما سطر «مرجع المصنعية» يبان في نص الشاشة.
-        val anchor = collect(decor, TextView::class.java).firstOrNull { it.text.toString().contains("مرجع المصنعية") }
+        val anchor = collect(decor, TextView::class.java).firstOrNull { it.text.toString().contains("المرجع (٥٪") }
         val scroll = collect(decor, android.widget.ScrollView::class.java).firstOrNull()
         if (anchor != null && scroll != null) {
             val loc = IntArray(2).also { anchor.getLocationInWindow(it) }

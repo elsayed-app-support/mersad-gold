@@ -51,7 +51,8 @@ class ReviewActivity : BaseActivity() {
         Row("item", "الصنف", "اختياري"),
         Row("karat", "العيار", ""),
         Row("weight", "الوزن", "بالجرام"),
-        Row("workmanship", "المصنعية", "ج/جم أو الإجمالي بالجنيه"),
+        Row("workmanship", "المصنعية", "الإجمالي بالجنيه"),
+        Row("workmanshipPerGram", "المصنعية للجرام", "ج/جم (اختياري)"),
         Row("stamp", "الدمغة", ""),
         Row("tax", "الضريبة", "")
     )
@@ -380,6 +381,18 @@ class ReviewActivity : BaseActivity() {
         }
     }
 
+    /** مخرج قسم التطبيق كنصوص — الاختبار بيثبت بيه إن المرجع والحكم اتحقنوا صح. */
+    @androidx.annotation.VisibleForTesting
+    fun appSectionTexts(): List<String> {
+        val out = ArrayList<String>()
+        fun walk(v: View) {
+            if (v is TextView) out.add(v.text?.toString() ?: "")
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(appCard)
+        return out
+    }
+
     private fun renderAppSection() {
         appCard.removeAllViews()
         val karat = values["karat"]?.toIntOrNull()
@@ -397,13 +410,10 @@ class ReviewActivity : BaseActivity() {
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
 
         // المقارنة بالـ٥٪ من سعر الجرام — نفس الحكم الواحد في كل الشاشات.
-        val wmRaw = values["workmanship"]?.toBigDecimalOrNull()
         val grams = values["weight"]?.toBigDecimalOrNull()
-        val wmPerGram = if (wmRaw != null && grams != null && grams.signum() > 0) {
-            // لو الرقم أكبر من سعر الجرام بشكل كبير، ده إجمالي — بنقسمه على الوزن.
-            if (wmRaw > price?.multiply(BigDecimal(2))?.setScale(2, java.math.RoundingMode.HALF_UP)!!)
-                perGramOf(wmRaw, grams) else wmRaw
-        } else perGramOf(wmRaw, grams)
+        // لو المستخدم كتب المصنعية للجرام صريح، بنستخدمها. وإلا بنقسم الإجمالي على الوزن.
+        val wmPerGram = values["workmanshipPerGram"]?.toBigDecimalOrNull()
+            ?: perGramOf(values["workmanship"]?.toBigDecimalOrNull(), grams)
         addWorkmanshipReference(appCard, price, wmPerGram, grams)
 
         val total = computedTotal(price)

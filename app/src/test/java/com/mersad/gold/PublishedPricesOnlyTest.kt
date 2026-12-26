@@ -121,7 +121,10 @@ class PublishedPricesOnlyTest {
         seed(feed)
         val t = screen(com.mersad.gold.ui.SilverActivity::class.java)
         assertTrue("شاشة الفضة لازم تقول إن المصدر مش بينشرها: $t",
-            t.any { it.contains("مابقاش فيه أسعار فضة") })
-        assertTrue("كل صفوف الفضة «—»", t.count { it == "—" } >= 4)
+            t.any { it.contains("مفيش أرقام فضة") })
+        // الشاشة بقت سطر واحد + صف «—» بدل أربع شرطات، والمهم: مفيش أي رقم سعر.
+        assertTrue("لازم يبان «—» مش رقم", t.any { it == "—" })
+        assertTrue("فيه رقم سعر في شاشة الفضة: " + t.filter { it.matches(Regex(".*\\d{1,3}(,\\d{3})+.*")) },
+            t.none { it.matches(Regex(".*\\d{1,3}(,\\d{3})+.*")) })
     }
 }

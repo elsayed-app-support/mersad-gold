@@ -59,11 +59,14 @@ object InvoiceMath {
     ): PerGramCheck? {
         if (gramPrice == null || workmanshipPerGram == null || grams == null) return null
         if (gramPrice.signum() <= 0 || grams.signum() <= 0) return null
-        val refPerGram = gramPrice.multiply(WORKMANSHIP_REFERENCE_PCT)
-            .divide(BigDecimal(100), 2, RoundingMode.HALF_UP)
+        // المرجع بيتعرض مقرّب لقرشين، لكن الفرق بيتحسب من الرقم قبل التقريب — وإلا
+        // 391.285 تتحوّل 391.29 والفرق يطلع 956.45 بدل 956.43.
+        val refExact = gramPrice.multiply(WORKMANSHIP_REFERENCE_PCT)
+            .divide(BigDecimal(100), 6, RoundingMode.HALF_UP)
+        val refPerGram = refExact.setScale(2, RoundingMode.HALF_UP)
         val pct = workmanshipPerGram.multiply(BigDecimal(100))
             .divide(gramPrice, 2, RoundingMode.HALF_UP)
-        val diff = workmanshipPerGram.subtract(refPerGram)
+        val diff = workmanshipPerGram.subtract(refExact)
             .multiply(grams).setScale(2, RoundingMode.HALF_UP)
         val verdict = when {
             pct.compareTo(WORKMANSHIP_REFERENCE_PCT) == 0 -> "مطابق للمتعارف عليه (٥٪)"
@@ -77,11 +80,12 @@ object InvoiceMath {
     fun checkWorkmanship(goldValue: BigDecimal?, workmanship: BigDecimal?): WorkmanshipCheck? {
         if (goldValue == null || workmanship == null) return null
         if (goldValue.signum() <= 0) return null
-        val reference = goldValue.multiply(WORKMANSHIP_REFERENCE_PCT)
-            .divide(BigDecimal(100), 2, RoundingMode.HALF_UP)
+        val referenceExact = goldValue.multiply(WORKMANSHIP_REFERENCE_PCT)
+            .divide(BigDecimal(100), 6, RoundingMode.HALF_UP)
+        val reference = referenceExact.setScale(2, RoundingMode.HALF_UP)
         val pct = workmanship.multiply(BigDecimal(100))
             .divide(goldValue, 2, RoundingMode.HALF_UP)
-        val diff = workmanship.subtract(reference).setScale(2, RoundingMode.HALF_UP)
+        val diff = workmanship.subtract(referenceExact).setScale(2, RoundingMode.HALF_UP)
         val verdict = when {
             pct.compareTo(WORKMANSHIP_REFERENCE_PCT) == 0 -> "مطابق للمتعارف عليه (٥٪)"
             pct < WORKMANSHIP_REFERENCE_PCT -> "أقل من المتعارف عليه (٥٪)"

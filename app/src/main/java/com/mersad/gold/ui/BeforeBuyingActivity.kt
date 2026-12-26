@@ -197,10 +197,8 @@ class BeforeBuyingActivity : BaseActivity() {
                         if (v == InvoiceAnalyzer.RangeVerdict.IN_RANGE) col(R.color.success) else col(R.color.warn_text))
                 }
             } else if (itemNameField.text.toString().isBlank()) {
-                addDivider(card)
-                addParagraph(card,
-                    "مفيش مرجعية للمصنعية: اكتب اسم الصنف فوق (خاتم · سبيكة · جنيه) عشان نقارن بجدول BTC. " +
-                        "من غير الاسم مفيش مقارنة — مش بنقارن بأقرب وزن عشوائي.",
+                // المرجع الأساسي هو الـ٥٪ فوق؛ سطر BTC هنا معلومة محايدة بس.
+                addParagraph(card, "جدول BTC مرجع منتجات إضافي، بيظهر لما تكتب اسم الصنف.",
                     col(R.color.text_hint))
             } else if (item0.referencePerGram != null) {
                 addDivider(card)

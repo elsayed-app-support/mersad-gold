@@ -123,12 +123,6 @@ class WorkmanshipAllScreensTest {
         shot(a, "2-before-buying")
     }
 
-    /**
-     * TODO معلّق: شاشة المراجعة في Robolectric لوحة الأرقام بتحل محل شجرة العرض،
-     * فمش قادر أقرا سطور المرجع من الاختبار. الكود موجود في renderAppSection،
-     * والتحقق محتاج تشغيل على جهاز أو إصلاح الوصول للشجرة.
-     */
-    @org.junit.Ignore("لوحة أرقام المراجعة بتحجب شجرة العرض في Robolectric")
     @Test
     fun three_review_screen() {
         seed()
@@ -137,8 +131,14 @@ class WorkmanshipAllScreensTest {
         a.applyValue("weight", "5")
         a.applyValue("karat", "21")
         a.applyValue("workmanship", "3000")
+        a.applyValue("workmanshipPerGram", "600")
         shadowOf(Looper.getMainLooper()).idle()
-        assertReference(texts(a), "المراجعة")
+        // مخرج renderAppSection نفسه (لوحة الأرقام بتحجب الشجرة، فبنقرا الكارت مباشرة).
+        val t = a.appSectionTexts()
+        assertTrue("المرجع 321.45 مش متحقن: $t", t.any { it.contains("321.45") })
+        assertTrue("المصنعية 600 ج/جم مش متحقنة: $t", t.any { it.contains("600") && it.contains("ج/جم") })
+        assertTrue("الحكم مش متحقن: $t", t.any { it.contains("المتعارف عليه") })
+        assertTrue("الفرق 1,392.75 مش متحقن: $t", t.any { it.contains("1,392.75") })
         shot(a, "3-review")
     }
 
