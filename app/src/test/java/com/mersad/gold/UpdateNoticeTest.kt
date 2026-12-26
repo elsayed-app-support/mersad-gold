@@ -28,6 +28,23 @@ class UpdateNoticeTest {
 
     private fun ctx(): Context = ApplicationProvider.getApplicationContext()
 
+    /**
+     * النسخ بتتقرا من البيلد نفسه، مش مكتوبة في الاختبار: أي رفع إصدار جاي
+     * مش هيكسر الاختبارات دي تاني.
+     */
+    private val installed: String = BuildConfig.VERSION_NAME
+    private val sameTag: String = "v" + installed
+    private val newerTag: String = "v" + bumpPatch(installed, 1)
+    private val newestTag: String = "v" + bumpPatch(installed, 2)
+
+    private fun bumpPatch(v: String, by: Int): String {
+        val p = v.split(".")
+        val major = p.getOrNull(0) ?: "1"
+        val minor = p.getOrNull(1) ?: "0"
+        val patch = (p.getOrNull(2)?.takeWhile { it.isDigit() }?.toIntOrNull() ?: 0) + by
+        return major + "." + minor + "." + patch
+    }
+
     /** بنحط نسخة منشورة في الـprefs من غير شبكة. */
     private fun seedRelease(tag: String, url: String = "https://github.com/elsayed-app-support/mersad-gold/releases/tag/$tag") {
         ctx().getSharedPreferences("mersad_update_v1", Context.MODE_PRIVATE).edit()
@@ -77,19 +94,19 @@ class UpdateNoticeTest {
 
     @Test
     fun the_card_appears_on_home_when_a_newer_release_exists() {
-        seedRelease("v3.0.1")
+        seedRelease(newerTag)
         val a = home()
         val t = texts(a.window.decorView)
         assertTrue("مفيش كارت «تحديث متاح»: $t", t.contains("تحديث متاح"))
         assertTrue("مفيش سطر «برجاء تحديث البرنامج»: $t",
-            t.any { it.contains("برجاء تحديث البرنامج") && it.contains("3.0.1") })
+            t.any { it.contains("برجاء تحديث البرنامج") && it.contains(newerTag.removePrefix("v")) })
         assertTrue("مفيش زرار «تحديث»", buttons(a.window.decorView).any { it.text?.toString() == "تحديث" })
         assertTrue("مفيش زرار «لاحقًا»", buttons(a.window.decorView).any { it.text?.toString() == "لاحقًا" })
     }
 
     @Test
     fun no_card_when_the_installed_version_is_the_latest() {
-        seedRelease("v3.0.0")
+        seedRelease(sameTag)
         val a = home()
         val t = texts(a.window.decorView)
         assertTrue("الكارت ظهر والنسخة هي نفسها: $t", !t.contains("تحديث متاح"))
@@ -97,7 +114,7 @@ class UpdateNoticeTest {
 
     @Test
     fun later_dismisses_the_card_for_that_version_only() {
-        seedRelease("v3.0.1")
+        seedRelease(newerTag)
         val a = home()
         buttons(a.window.decorView).firstOrNull { it.text?.toString() == "لاحقًا" }!!.performClick()
         shadowOf(Looper.getMainLooper()).idle()
@@ -106,16 +123,16 @@ class UpdateNoticeTest {
         // نسخة أحدث تانية لازم ترجّع الكارت.
         val a2 = Robolectric.buildActivity(com.mersad.gold.ui.HomeActivity::class.java).setup().get()
         shadowOf(Looper.getMainLooper()).idle()
-        assertTrue("نسخة 3.0.1 مقفولة صح", !texts(a2.window.decorView).contains("تحديث متاح"))
-        seedRelease("v3.0.2")
+        assertTrue("النسخة " + newerTag + " مقفولة صح", !texts(a2.window.decorView).contains("تحديث متاح"))
+        seedRelease(newestTag)
         val a3 = home()
-        assertTrue("نسخة 3.0.2 لازم ترجّع الكارت",
+        assertTrue("النسخة " + newestTag + " لازم ترجّع الكارت",
             texts(a3.window.decorView).contains("تحديث متاح"))
     }
 
     @Test
     fun the_badge_notification_is_posted_on_a_channel_that_draws_dots() {
-        seedRelease("v3.0.1")
+        seedRelease(newerTag)
         val c = com.mersad.gold.update.UpdateChecker(ctx())
         val info = c.newerThanInstalled()
         assertNotNull("مفيش نسخة أحدث متعرّفة", info)
@@ -133,7 +150,7 @@ class UpdateNoticeTest {
 
     @Test
     fun clearing_the_badge_happens_when_there_is_no_newer_version() {
-        seedRelease("v3.0.0")
+        seedRelease(sameTag)
         val c = com.mersad.gold.update.UpdateChecker(ctx())
         assertNull("مفيش تحديث، المفروض مفيش إشعار", c.newerThanInstalled())
     }

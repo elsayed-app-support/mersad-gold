@@ -63,7 +63,9 @@ class AboutUsScreenTest {
         assertTrue("وصف الليستنج مش موجود", t.any { it.contains("تطبيق لتحليل فاتورة الذهب") })
         assertTrue("قسم «إيه اللي التطبيق بيعمله» مش موجود", t.contains("إيه اللي التطبيق بيعمله"))
         assertTrue("قسم «الأسعار استرشادية» مش موجود", t.contains("الأسعار استرشادية"))
-        assertTrue("الإصدار مش موجود", t.any { it.contains("3.0.0") && it.contains("11") })
+        // رقم الإصدار من البيلد نفسه — الرفع الجاي مش هيكسر الاختبار.
+        assertTrue("الإصدار مش موجود (المتوقع " + BuildConfig.VERSION_NAME + " / " + BuildConfig.VERSION_CODE + ")",
+            t.any { it.contains(BuildConfig.VERSION_NAME) && it.contains(BuildConfig.VERSION_CODE.toString()) })
         assertTrue("الإيميل مش موجود", t.any { it.contains("elsayed.app.support@gmail.com") })
         assertTrue("زرار السياسة مش موجود", buttons(a.window.decorView).any { it.text?.toString() == "سياسة الخصوصية" })
     }

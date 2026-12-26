@@ -69,9 +69,16 @@ class UpdateShotsTest {
         save(bmp, name)
     }
 
+    /** نسخة أحدث من المثبّتة، محسوبة من البيلد — مش رقم مكتوب في الاختبار. */
+    private val newerTag: String = run {
+        val p = BuildConfig.VERSION_NAME.split(".")
+        "v" + (p.getOrNull(0) ?: "1") + "." + (p.getOrNull(1) ?: "0") + "." +
+            ((p.getOrNull(2)?.takeWhile { it.isDigit() }?.toIntOrNull() ?: 0) + 1)
+    }
+
     @Test
     fun updateCard() {
-        seed("v3.0.1")
+        seed(newerTag)
         val a = Robolectric.buildActivity(com.mersad.gold.ui.HomeActivity::class.java).setup().get()
         shadowOf(Looper.getMainLooper()).idle()
         shot(a, "10-update-card")
@@ -79,7 +86,7 @@ class UpdateShotsTest {
 
     @Test
     fun updateNotification() {
-        seed("v3.0.1")
+        seed(newerTag)
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         val checker = com.mersad.gold.update.UpdateChecker(ctx)
         checker.postBadge(checker.newerThanInstalled()!!)
