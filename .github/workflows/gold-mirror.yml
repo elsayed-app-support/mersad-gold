@@ -1,0 +1,62 @@
+name: gold-mirror
+
+# مرآة ملف أسعار الذهب الموحّد: بتنقل gold.json المنشور من مستودع مرصد الإخبارية
+# (elsayedabosama3/mirsad-news/data/gold.json) لـ gold.json هنا (جذر مستودع التطبيق نفسه)،
+# بعد ما اتقفل مستودع gold-data المستقل.
+#
+# مفيش أي توكن مخزّن: الوركفلو بيستخدم توكن المستودع ده نفسه، وبيقرا الملف المنشور علنًا.
+# الملف اللي بيتكتب هنا هو نفس بايتات الملف المصدر — مفيش أي تحويل ولا إعادة صياغة.
+# الكتابة بتتوقف لو الملف مش سليم (من غير updated أو من غير أي عيار صالح)، فآخر نسخة
+# سليمة بتفضل زي ما هي.
+
+on:
+  # كل ٥ دقايق بدل ٣٠: جيت هب كان بيأخر الجدولة لساعة أو أكتر،
+  # والتطبيق بيقرا الملف ده مباشرة. لو مفيش تغيير، الوركفلو مابيكتبش حاجة.
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gold-mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      - name: Fetch published gold.json and commit if changed
+        run: |
+          set -euo pipefail
+          git config user.name "gold-mirror-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            curl -fsS --retry 3 --retry-delay 3 --max-time 30 -H 'Cache-Control: no-cache' \
+              -o /tmp/gold.json "https://elsayedabosama3.github.io/mirsad-news/data/gold.json?t=$(date +%s)"
+            python3 - <<'PY'
+          import json, sys
+          d = json.load(open('/tmp/gold.json', encoding='utf-8'))
+          if not isinstance(d.get('updated'), int):
+              sys.exit('::error::gold.json من غير updated — مفيش كتابة')
+          kar = d.get('details') or {}
+          good = [k for k, v in kar.items() if isinstance(v, dict) and isinstance(v.get('sell'), int) and v.get('sell') > 0]
+          if not good:
+              sys.exit('::error::gold.json من غير أي عيار صالح — مفيش كتابة')
+          print('صالح: ' + ', '.join(sorted(good)) + ' — updated=' + str(d['updated']))
+          PY
+            cp /tmp/gold.json gold.json
+            git add gold.json
+            if git diff --cached --quiet; then echo "مفيش تغيير — مفيش كوميت"; exit 0; fi
+            git commit -q -m "مرآة: تحديث gold.json من المصدر المنشور"
+            if git push -q origin HEAD:main; then echo "اتدفع في المحاولة $i"; exit 0; fi
+            echo "المحاولة $i اتصادمت — بنعيد بعد ٥ ثواني"
+            sleep 5
+          done
+          echo "::error::تعذّر حفظ gold.json بعد ٣ محاولات"
+          exit 1
