@@ -1,142 +1,647 @@
 {
   "schema": "mersad-gold-btc-consumer/v1",
-  "captured": "2026-12-24",
-  "source": "BTC — Bullion Trading Center، جداول أسعار المستهلك النهائي ٢٠٢٥/٢٠٢٦ (صور مرسلة من المالك، اتراجعت رقم برقم)",
+  "captured": "2026-12-30",
+  "source": "BTC — Bullion Trading Center، قوائم أسعار المستهلك ٢٠٢٧ (صور مرسلة من المالك، اتراجعت رقم برقم)",
   "currency": "EGP",
   "unit": "per_gram",
   "includes_hallmark": true,
   "important": "عمود «المصنعية+الدمغة» شامل الاتنين مع بعض. لو التطبيق بيحسب الدمغة كسطر منفصل، مايتضافش تاني على مرجعية BTC — وإلا الدمغة بتتحسب مرتين.",
+  "column_map": {
+    "workmanship": "سعر المستهلك للجرام (مصنعية + دمغة مع بعض)",
+    "cashback_box": "الاسترداد بالتغليف للجرام",
+    "cashback_no_box": "الاسترداد بدون تغليف للجرام",
+    "cashback": "الاسترداد بالتغليف للجرام — جدول الفضة فيه عمود استرداد واحد بس",
+    "list": "النسخة اللي الصف جاي منها"
+  },
+  "reading_notes": [
+    "كل الأرقام في القوائم الجديدة (٢٠٢٧) للجرام، ماعدا الوزن.",
+    "عمود «سعر المستهلك» في الصورة اتخزن في workmanship — وهو نفسه معنى «مصنعية + دمغة» اللي التطبيق بيقارن بيه.",
+    "جدول عيار ٢١ الجديد فيه العملات بس (٦ أصناف + ديزني ومارفل + اللي معاها تعليقة). صفوف الخواتم والأساور والإطار والسلسلة سايبها من قائمة ٢٠٢٥/٢٠٢٦ ومعلّمة list — مسحتهمش عشان مرجعية المشغولات ماتضيعش.",
+    "أوزان الجنيهات مش مطبوعة في الصور — دي أوزان الجنيه المصري المعروفة، ومكتوبة هنا للربط بالوزن.",
+    "أساور العملات المتعددة (١ لـ ٧ عملة) ملهاش وزن مطبوع، فـ grams فاضية.",
+    "قائمة عيار ٢٤ ثلاث صفحات، كلهم موجودين. قائمة الفضة صفحتين، كلهم موجودين.",
+    "جدول الفضة: «الاسترداد بالتغليف» صفر في الأساور والخواتم والهون، و٠.٢٥ في السبائك الطويلة، و١.٠٠ في سبيكة تي تي."
+  ],
+  "missing": [
+    {
+      "karat": 18,
+      "reason": "مفيش جدول BTC منشور لعيار ١٨ — تفضل «مفيش مرجعية» لحد ما يجي جدول."
+    },
+    {
+      "karat": 21,
+      "reason": "قائمة ٢٠٢٧ لعيار ٢١ فيها عملات بس. مشغولات عيار ٢١ (خواتم/أساور/سلسلة/إطار) مرجعيتها لسه من قائمة ٢٠٢٥/٢٠٢٦."
+    },
+    {
+      "karat": 0,
+      "reason": "أساور العملات المتعددة (١–٧ عملة) ملهاش وزن مطبوع في قائمة الفضة، فمش هتتطابق بالوزن."
+    }
+  ],
   "tables": {
-    "gold21": {
-      "label": "عيار ٢١ — المستهلك النهائي 2025/2026",
+    "gold24": {
+      "label": "عيار ٢٤",
+      "period_label": "٢٠٢٧",
+      "captured": "2026-12-30",
       "rows": [
         {
-          "group": "الجنيهات",
+          "group": "القطع البيضاوية",
+          "name": "قطعة بيضاوية ٢.٨٥ جم",
+          "grams": 2.85,
+          "workmanship": 135,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "القطع البيضاوية",
+          "name": "قطعة بيضاوية ٥.٣٥ جم",
+          "grams": 5.35,
+          "workmanship": 130,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "القطع البيضاوية",
+          "name": "قطعة بيضاوية ١٠.٣٥ جم",
+          "grams": 10.35,
+          "workmanship": 120,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "القطع البيضاوية",
+          "name": "قطعة بيضاوية ١٥.٩٠ جم",
+          "grams": 15.9,
+          "workmanship": 115,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "القطع البيضاوية",
+          "name": "قطعة بيضاوية اونصة",
+          "grams": 31.45,
+          "workmanship": 110,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "بيضاوي الأميرات",
+          "name": "بيضاوي الأميرات ٥.٣٥ جم",
+          "grams": 5.35,
+          "workmanship": 130,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "بيضاوي الأميرات",
+          "name": "بيضاوي الأميرات ١٠.٣٥ جم",
+          "grams": 10.35,
+          "workmanship": 120,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "بيضاوي الأميرات",
+          "name": "بيضاوي الأميرات ١٥.٩٠ جم",
+          "grams": 15.9,
+          "workmanship": 115,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "بيضاوي الأميرات",
+          "name": "بيضاوي الأميرات اونصة",
+          "grams": 31.45,
+          "workmanship": 110,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "قلب مع تعليقة",
+          "name": "قلب ٥.٣٥ جم",
+          "grams": 5.35,
+          "workmanship": 112,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "قلب مع تعليقة",
+          "name": "قلب ١٠.٣٥ جم",
+          "grams": 10.35,
+          "workmanship": 105,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "الكعبة مع تعليقة",
+          "name": "الكعبة ٥.٣٥ جم",
+          "grams": 5.35,
+          "workmanship": 130,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "الكعبة الملونة مع تعليقة",
+          "name": "الكعبة الملونة ٥.٣٥ جم",
+          "grams": 5.35,
+          "workmanship": 130,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "الخريطة مع تعليقة",
+          "name": "خريطة مصر ١.٣٥ جم",
+          "grams": 1.35,
+          "workmanship": 235,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "الخريطة الملونة مع تعليقة",
+          "name": "خريطة مصر الملونة ١.٣٥ جم",
+          "grams": 1.35,
+          "workmanship": 250,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "الخواتم",
+          "name": "خاتم ١ جم",
+          "grams": 1,
+          "workmanship": 145,
+          "cashback_box": 8,
+          "cashback_no_box": 8,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "الخواتم",
+          "name": "خاتم ٢.٥ جم",
+          "grams": 2.5,
+          "workmanship": 135,
+          "cashback_box": 8,
+          "cashback_no_box": 8,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "الخواتم",
+          "name": "خاتم ٥ جم",
+          "grams": 5,
+          "workmanship": 125,
+          "cashback_box": 8,
+          "cashback_no_box": 8,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "الخواتم",
+          "name": "خاتم ١٠ جم",
+          "grams": 10,
+          "workmanship": 120,
+          "cashback_box": 8,
+          "cashback_no_box": 8,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "الأساور الصلبة",
+          "name": "إسورة صلبة اونصة",
+          "grams": 31.1,
+          "workmanship": 115,
+          "cashback_box": 8,
+          "cashback_no_box": 8,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "الأساور الصلبة",
+          "name": "إسورة صلبة نصف اونصة",
+          "grams": 15.55,
+          "workmanship": 130,
+          "cashback_box": 8,
+          "cashback_no_box": 8,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "هدايا الأطفال",
+          "name": "هدية طفل ١ جم",
+          "grams": 1,
+          "workmanship": 215,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "هدايا الأطفال",
+          "name": "هدية طفل ٢.٥ جم",
+          "grams": 2.5,
+          "workmanship": 140,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "هدايا الأطفال",
+          "name": "هدية طفل ٥ جم",
+          "grams": 5,
+          "workmanship": 130,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "هدايا الأطفال",
+          "name": "هدية طفل ١٠ جم",
+          "grams": 10,
+          "workmanship": 120,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "الخرائط",
+          "name": "خريطة مصر اونصة",
+          "grams": 31.1,
+          "workmanship": 85,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "الخرائط",
+          "name": "خريطة السعودية اونصة",
+          "grams": 31.1,
+          "workmanship": 85,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "السبائك الطويلة",
+          "name": "سبيكة ربع كيلو",
+          "grams": 250,
+          "workmanship": 39,
+          "cashback_box": 12,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "السبائك الطويلة",
+          "name": "سبيكة نصف كيلو",
+          "grams": 500,
+          "workmanship": 38,
+          "cashback_box": 12,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "السبائك الطويلة",
+          "name": "سبيكة كيلو",
+          "grams": 1000,
+          "workmanship": 37,
+          "cashback_box": 12,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "السبائك المستديرة",
+          "name": "سبيكة مستديرة ربع كيلو",
+          "grams": 250,
+          "workmanship": 39,
+          "cashback_box": 12,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "السبائك المستديرة",
+          "name": "سبيكة مستديرة نصف كيلو",
+          "grams": 500,
+          "workmanship": 38,
+          "cashback_box": 12,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "السبائك المستديرة",
+          "name": "سبيكة مستديرة كيلو",
+          "grams": 1000,
+          "workmanship": 37,
+          "cashback_box": 12,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "السبائك",
+          "name": "سبيكة ٠.٢٥ جم",
+          "grams": 0.25,
+          "workmanship": 200,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "السبائك",
+          "name": "سبيكة ٠.٥٠ جم",
+          "grams": 0.5,
+          "workmanship": 190,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "السبائك",
+          "name": "سبيكة ١ جم",
+          "grams": 1,
+          "workmanship": 200,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "السبائك",
+          "name": "سبيكة ٢.٥ جم",
+          "grams": 2.5,
+          "workmanship": 125,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "السبائك",
+          "name": "سبيكة ٥ جم",
+          "grams": 5,
+          "workmanship": 100,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "السبائك",
+          "name": "سبيكة ١٠ جم",
+          "grams": 10,
+          "workmanship": 95,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "السبائك",
+          "name": "سبيكة ٢٠ جم",
+          "grams": 20,
+          "workmanship": 92,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "السبائك",
+          "name": "اونصة",
+          "grams": 31.1,
+          "workmanship": 90,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "السبائك",
+          "name": "سبيكة ٥٠ جم",
+          "grams": 50,
+          "workmanship": 86,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "السبائك",
+          "name": "سبيكة ١٠٠ جم",
+          "grams": 100,
+          "workmanship": 80,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "السبائك",
+          "name": "سبيكة تي تي",
+          "grams": 116.65,
+          "workmanship": 70,
+          "cashback_box": 17,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "فيتامين زد",
+          "name": "شريط فيتامين زد ١٠ جم",
+          "grams": 10,
+          "workmanship": 175,
+          "cashback_box": 29,
+          "cashback_no_box": 8,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "فيتامين زد",
+          "name": "شريط فيتامين زد ٢٥ جم",
+          "grams": 25,
+          "workmanship": 93,
+          "cashback_box": 29,
+          "cashback_no_box": 8,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "فيتامين زد",
+          "name": "شريط فيتامين زد ٥٠ جم",
+          "grams": 50,
+          "workmanship": 80,
+          "cashback_box": 29,
+          "cashback_no_box": 8,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "سبائك مارفل",
+          "name": "سبيكة مارفل ٢.٥ جم",
+          "grams": 2.5,
+          "workmanship": 125,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "سبائك مارفل",
+          "name": "سبيكة مارفل ٥ جم",
+          "grams": 5,
+          "workmanship": 100,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "سبائك مارفل",
+          "name": "سبيكة مارفل ١٠ جم",
+          "grams": 10,
+          "workmanship": 95,
+          "cashback_box": 28.5,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        }
+      ]
+    },
+    "gold21": {
+      "label": "عيار ٢١",
+      "period_label": "٢٠٢٧ (العملات)",
+      "captured": "2026-12-30",
+      "rows": [
+        {
+          "group": "العملات",
           "name": "ربع جنيه",
           "grams": 2,
-          "workmanship": 85,
+          "workmanship": 92,
           "cashback_box": 24,
-          "cashback_no_box": 10
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "الجنيهات",
+          "group": "العملات",
           "name": "نصف جنيه",
           "grams": 4,
-          "workmanship": 80,
+          "workmanship": 87,
           "cashback_box": 24,
-          "cashback_no_box": 10
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "الجنيهات",
+          "group": "العملات",
           "name": "جنيه",
           "grams": 8,
-          "workmanship": 75,
+          "workmanship": 82,
           "cashback_box": 24,
-          "cashback_no_box": 10
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "الجنيهات",
+          "group": "العملات",
           "name": "٢.٥ جنيه",
           "grams": 20,
-          "workmanship": 66,
+          "workmanship": 72,
           "cashback_box": 24,
-          "cashback_no_box": 10
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "الجنيهات",
-          "name": "خمسة جنيه",
+          "group": "العملات",
+          "name": "٥ جنيه",
           "grams": 40,
-          "workmanship": 62,
+          "workmanship": 67,
           "cashback_box": 24,
-          "cashback_no_box": 10
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "الجنيهات",
-          "name": "عشرة جنيه",
+          "group": "العملات",
+          "name": "١٠ جنيه",
           "grams": 80,
-          "workmanship": 60,
+          "workmanship": 65,
           "cashback_box": 24,
-          "cashback_no_box": 10
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "جنيهات تعليقة",
-          "name": "ربع جنيه تعليقة",
+          "group": "عملات ديزني ومارفل",
+          "name": "ربع جنيه ديزني ومارفل",
           "grams": 2,
-          "workmanship": 110,
+          "workmanship": 92,
           "cashback_box": 24,
-          "cashback_no_box": 10
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "جنيهات تعليقة",
-          "name": "نصف جنيه تعليقة",
+          "group": "عملات ديزني ومارفل",
+          "name": "نصف جنيه ديزني ومارفل",
           "grams": 4,
-          "workmanship": 105,
+          "workmanship": 87,
           "cashback_box": 24,
-          "cashback_no_box": 10
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "جنيهات تعليقة",
-          "name": "جنيه تعليقة",
+          "group": "عملات ديزني ومارفل",
+          "name": "جنيه ديزني ومارفل",
           "grams": 8,
-          "workmanship": 100,
+          "workmanship": 82,
           "cashback_box": 24,
-          "cashback_no_box": 10
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "جنيهات ديزني/مارفل",
-          "name": "ربع جنيه ديزني/مارفل",
-          "grams": 2,
-          "workmanship": 85,
-          "cashback_box": 24,
-          "cashback_no_box": 10
-        },
-        {
-          "group": "جنيهات ديزني/مارفل",
-          "name": "نصف جنيه ديزني/مارفل",
-          "grams": 4,
-          "workmanship": 80,
-          "cashback_box": 24,
-          "cashback_no_box": 10
-        },
-        {
-          "group": "جنيهات ديزني/مارفل",
-          "name": "جنيه ديزني/مارفل",
-          "grams": 8,
-          "workmanship": 75,
-          "cashback_box": 24,
-          "cashback_no_box": 10
-        },
-        {
-          "group": "جنيهات ديزني/مارفل",
-          "name": "٥ جنيه ديزني/مارفل",
+          "group": "عملات ديزني ومارفل",
+          "name": "جنيهات ديزني ومارفل ٥",
           "grams": 40,
-          "workmanship": 62,
+          "workmanship": 67,
           "cashback_box": 24,
-          "cashback_no_box": 10
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "جنيهات تعليقة مارفل",
-          "name": "ربع جنيه تعليقة مارفل",
-          "grams": 2,
-          "workmanship": 110,
+          "group": "عملات مع تعليقة",
+          "name": "ربع جنيه مع تعليقة",
+          "grams": 2.35,
+          "workmanship": 125,
           "cashback_box": 24,
-          "cashback_no_box": 10
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "جنيهات تعليقة مارفل",
-          "name": "نصف جنيه تعليقة مارفل",
-          "grams": 4,
-          "workmanship": 105,
+          "group": "عملات مع تعليقة",
+          "name": "نصف جنيه مع تعليقة",
+          "grams": 4.35,
+          "workmanship": 120,
           "cashback_box": 24,
-          "cashback_no_box": 10
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "جنيهات تعليقة مارفل",
-          "name": "جنيه تعليقة مارفل",
-          "grams": 8,
-          "workmanship": 100,
+          "group": "عملات مع تعليقة",
+          "name": "جنيه مع تعليقة",
+          "grams": 8.35,
+          "workmanship": 115,
           "cashback_box": 24,
-          "cashback_no_box": 10
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "عملات ديزني ومارفل مع تعليقة",
+          "name": "ربع جنيه ديزني ومارفل مع تعليقة",
+          "grams": 2.35,
+          "workmanship": 125,
+          "cashback_box": 24,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "عملات ديزني ومارفل مع تعليقة",
+          "name": "نصف جنيه ديزني ومارفل مع تعليقة",
+          "grams": 4.35,
+          "workmanship": 120,
+          "cashback_box": 24,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "عملات ديزني ومارفل مع تعليقة",
+          "name": "جنيه ديزني ومارفل مع تعليقة",
+          "grams": 8.35,
+          "workmanship": 115,
+          "cashback_box": 24,
+          "cashback_no_box": 10,
+          "list": "٢٠٢٧"
         },
         {
           "group": "خواتم عيار ٢١",
@@ -144,7 +649,8 @@
           "grams": 2,
           "workmanship": 140,
           "cashback_box": 8,
-          "cashback_no_box": 8
+          "cashback_no_box": 8,
+          "list": "٢٠٢٥ / ٢٠٢٦"
         },
         {
           "group": "خواتم عيار ٢١",
@@ -152,7 +658,8 @@
           "grams": 4,
           "workmanship": 130,
           "cashback_box": 8,
-          "cashback_no_box": 8
+          "cashback_no_box": 8,
+          "list": "٢٠٢٥ / ٢٠٢٦"
         },
         {
           "group": "إسورة (عيار ٢١)",
@@ -160,7 +667,8 @@
           "grams": 3,
           "workmanship": 125,
           "cashback_box": 8,
-          "cashback_no_box": 8
+          "cashback_no_box": 8,
+          "list": "٢٠٢٥ / ٢٠٢٦"
         },
         {
           "group": "إسورة (عيار ٢١)",
@@ -168,7 +676,8 @@
           "grams": 3,
           "workmanship": 130,
           "cashback_box": 8,
-          "cashback_no_box": 8
+          "cashback_no_box": 8,
+          "list": "٢٠٢٥ / ٢٠٢٦"
         },
         {
           "group": "إطارات (غريبات)",
@@ -176,7 +685,8 @@
           "grams": null,
           "workmanship": 95,
           "cashback_box": 0,
-          "cashback_no_box": 0
+          "cashback_no_box": 0,
+          "list": "٢٠٢٥ / ٢٠٢٦"
         },
         {
           "group": "سلسلة",
@@ -184,531 +694,313 @@
           "grams": null,
           "workmanship": 155,
           "cashback_box": 0,
-          "cashback_no_box": 0
+          "cashback_no_box": 0,
+          "list": "٢٠٢٥ / ٢٠٢٦"
         }
-      ],
-      "period_label": "2025 / 2026",
-      "captured": "2026-12-24"
+      ]
     },
-    "gold24": {
-      "label": "عيار ٢٤ — المستهلك النهائي 2025/2026",
+    "silver": {
+      "label": "فضة ٩٩٩",
+      "period_label": "٢٠٢٧",
+      "captured": "2026-12-30",
       "rows": [
         {
-          "group": "السبائك",
-          "name": "سبيكة ١ جم",
-          "grams": 1,
-          "workmanship": 185,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
+          "group": "العملات",
+          "name": "جنيه",
+          "grams": 10,
+          "workmanship": 18,
+          "cashback": 2.5,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "السبائك",
-          "name": "سبيكة ٢.٥ جم",
-          "grams": 2.5,
-          "workmanship": 110,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
+          "group": "العملات",
+          "name": "جنيه ٥",
+          "grams": 50,
+          "workmanship": 15,
+          "cashback": 2.5,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "عملات ديزني ومارفل",
+          "name": "جنيه",
+          "grams": 10,
+          "workmanship": 18,
+          "cashback": 2.5,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "عملات ديزني ومارفل",
+          "name": "جنيه ٥",
+          "grams": 50,
+          "workmanship": 15,
+          "cashback": 2.5,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "عملات مع تعليقة",
+          "name": "جنيه مع تعليقة",
+          "grams": 10.35,
+          "workmanship": 21,
+          "cashback": 2.5,
+          "list": "٢٠٢٧"
         },
         {
           "group": "السبائك",
           "name": "سبيكة ٥ جم",
           "grams": 5,
-          "workmanship": 85,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
+          "workmanship": 20,
+          "cashback": 2.5,
+          "list": "٢٠٢٧"
         },
         {
           "group": "السبائك",
           "name": "سبيكة ١٠ جم",
           "grams": 10,
-          "workmanship": 82,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
+          "workmanship": 16.5,
+          "cashback": 2.5,
+          "list": "٢٠٢٧"
         },
         {
           "group": "السبائك",
           "name": "سبيكة ٢٠ جم",
           "grams": 20,
-          "workmanship": 80,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
+          "workmanship": 15.5,
+          "cashback": 2.5,
+          "list": "٢٠٢٧"
         },
         {
           "group": "السبائك",
-          "name": "سبيكة ٣١.١٠ جم",
+          "name": "اونصة",
           "grams": 31.1,
-          "workmanship": 79,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
+          "workmanship": 14.5,
+          "cashback": 2.5,
+          "list": "٢٠٢٧"
         },
         {
           "group": "السبائك",
           "name": "سبيكة ٥٠ جم",
           "grams": 50,
-          "workmanship": 77,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
+          "workmanship": 13.5,
+          "cashback": 2.5,
+          "list": "٢٠٢٧"
         },
         {
           "group": "السبائك",
           "name": "سبيكة ١٠٠ جم",
           "grams": 100,
-          "workmanship": 75,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
+          "workmanship": 12.5,
+          "cashback": 2.5,
+          "list": "٢٠٢٧"
         },
         {
           "group": "السبائك",
-          "name": "سبيكة ١١٦.٦٥ جم",
+          "name": "سبيكة تي تي",
           "grams": 116.65,
-          "workmanship": 65,
-          "cashback_box": 17,
-          "cashback_no_box": 10
+          "workmanship": 11,
+          "cashback": 1,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "السبائك البيضاوية",
-          "name": "بيضاوية ٥ جم",
-          "grams": 5,
+          "group": "القطع البيضاوية",
+          "name": "قطعة بيضاوية ٥.٣٥ جم",
+          "grams": 5.35,
+          "workmanship": 22,
+          "cashback": 2.5,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "القطع البيضاوية",
+          "name": "قطعة بيضاوية ١٠.٣٥ جم",
+          "grams": 10.35,
+          "workmanship": 20,
+          "cashback": 2.5,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "القطع البيضاوية",
+          "name": "قطعة بيضاوية ١٥.٩٠ جم",
+          "grams": 15.9,
+          "workmanship": 16,
+          "cashback": 2.5,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "القطع البيضاوية",
+          "name": "قطعة بيضاوية اونصة",
+          "grams": 31.45,
+          "workmanship": 15,
+          "cashback": 2.5,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "أساور متعددة العملات",
+          "name": "إسورة ١ عملة",
+          "grams": null,
           "workmanship": 110,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
+          "cashback": 0,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "السبائك البيضاوية",
-          "name": "بيضاوية ١٠ جم",
-          "grams": 10,
-          "workmanship": 100,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
-        },
-        {
-          "group": "السبائك البيضاوية",
-          "name": "بيضاوية ١٠.٩ جم",
-          "grams": 10.9,
-          "workmanship": 92,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
-        },
-        {
-          "group": "السبائك البيضاوية",
-          "name": "بيضاوية ٢٠.٤ جم",
-          "grams": 20.4,
+          "group": "أساور متعددة العملات",
+          "name": "إسورة ٢ عملة",
+          "grams": null,
           "workmanship": 90,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
+          "cashback": 0,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "خواتم عيار ٢٤",
-          "name": "خاتم ١ جم",
-          "grams": 1,
-          "workmanship": 140,
-          "cashback_box": 8,
-          "cashback_no_box": 8
+          "group": "أساور متعددة العملات",
+          "name": "إسورة ٣ عملة",
+          "grams": null,
+          "workmanship": 75,
+          "cashback": 0,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "خواتم عيار ٢٤",
-          "name": "خاتم ٢.٥ جم",
-          "grams": 2.5,
-          "workmanship": 130,
-          "cashback_box": 8,
-          "cashback_no_box": 8
+          "group": "أساور متعددة العملات",
+          "name": "إسورة ٤ عملة",
+          "grams": null,
+          "workmanship": 60,
+          "cashback": 0,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "خواتم عيار ٢٤",
+          "group": "أساور متعددة العملات",
+          "name": "إسورة ٥ عملة",
+          "grams": null,
+          "workmanship": 55,
+          "cashback": 0,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "أساور متعددة العملات",
+          "name": "إسورة ٦ عملة",
+          "grams": null,
+          "workmanship": 50,
+          "cashback": 0,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "أساور متعددة العملات",
+          "name": "إسورة ٧ عملة",
+          "grams": null,
+          "workmanship": 40,
+          "cashback": 0,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "الأساور الصلبة",
+          "name": "إسورة صلبة نصف اونصة",
+          "grams": 15.55,
+          "workmanship": 26,
+          "cashback": 0,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "الأساور الصلبة",
+          "name": "إسورة صلبة اونصة",
+          "grams": 31.1,
+          "workmanship": 24,
+          "cashback": 0,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "الأساور الصلبة",
+          "name": "إسورة صلبة ٥٠ جم",
+          "grams": 50,
+          "workmanship": 21,
+          "cashback": 0,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "الخواتم",
           "name": "خاتم ٥ جم",
           "grams": 5,
-          "workmanship": 120,
-          "cashback_box": 8,
-          "cashback_no_box": 8
-        },
-        {
-          "group": "خواتم عيار ٢٤",
-          "name": "خاتم ١٠ جم",
-          "grams": 10,
-          "workmanship": 115,
-          "cashback_box": 8,
-          "cashback_no_box": 8
-        },
-        {
-          "group": "إسورة (عيار ٢٤)",
-          "name": "إسورة ٣١.١ جم",
-          "grams": 31.1,
-          "workmanship": 111,
-          "cashback_box": 8,
-          "cashback_no_box": 8
-        },
-        {
-          "group": "إسورة (عيار ٢٤)",
-          "name": "إسورة ١٥.٥٥ جم",
-          "grams": 15.55,
-          "workmanship": 125,
-          "cashback_box": 8,
-          "cashback_no_box": 8
-        },
-        {
-          "group": "كيلو ٩٩٩.٩ و٩٩٥",
-          "name": "ربع كيلو",
-          "grams": 250,
           "workmanship": 35,
-          "cashback_box": 12.2,
-          "cashback_no_box": 12.2
+          "cashback": 0,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "كيلو ٩٩٩.٩ و٩٩٥",
-          "name": "نصف كيلو",
-          "grams": 500,
-          "workmanship": 32.5,
-          "cashback_box": 12.1,
-          "cashback_no_box": 12.1
-        },
-        {
-          "group": "كيلو ٩٩٩.٩ و٩٩٥",
-          "name": "كيلو",
-          "grams": 1000,
-          "workmanship": 31.5,
-          "cashback_box": 12.05,
-          "cashback_no_box": 12.05
-        },
-        {
-          "group": "كيلو دائر",
-          "name": "ربع كيلو دائر",
-          "grams": 250,
-          "workmanship": 36,
-          "cashback_box": 14,
-          "cashback_no_box": 14
-        },
-        {
-          "group": "كيلو دائر",
-          "name": "نصف كيلو دائر",
-          "grams": 500,
+          "group": "الهون",
+          "name": "هون ٤١.١٠ جم",
+          "grams": 41.1,
           "workmanship": 35,
-          "cashback_box": 14,
-          "cashback_no_box": 14
+          "cashback": 0,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "كيلو دائر",
-          "name": "كيلو دائر",
-          "grams": 1000,
-          "workmanship": 34,
-          "cashback_box": 14,
-          "cashback_no_box": 14
-        },
-        {
-          "group": "هدايا",
-          "name": "هدية ٢.٥ جم",
-          "grams": 2.5,
-          "workmanship": 125,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
-        },
-        {
-          "group": "هدايا",
-          "name": "هدية ٥ جم",
-          "grams": 5,
-          "workmanship": 115,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
-        },
-        {
-          "group": "هدايا",
-          "name": "هدية ١٠ جم",
-          "grams": 10,
-          "workmanship": 100,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
-        },
-        {
-          "group": "سبائك ديزني/مارفل",
-          "name": "ديزني/مارفل ٢.٥ جم",
-          "grams": 2.5,
-          "workmanship": 110,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
-        },
-        {
-          "group": "سبائك ديزني/مارفل",
-          "name": "ديزني/مارفل ٥ جم",
-          "grams": 5,
-          "workmanship": 85,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
-        },
-        {
-          "group": "سبائك ديزني/مارفل",
-          "name": "ديزني/مارفل ١٠ جم",
-          "grams": 10,
-          "workmanship": 82,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
-        },
-        {
-          "group": "الاميرات",
-          "name": "اميرات ٥ جم",
-          "grams": 5,
-          "workmanship": 110,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
-        },
-        {
-          "group": "الاميرات",
-          "name": "اميرات ١٠ جم",
-          "grams": 10,
-          "workmanship": 100,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
-        },
-        {
-          "group": "الاميرات",
-          "name": "اميرات ١٥.٩ جم",
-          "grams": 15.9,
-          "workmanship": 92,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
-        },
-        {
-          "group": "الاميرات",
-          "name": "اميرات ٣١.١٠ جم",
+          "group": "الخرائط",
+          "name": "خريطة مصر اونصة",
           "grams": 31.1,
-          "workmanship": 90,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
-        },
-        {
-          "group": "قلب تعليقة",
-          "name": "قلب تعليقة ١٠.٣٥ جم",
-          "grams": 10.35,
-          "workmanship": 82,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
-        },
-        {
-          "group": "الخرايط",
-          "name": "خريطة مصر ٣١.١ جم",
-          "grams": 31.1,
-          "workmanship": 75,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
-        },
-        {
-          "group": "الخرايط",
-          "name": "خريطة السعودية ٣١.١ جم",
-          "grams": 31.1,
-          "workmanship": 75,
-          "cashback_box": 28.5,
-          "cashback_no_box": 10
-        }
-      ],
-      "period_label": "2025 / 2026",
-      "captured": "2026-12-24"
-    },
-    "silver": {
-      "label": "أسعار المستهلك 2025 — فضة (الجدول فيه عمود كاش باك واحد)",
-      "single_cashback_column": true,
-      "rows": [
-        {
-          "group": "الجنيهات",
-          "name": "جنيه فضة",
-          "grams": 8,
-          "workmanship": 17.5,
-          "cashback": 2.5
-        },
-        {
-          "group": "الجنيهات",
-          "name": "جنيه ديزني ومارفل فضة",
-          "grams": 8,
-          "workmanship": 17.5,
-          "cashback": 2.5
-        },
-        {
-          "group": "الجنيهات",
-          "name": "٥ جنيه ديزني ومارفل فضة",
-          "grams": 40,
-          "workmanship": 14.5,
-          "cashback": 2.5
-        },
-        {
-          "group": "السبائك",
-          "name": "سبيكة فضة ٥ جم",
-          "grams": 5,
-          "workmanship": 19.5,
-          "cashback": 2.5
-        },
-        {
-          "group": "السبائك",
-          "name": "سبيكة فضة ١٠ جم",
-          "grams": 10,
-          "workmanship": 16,
-          "cashback": 2.5
-        },
-        {
-          "group": "السبائك",
-          "name": "سبيكة فضة ٢٠ جم",
-          "grams": 20,
           "workmanship": 15,
-          "cashback": 2.5
+          "cashback": 2.5,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "السبائك",
-          "name": "سبيكة فضة ٣١.١٠ جم",
-          "grams": 31.1,
-          "workmanship": 14,
-          "cashback": 2.5
-        },
-        {
-          "group": "السبائك",
-          "name": "سبيكة فضة ٥٠ جم",
+          "group": "الخرائط",
+          "name": "خريطة مصر ٥٠ جم",
           "grams": 50,
-          "workmanship": 13,
-          "cashback": 2.5
+          "workmanship": 14,
+          "cashback": 2.5,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "السبائك",
-          "name": "سبيكة فضة ١٠٠ جم",
+          "group": "الخرائط",
+          "name": "خريطة السعودية ٥٠ جم",
+          "grams": 50,
+          "workmanship": 14,
+          "cashback": 2.5,
+          "list": "٢٠٢٧"
+        },
+        {
+          "group": "الخرائط",
+          "name": "خريطة السعودية ١٠٠ جم",
           "grams": 100,
-          "workmanship": 12,
-          "cashback": 2.5
+          "workmanship": 13,
+          "cashback": 2.5,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "السبائك",
-          "name": "سبيكة فضة ١١٦.٦٥ جم",
-          "grams": 116.65,
-          "workmanship": 10.5,
-          "cashback": 1
-        },
-        {
-          "group": "كيلو ٩٩٩.٠",
-          "name": "ربع كيلو فضة",
+          "group": "السبائك الطويلة",
+          "name": "سبيكة ربع كيلو",
           "grams": 250,
           "workmanship": 4.85,
-          "cashback": 0.05
+          "cashback": 0.25,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "كيلو ٩٩٩.٠",
-          "name": "نصف كيلو فضة",
+          "group": "السبائك الطويلة",
+          "name": "سبيكة نصف كيلو",
           "grams": 500,
           "workmanship": 4.55,
-          "cashback": 0.05
+          "cashback": 0.25,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "كيلو ٩٩٩.٠",
-          "name": "كيلو فضة",
+          "group": "السبائك الطويلة",
+          "name": "سبيكة كيلو",
           "grams": 1000,
           "workmanship": 4,
-          "cashback": 0.05
+          "cashback": 0.25,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "كيلو مستطيل",
-          "name": "كيلو مستطيل فضة",
-          "grams": 1000,
+          "group": "السبائك الطويلة",
+          "name": "سبيكة ٥ كيلو",
+          "grams": 5000,
           "workmanship": 3.9,
-          "cashback": 0.75
+          "cashback": 0.75,
+          "list": "٢٠٢٧"
         },
         {
-          "group": "كيلو مستدير",
-          "name": "كيلو مستدير فضة",
-          "grams": 1000,
+          "group": "السبائك المستديرة",
+          "name": "سبيكة مستديرة ٥ كيلو",
+          "grams": 5000,
           "workmanship": 4.1,
-          "cashback": 1
-        },
-        {
-          "group": "تعاليق جنيهات",
-          "name": "تعليقة ٨.٣٥ جم",
-          "grams": 8.35,
-          "workmanship": 20.5,
-          "cashback": 2.5
-        },
-        {
-          "group": "تعاليق جنيهات",
-          "name": "تعليقة ٥.٣٥ جم",
-          "grams": 5.35,
-          "workmanship": 21.5,
-          "cashback": 2.5
-        },
-        {
-          "group": "تعاليق جنيهات",
-          "name": "تعليقة ١٠.٣٥ جم",
-          "grams": 10.35,
-          "workmanship": 19.5,
-          "cashback": 2.5
-        },
-        {
-          "group": "تعاليق جنيهات",
-          "name": "تعليقة ١٥.٩٠ جم",
-          "grams": 15.9,
-          "workmanship": 15.5,
-          "cashback": 2.5
-        },
-        {
-          "group": "تعاليق جنيهات",
-          "name": "تعليقة ٣١.٤٥ جم",
-          "grams": 31.45,
-          "workmanship": 14.5,
-          "cashback": 2.5
-        },
-        {
-          "group": "اسورة",
-          "name": "إسورة فضة ٣١.١٠ جم",
-          "grams": 31.1,
-          "workmanship": 23.5,
-          "cashback": 0
-        },
-        {
-          "group": "اسورة",
-          "name": "إسورة فضة ١٥.٥٥ جم",
-          "grams": 15.55,
-          "workmanship": 25.5,
-          "cashback": 0
-        },
-        {
-          "group": "اسورة",
-          "name": "إسورة فضة ٥٠ جم",
-          "grams": 50,
-          "workmanship": 20.5,
-          "cashback": 0
-        },
-        {
-          "group": "خريطة",
-          "name": "خريطة مصر ٣١.١ جم فضة",
-          "grams": 31.1,
-          "workmanship": 14.5,
-          "cashback": 2.5
-        },
-        {
-          "group": "خريطة",
-          "name": "خريطة مصر ٥٠ جم فضة",
-          "grams": 50,
-          "workmanship": 13.5,
-          "cashback": 2.5
-        },
-        {
-          "group": "خريطة",
-          "name": "خريطة السعودية ٥٠ جم فضة",
-          "grams": 50,
-          "workmanship": 13.5,
-          "cashback": 2.5
-        },
-        {
-          "group": "خريطة",
-          "name": "خريطة السعودية ٥٠ جم فضة (٢)",
-          "grams": 50,
-          "workmanship": 12.5,
-          "cashback": 2.5
+          "cashback": 1,
+          "list": "٢٠٢٧"
         }
-      ],
-      "period_label": "2025",
-      "captured": "2026-12-24"
+      ]
     }
-  },
-  "reading_notes": [
-    "الجدول الأول عيار ٢١: عمودان للكاش باك (بالغلاف / بدون الغلاف).",
-    "الجدول الثاني عيار ٢٤: نفس العمودين. سبيكة ١١٦.٦٥ جم كاش باك ١٧ بالغلاف و١٠ بدون — مختلفة عن باقي السبائك.",
-    "الجدول الثالث (فضة): عمود كاش باك واحد بس، ومكتوب عليه ٢٠٢٥ فقط.",
-    "أوزان الجنيهات (٢/٤/٨ جم ...) مش مطبوعة في الصور — دي أوزان الجنيه المصري المعروفة، ومكتوبة هنا للربط بالوزن."
-  ],
-  "missing": [
-    {
-      "karat": 18,
-      "reason": "مفيش جدول BTC منشور لعيار ١٨ — تفضل «مفيش مرجعية» لحد ما يجي جدول."
-    }
-  ]
+  }
 }
