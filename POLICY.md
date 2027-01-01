@@ -69,6 +69,8 @@ This file is generated. The general framework and the app section are copied ver
 
 ## مرصد الذهب — `com.mersad.gold` — منشور
 
+**المستودع على GitHub:** [elsayedabosama1-cmyk/mersad-gold](https://github.com/elsayedabosama1-cmyk/mersad-gold) · نسخة المصدر: elsayed-app-support/mersad-gold
+
 **التطبيق في سطر:** محلّل فواتير ذهب يعمل على الجهاز: تصوّر الفاتورة أو تكتب أرقامها، فيستخرج الوزن والعيار والمصنعية، ويقارنها بالأسعار المنشورة.
 
 **البيانات اللي بيجمعها:** مفيش بيانات بتتجمع على أي سيرفر. على جهازك بس: صور الفواتير والنص المستخرج منها، وبيانات المحفظة، وسجل الأسعار والتحليلات، والإعدادات.
@@ -145,6 +147,8 @@ The framework is identical everywhere. Only the app section changes, and every a
 ---
 
 ## Mersad Gold — `com.mersad.gold` — Released
+
+**Repository on GitHub:** [elsayedabosama1-cmyk/mersad-gold](https://github.com/elsayedabosama1-cmyk/mersad-gold) · source repo: elsayed-app-support/mersad-gold
 
 **The app in one line:** A gold-invoice analyser that runs on the device: photograph the invoice or type its numbers, and it extracts weight, karat and making charge and compares them with published prices.
 
